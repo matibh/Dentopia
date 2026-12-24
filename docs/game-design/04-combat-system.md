@@ -200,7 +200,7 @@ Para el prototipo, mantener pocos estados:
 - **Protección:** absorbe o reduce el siguiente daño recibido; luego se consume.
 - **Quemadura:** puede causar daño al final del turno durante un número limitado de rondas; se agrega solo si Fuego necesita una identidad más clara.
 
-Evitar veneno, congelación, venas, debuffs acumulables y efectos en cadena hasta que el combate básico esté balanceado.
+Evitar veneno, congelación, venenos, debuffs acumulables y efectos en cadena hasta que el combate básico esté balanceado.
 
 ## 13. Fórmulas y balance
 
