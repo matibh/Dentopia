@@ -2,47 +2,55 @@
 
 **Un reino de criaturas comestibles. Tres rodillos. Una aventura por conquistar el Caldero.**
 
-DENTOPIA es un juego indie de criaturas coleccionables y combates por turnos. Cada criatura tiene sus propios rodillos de símbolos y el jugador los manipula para crear ataques, defensas y combinaciones especiales.
+DENTOPIA es un juego indie de criaturas coleccionables y combates por turnos. Cada criatura tiene sus propios rodillos de símbolos y el jugador los manipula para conseguir ataques, defensas, curaciones y combinaciones especiales.
 
-## Dirección actual del proyecto
+## Dirección actual
 
-- **Combate:** manual y por turnos; no autobattle.
-- **Mecánica distintiva:** tres rodillos propios por criatura, con símbolos y combinaciones.
+- **Combate:** manual y por turnos; el autobattle no es el núcleo del nuevo diseño.
+- **Mecánica central:** tres rodillos propios por criatura, detenidos de forma individual.
 - **Arte:** pixel art moderno, detallado y colorido.
-- **Mundo:** fantasía gastronómica protagonizada por criaturas de pasta y alimentos.
-- **Objetivo inicial:** validar un prototipo de combate pequeño antes de ampliar el juego.
-- **Planificación:** comenzar el desarrollo durante 2027.
+- **Mundo:** fantasía gastronómica con criaturas de pasta e ingredientes.
+- **Estructura:** recorrido corto del Campeonato del Caldero.
+- **Jefe propuesto:** Rey Albóndiga.
+- **Planificación:** preproducción y desarrollo orientados a 2027.
+- **Restricción:** alcance viable para una persona y preferencia por herramientas y recursos gratuitos.
 
-## Documentación
+## Documentación completa
 
-La documentación vigente está en **[docs/game-design](docs/game-design/README.md)**.
+La documentación está en **[docs/game-design](docs/game-design/README.md)**.
 
-| Documento | Contenido |
-|---|---|
-| [Visión del juego](docs/game-design/01-game-vision.md) | Pitch, pilares y experiencia buscada |
-| [Alcance del MVP](docs/game-design/02-mvp-scope.md) | Qué entra y qué queda fuera |
-| [Loop principal](docs/game-design/03-core-loop.md) | Ciclo de combate y progresión |
-| [Combate y rodillos](docs/game-design/04-combat-system.md) | Reglas iniciales para prototipar |
-| [Lore y mundo](docs/game-design/05-lore.md) | Dentopia y el Campeonato del Caldero |
-| [Personajes y criaturas](docs/game-design/06-mvp-roster.md) | Roster candidato |
-| [Dirección artística](docs/game-design/07-art-direction.md) | Pixel art moderno |
-| [Registro de decisiones](docs/game-design/08-decisions-log.md) | Decisiones, propuestas y preguntas abiertas |
+Incluye 16 documentos de diseño: visión, MVP, loop principal, combate y rodillos, lore, personajes, dirección artística, registro de decisiones, progresión, enemigos, interfaz, arquitectura, pipeline de assets, plan de pruebas, roadmap 2027 y glosario.
 
-## Estado del repositorio
+[**Abrir índice de documentación**](docs/game-design/README.md)
 
-Este repositorio ya contenía un prototipo anterior basado en React, TypeScript, Vite y Three.js, con reclutamiento y combate automático 3 contra 3.
+## Próximo objetivo de producción
 
-Ese prototipo se conserva como referencia. La nueva dirección de diseño cambia el enfoque hacia el combate manual con rodillos y pixel art moderno. El registro del prototipo previo está en [docs/history/prototype-0.2.md](docs/history/prototype-0.2.md).
-
-**Importante:** la documentación describe la dirección de diseño actual; no significa que el código del prototipo anterior ya haya sido migrado o adaptado.
-
-## Próximo hito
-
-Construir un prototipo de combate con:
+Construir y validar un prototipo de combate con:
 - Una criatura: Spaghetti.
 - Un enemigo: Soldado Tomate.
 - Tres rodillos independientes.
 - Cinco símbolos básicos.
-- Detención individual y resolución de combinaciones.
+- Detención individual de cada rodillo.
+- Efectos individuales y combos.
+- Intención enemiga visible.
+- Victoria y derrota.
 
-El objetivo es comprobar que la mecánica central es divertida antes de producir el contenido completo del MVP.
+El prototipo debe comprobar que detener los rodillos es una decisión real. No se debe avanzar a un roster grande ni al arte completo antes de validar esa mecánica.
+
+## Estado del código existente
+
+Este repositorio ya contenía un prototipo anterior basado en React, TypeScript, Vite y Three.js, con reclutamiento, arena 3D procedural y combate automático 3 contra 3.
+
+Ese prototipo se conserva como antecedente. La nueva documentación define una dirección distinta: combate manual por turnos, rodillos manipulables y pixel art moderno.
+
+**Importante:** actualizar la documentación no significa que el código del prototipo anterior ya haya sido migrado o adaptado. El resumen histórico está en [docs/history/prototype-0.2.md](docs/history/prototype-0.2.md).
+
+## Estado de las decisiones
+
+Los documentos distinguen entre:
+- **DECIDIDO:** dirección acordada.
+- **PROPUESTA:** solución sugerida para el MVP.
+- **PENDIENTE:** falta decidir.
+- **VALIDAR:** necesita pruebas jugables.
+
+Las probabilidades, velocidades, valores de daño, duración de estados, resolución interna y motor siguen abiertos hasta su validación.
