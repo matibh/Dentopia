@@ -1,83 +1,135 @@
 # DENTOPIA — Loop principal
 
-**Versión:** 0.1  
-**Estado:** propuesta para prototipado
+**Versión:** 0.2  
+**Estado:** propuesta de flujo jugable
+
+---
 
 ## 1. Loop de alto nivel
 
-1. Elegir una criatura.
-2. Entrar en un encuentro.
-3. Leer la intención o patrón del enemigo.
-4. Girar los tres rodillos de la criatura.
-5. Detener cada rodillo y decidir si conviene repetir alguno.
-6. Resolver símbolos, efectos y combinaciones.
-7. Ejecutar el turno del enemigo.
-8. Ganar o perder el combate.
-9. Recibir una recompensa o terminar el recorrido.
-10. Elegir una mejora y continuar al siguiente encuentro.
+El loop principal conecta la decisión de elegir una criatura con el aprendizaje del combate y la mejora de esa criatura.
 
-Representación resumida:
+**Elegir criatura → entrar al encuentro → leer al enemigo → girar rodillos → detenerlos → resolver símbolos y combos → recibir recompensa → elegir mejora → siguiente encuentro.**
 
-**Elegir criatura → combatir → manipular rodillos → resolver combo → recibir recompensa → mejorar → siguiente combate.**
+Al finalizar el recorrido, el jugador puede comenzar otro e intentar una estrategia diferente.
 
-## 2. Loop de un combate
+## 2. Los tres niveles del loop
 
-Cada combate alterna entre la fase del jugador y la resolución del enemigo.
+### Loop de segundos — La decisión del turno
+1. El jugador observa la intención enemiga.
+2. Decide qué necesita: daño, defensa, recuperación o una habilidad.
+3. Gira los tres rodillos.
+4. Detiene cada uno individualmente.
+5. Evalúa el resultado y, si la versión lo incluye, utiliza una repetición limitada.
+6. Resuelve el turno y observa las consecuencias.
 
-### Fase del jugador
-- Se muestra el estado de ambas criaturas.
-- Se comunica la intención del enemigo cuando corresponda.
-- El jugador activa los rodillos.
-- El jugador detiene los rodillos individualmente.
-- Se muestran los símbolos resultantes y las combinaciones posibles.
-- El jugador confirma o deja que se resuelva la acción, según el diseño final.
+Este es el loop más importante. Debe ser claro, ágil y suficientemente interesante como para repetirse muchas veces.
 
-### Resolución
-- Se calculan los efectos de cada símbolo.
-- Se aplican las combinaciones especiales.
-- Se ejecutan animaciones, daño, protección y recuperación.
-- Se actualizan vida, recursos y estados.
+### Loop de minutos — El combate
+1. Se presenta al rival y su patrón.
+2. El jugador administra vida y recursos.
+3. Los patrones del enemigo cambian la prioridad de los símbolos.
+4. El jugador busca una combinación que le permita cerrar la pelea.
+5. La victoria entrega una recompensa; la derrota termina el recorrido.
 
-### Fase del enemigo
-- El enemigo ejecuta la acción que anunció o elige una acción según su patrón.
-- Se actualizan los estados.
-- Se inicia el siguiente turno, salvo que el combate haya terminado.
+### Loop de una partida — El campeonato
+1. Se elige una criatura.
+2. Se completan varios encuentros.
+3. Se eligen mejoras entre peleas.
+4. Las mejoras cambian la distribución o el valor de los símbolos.
+5. El jugador llega al jefe y prueba la build creada durante el recorrido.
 
-## 3. Qué debe aportar cada decisión
+## 3. Flujo de un turno
 
-Los rodillos deben generar una tensión breve:
-- ¿Busco daño ahora o preparo defensa?
-- ¿Intento una combinación o aseguro un resultado mixto útil?
-- ¿Gasto el recurso de repetición o lo guardo para después?
-- ¿Me conviene responder al ataque anunciado del enemigo?
+### Fase A — Inicio
+- Se revisan estados activos.
+- Se muestra la vida de ambas criaturas.
+- El enemigo comunica su próxima acción, si su patrón lo permite.
+- Se habilita la fase del jugador.
 
-La decisión nunca debería reducirse a esperar que aparezca una combinación perfecta.
+### Fase B — Rodillos
+- El jugador inicia el giro.
+- Los rodillos se mueven de forma independiente.
+- El jugador detiene uno, dos o los tres según el orden que prefiera.
+- La interfaz muestra el símbolo final de cada rodillo.
+- Si queda una acción de repetición disponible, puede usarse según las reglas habilitadas.
 
-## 4. Loop de progresión
+### Fase C — Resolución del jugador
+- Se aplican los efectos base de los tres símbolos.
+- Se calcula el bonus de combinación, si corresponde.
+- Se actualizan vida, protección y estados.
+- Se reproducen animaciones y sonidos.
+- Si el enemigo queda derrotado, el turno termina inmediatamente.
 
-Después de un combate:
-- Se entregan recompensas sencillas.
-- El jugador puede elegir una mejora.
-- La mejora modifica estadísticas, símbolos o una regla de la criatura.
-- El siguiente encuentro presenta una dificultad o patrón diferente.
+### Fase D — Respuesta enemiga
+- El enemigo ejecuta la acción anunciada.
+- Se aplica protección antes de la vida.
+- Se actualizan estados.
+- Si el jugador sobrevive, empieza un nuevo turno.
 
-Para el MVP, las mejoras deben ser pocas y fáciles de entender. No hace falta implementar un árbol de habilidades extenso.
+## 4. Qué decisiones debe generar el loop
 
-## 5. Estructura del primer recorrido
+El jugador debería hacerse preguntas concretas:
+- ¿Necesito bloquear el golpe que está preparando el enemigo?
+- ¿Puedo arriesgarme a buscar una triple espada?
+- ¿Me conviene conseguir curación aunque pierda daño?
+- ¿Qué rodillo debería detener primero?
+- ¿Uso la repetición ahora o la guardo para un turno más peligroso?
+- ¿Qué símbolo tiene más valor para esta criatura?
 
-**Propuesta:** tres encuentros por recorrido:
-1. Soldado Tomate — tutorial y reglas básicas.
-2. Babosa de Queso o Duende de Pimienta — prueba de adaptación.
-3. Rey Albóndiga — jefe final.
+La intención enemiga convierte los símbolos defensivos en decisiones tácticas y no en resultados pasivos.
 
-El orden y la composición deberán ajustarse cuando se defina el comportamiento de cada enemigo.
+## 5. Loop de recompensa
 
-## 6. Métrica principal de diversión
+Después de una victoria:
+1. Se muestra un resumen corto del combate.
+2. Se entrega una recompensa.
+3. El jugador elige una mejora o recibe una opción simple.
+4. La mejora queda activa para los encuentros restantes del recorrido.
+5. Se presenta el siguiente rival.
 
-Durante las pruebas observar:
-- ¿El jugador piensa antes de detener los rodillos?
-- ¿Puede explicar por qué eligió una combinación?
-- ¿Siente que controló el resultado, aunque haya azar?
-- ¿Quiere volver a probar con otra criatura o mejora?
+La recompensa debe tener relación con el combate. Ejemplo: una mejora que aumenta la presencia de corazones en un rodillo debe explicar qué cambia y permitir que el jugador lo note en la pelea siguiente.
 
-Si el jugador solo pulsa un botón y espera, el loop todavía no está resuelto.
+## 6. Estructura propuesta del recorrido inicial
+
+**Objetivo:** tres encuentros claros y con funciones diferentes.
+
+| Encuentro | Rival | Función de diseño |
+|---|---|---|
+| 1 | Soldado Tomate | Enseñar ataque, defensa y lectura de intención |
+| 2 | Babosa de Queso o Duende de Pimienta | Exigir adaptación a un patrón diferente |
+| 3 | Rey Albóndiga | Evaluar lo aprendido y las mejoras elegidas |
+
+El rival del segundo encuentro puede seleccionarse de una pequeña lista o fijarse para que el balance sea sencillo. No se requiere generación procedural.
+
+## 7. Derrota y repetición
+
+La derrota debe terminar la partida actual con una explicación clara, sin pérdida permanente de criaturas en el MVP.
+
+El jugador debe poder:
+- Ver un resumen de la batalla.
+- Entender qué acción lo derrotó.
+- Volver al menú o reiniciar.
+- Elegir otra criatura para probar una estrategia distinta.
+
+No se incorpora muerte permanente ni castigo que elimine contenido desbloqueado.
+
+## 8. Ritmo
+
+- Las animaciones no deben bloquear innecesariamente las decisiones.
+- El jugador puede acelerar o saltar animaciones repetidas después de verlas una vez.
+- Los rodillos necesitan tiempo suficiente para crear expectativa, pero no deben alargar cada turno.
+- El tutorial debe enseñar una regla por vez.
+- Las peleas comunes deben ser más cortas que el enfrentamiento final.
+
+## 9. Señales de que el loop funciona
+
+Durante las pruebas registrar:
+- Cuántas veces el jugador cambia su plan al ver la intención enemiga.
+- Si detiene los rodillos en un orden deliberado.
+- Si usa defensa y curación por necesidad, no solo por azar.
+- Si entiende los combos.
+- Si considera útil una mejora.
+- Si quiere repetir el recorrido con otra criatura.
+
+Si el jugador solo espera animaciones, el loop es demasiado pasivo. Si cada turno exige demasiados cálculos, el loop es demasiado pesado.
