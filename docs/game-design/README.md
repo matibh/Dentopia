@@ -1,26 +1,54 @@
 # DENTOPIA — Documentación de diseño
 
-Este directorio reúne la definición del juego. Es la referencia principal para decisiones de diseño, alcance, mecánicas, mundo y dirección artística.
+**Versión documental:** 0.2  
+**Última actualización:** 2026-12-24
 
-## Documentos
+Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
 
-1. [Visión del juego](01-game-vision.md) — qué es DENTOPIA y qué experiencia busca ofrecer.
-2. [Alcance del MVP](02-mvp-scope.md) — qué entra en la primera versión y qué queda fuera.
-3. [Loop principal](03-core-loop.md) — ciclo de partida, combate y progresión.
-4. [Combate y rodillos](04-combat-system.md) — reglas que debemos prototipar y validar.
-5. [Lore y mundo](05-lore.md) — premisa narrativa y contexto del Campeonato del Caldero.
-6. [Personajes y criaturas](06-mvp-roster.md) — candidatos para el elenco inicial.
-7. [Dirección artística](07-art-direction.md) — pixel art moderno y reglas visuales.
-8. [Registro de decisiones](08-decisions-log.md) — qué está decidido, qué es provisional y qué falta resolver.
+## Cómo leer estos documentos
+
+- Empezar por la **visión** para entender el producto.
+- Revisar el **MVP** para conocer el alcance y las exclusiones.
+- Leer el **loop principal** y el **sistema de combate** antes de implementar los rodillos.
+- Consultar **personajes**, **enemigos** y **lore** al producir contenido.
+- Usar **UX**, **dirección artística** y **pipeline de assets** para producir la presentación.
+- Usar **arquitectura técnica**, **plan de pruebas** y **roadmap** como guías de implementación.
+- Registrar todo cambio importante en el **registro de decisiones**.
+
+## Documentos principales
+
+| Nº | Documento | Qué contiene |
+|---:|---|---|
+| 01 | [Visión del juego](01-game-vision.md) | Pitch, fantasía del jugador, pilares, público, riesgos y éxito esperado |
+| 02 | [Alcance del MVP](02-mvp-scope.md) | Prototipo, MVP, funciones incluidas/excluidas y criterios de aceptación |
+| 03 | [Loop principal](03-core-loop.md) | Loop de turno, combate, partida, ritmo y repetición |
+| 04 | [Sistema de combate y rodillos](04-combat-system.md) | Fases, símbolos, combos, timing, control, reglas y experimentos |
+| 05 | [Lore y mundo](05-lore.md) | Dentopia, Campeonato del Caldero, Rey Albóndiga y regiones |
+| 06 | [Personajes y criaturas](06-mvp-roster.md) | Briefs de Spaghetti, Ravioli, Fusilli y Rey Albóndiga |
+| 07 | [Dirección artística](07-art-direction.md) | Pixel art moderno, reglas de lectura, personajes, escenarios y UI |
+| 08 | [Registro de decisiones](08-decisions-log.md) | Decisiones confirmadas, propuestas, validaciones y pendientes |
+| 09 | [Progresión y recompensas](09-progression-and-rewards.md) | Mejoras, recompensas, economía y derrota |
+| 10 | [Enemigos y jefes](10-enemies-and-bosses.md) | Patrones, intenciones, Soldado Tomate, Babosa, Duende y Rey |
+| 11 | [UX e interfaz](11-ux-and-screens.md) | Flujo de pantallas, HUD, rodillos, tutorial y accesibilidad |
+| 12 | [Arquitectura técnica](12-technical-design.md) | Motor pendiente, separación de lógica, datos, estados y pruebas técnicas |
+| 13 | [Pipeline de arte](13-art-production-pipeline.md) | Producción, animaciones, spritesheets, archivos y licencias |
+| 14 | [Plan de prototipo y pruebas](14-prototype-test-plan.md) | Experimentos de timing, sesiones, métricas y criterios de validación |
+| 15 | [Roadmap 2027](15-development-roadmap.md) | Etapas, entregables, dependencias y riesgos de producción |
+| 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto |
+
+## Documentación histórica
+
+El repositorio contenía un prototipo anterior de combate automático 3 contra 3 con Three.js. Su resumen se conserva en [docs/history/prototype-0.2.md](../history/prototype-0.2.md). Ese documento es histórico y no debe confundirse con el nuevo MVP.
 
 ## Convención de estado
 
-- **DECIDIDO:** acordado como dirección del proyecto.
-- **PROPUESTA:** recomendado para el MVP, todavía sujeto a validación.
-- **PENDIENTE:** necesita una decisión o una prueba.
+- **DECIDIDO:** dirección acordada explícitamente.
+- **PROPUESTA:** recomendación que puede cambiar.
+- **PENDIENTE:** falta tomar una decisión.
+- **VALIDAR:** requiere prototipo o prueba.
 
-Los documentos deben distinguir siempre entre decisiones confirmadas y propuestas. No convertir una idea sugerida en una decisión sin validarla.
+Los números, probabilidades, ventanas de timing y parámetros de balance no deben tratarse como definitivos hasta probarlos en una versión jugable.
 
-## Principio de trabajo
+## Principio rector
 
-Construir primero un prototipo pequeño que permita comprobar si el combate con rodillos es divertido. Ampliar el contenido solo después de validar ese núcleo.
+**Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** Solo después ampliar criaturas, enemigos, recompensas y contenido.
