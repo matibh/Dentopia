@@ -1,89 +1,205 @@
 # DENTOPIA — Personajes y criaturas del MVP
 
-**Versión:** 0.1  
-**Estado:** roster candidato
+**Versión:** 0.2  
+**Estado:** roster candidato y briefs de diseño
 
-## 1. Criterio de selección
+---
 
-Cada criatura jugable debe tener:
-- Silueta reconocible.
-- Personalidad y animaciones propias.
-- Distribución de símbolos diferenciada.
-- Una función táctica comprensible.
-- Un motivo para elegirla frente a las demás.
+## 1. Objetivo del roster
 
-## 2. Criaturas jugables candidatas
+El primer elenco debe demostrar que la mecánica de rodillos puede producir estilos diferentes. Tres criaturas bien diferenciadas valen más que diez criaturas que solo cambian de apariencia.
 
-### Spaghetti — equilibrio y cadenas de ataque
-**Rol propuesto:** ofensivo equilibrado.
+Cada ficha de criatura debe definir:
+- Silueta y material.
+- Personalidad.
+- Rol de combate.
+- Distribución conceptual de símbolos.
+- Pasiva o habilidad distintiva.
+- Animaciones necesarias.
+- Fortalezas y debilidades.
+- Lectura clara en el HUD.
 
-Dirección mecánica:
-- Ataques múltiples o encadenados.
-- Daño constante.
-- Combos fáciles de comprender.
+## 2. Criterios de diseño
 
-Dirección visual:
-- Cuerpo formado por fideos.
-- Silueta flexible y dinámica.
-- Accesorios de aventurero, evitando que parezca un humano disfrazado.
+### Diferenciación mecánica
+Cambiar de criatura debe modificar:
+- Qué resultados aparecen con mayor frecuencia.
+- Qué símbolos conviene buscar.
+- Qué combinaciones son más valiosas.
+- Cómo responde a distintos patrones enemigos.
 
-### Ravioli — defensa y recuperación
-**Rol propuesto:** defensivo.
+### Diferenciación visual
+Cada criatura necesita una silueta identificable, incluso sin color. No debe depender únicamente de accesorios para distinguirse.
 
-Dirección mecánica:
-- Escudos.
-- Curación.
-- Contraataque o protección.
+### Simplicidad de implementación
+Para el MVP, cada especie debe compartir el mismo sistema base de tres rodillos y cambiar datos, distribución y una habilidad. No crear un subsistema completamente distinto por criatura.
 
-Dirección visual:
-- Cuerpo cuadrado de ravioli.
-- Bordes ondulados claramente reconocibles.
-- Apariencia robusta y expresiva.
+## 3. Criatura jugable 1 — Spaghetti
 
-### Fusilli — velocidad y críticos
-**Rol propuesto:** veloz y técnico.
+**Rol propuesto:** equilibrio ofensivo y cadenas de ataque.  
+**Dificultad:** inicial.  
+**Función en el prototipo:** primera criatura controlable.
 
-Dirección mecánica:
-- Ataques rápidos.
-- Probabilidad de crítico.
-- Combos de alto potencial.
+### Concepto
+Una criatura formada por un conjunto de fideos unidos en un cuerpo flexible. Debe verse como una especie propia del mundo, no como una persona con cabello de espagueti.
 
-Dirección visual:
-- Silueta helicoidal.
-- Movimiento ágil.
-- Diferenciación clara respecto de Spaghetti.
+### Personalidad
+Energética, curiosa, algo impulsiva y valiente. Su movimiento puede ser elástico, con pequeñas oscilaciones de los fideos.
 
-Estas tres criaturas son candidatas para el primer roster. Su selección final depende de que sus perfiles mecánicos resulten divertidos y distinguibles.
+### Silueta
+- Cuerpo estrecho y flexible.
+- Fideos visibles como parte de la anatomía.
+- Extremidades simplificadas para que la animación no exija demasiados cuadros.
+- Accesorio de aventurero opcional, sin ocultar el material principal.
 
-## 3. Jefe del MVP
+### Identidad mecánica
+- Buen acceso a espada y fuego.
+- Capacidad para producir daño constante.
+- Bonificación relacionada con encadenar resultados ofensivos.
 
-### Rey Albóndiga
-**Rol:** jefe final propuesto.
+### Habilidad candidata — Cadena al dente
+Cuando obtiene una combinación ofensiva específica, aumenta el daño o agrega un impacto adicional. La condición exacta se decidirá con el prototipo.
 
-Dirección mecánica:
-- Más vida y presencia que un enemigo común.
-- Patrones o fases que cambien las prioridades del jugador.
-- Ataques anunciados que permitan responder mediante los rodillos.
+### Debilidad de diseño
+No debe ser la mejor opción para atacar, defenderse y curarse al mismo tiempo. Su perfil debe tener una ventaja clara, pero dejar espacio para las otras especies.
 
-Dirección visual:
-- Albóndiga grande y compacta.
-- Corona y capa.
-- Expresión orgullosa e intimidante.
-- Animaciones de entrada, ataque, daño y derrota.
+### Animaciones mínimas
+- Idle: los fideos se mueven suavemente.
+- Anticipación de ataque.
+- Ataque.
+- Daño/retroceso.
+- Victoria.
+- Derrota.
 
-## 4. Enemigos normales candidatos
+## 4. Criatura jugable 2 — Ravioli
 
-### Soldado Tomate
-Enemigo inicial para enseñar las reglas básicas.
+**Rol propuesto:** defensa, protección y recuperación.  
+**Dificultad:** media.
 
-### Babosa de Queso
-Enemigo defensivo que obliga a buscar mejores combinaciones o efectos.
+### Concepto
+Una criatura cuadrada con bordes ondulados y relleno visible en detalles puntuales. El cuerpo debe leerse claramente como un ravioli.
 
-### Duende de Pimienta
-Enemigo rápido que presiona al jugador y puede aplicar un estado negativo.
+### Personalidad
+Paciente, firme, orgullosa y confiable. Puede tener movimientos más pesados y respuestas exageradas al bloquear.
 
-## 5. Alcance
+### Silueta
+- Cuerpo cuadrado y bajo.
+- Bordes ondulados.
+- Brazos y piernas cortos.
+- Escudo o accesorio defensivo que no tape la forma de pasta.
 
-Para el primer prototipo solo se necesita Spaghetti y Soldado Tomate.
+### Identidad mecánica
+- Mayor presencia de escudos y corazones.
+- Combos que prolongan la supervivencia.
+- Contraataque o protección extra como recompensa de jugar defensivamente.
 
-Ravioli, Fusilli, los demás enemigos y el Rey Albóndiga se incorporan después de validar el combate básico.
+### Habilidad candidata — Relleno protector
+Una combinación defensiva refuerza la protección o convierte parte del bloqueo en recuperación. La versión exacta debe ser fácil de explicar.
+
+### Debilidad de diseño
+Su daño directo debe ser más limitado o depender de una buena oportunidad. No debe ganar automáticamente por resistir.
+
+### Animaciones mínimas
+- Idle: leve rebote o respiración.
+- Bloqueo.
+- Ataque corto.
+- Daño con deformación ligera.
+- Victoria.
+- Derrota.
+
+## 5. Criatura jugable 3 — Fusilli
+
+**Rol propuesto:** velocidad, críticos y combinaciones técnicas.  
+**Dificultad:** alta.
+
+### Concepto
+Una criatura formada por una pasta espiralada. Su cuerpo helicoidal debe ser el elemento principal de la silueta.
+
+### Personalidad
+Inquieta, confiada, competitiva y algo impredecible. Sus movimientos pueden ser rápidos y con giros.
+
+### Silueta
+- Cuerpo espiralado.
+- Perfil más compacto que Spaghetti.
+- Extremidades preparadas para saltos y giros.
+- Elementos de vestuario mínimos.
+
+### Identidad mecánica
+- Más oportunidades de crítico o efectos de alto impacto.
+- Mayor valor de determinadas combinaciones de estrellas.
+- Menor consistencia defensiva.
+
+### Habilidad candidata — Giro veloz
+Una combinación especial puede aumentar el crítico o repetir parte de un efecto. Evitar acciones adicionales difíciles de implementar en el primer MVP.
+
+### Debilidad de diseño
+Debe poder sufrir más cuando el jugador prioriza solo la ofensiva. El riesgo tiene que ser visible y comprensible.
+
+### Animaciones mínimas
+- Idle: giro o vibración suave.
+- Anticipación de movimiento rápido.
+- Ataque giratorio.
+- Daño.
+- Victoria.
+- Derrota.
+
+## 6. Jefe — Rey Albóndiga
+
+**Rol:** jefe del Campeonato del Caldero.  
+**Tipo:** enemigo grande con presentación propia.
+
+### Concepto
+Una albóndiga robusta, coronada y teatral. Su tamaño, silueta y animación deben marcar una diferencia respecto de los enemigos comunes.
+
+### Personalidad
+Orgulloso, dominante y amante de los grandes discursos. Puede resultar gracioso, pero su entrada debe transmitir que el jugador llegó al desafío final.
+
+### Identidad de combate
+- Vida superior a la de un enemigo común.
+- Ataque fuerte anunciado.
+- Una acción defensiva o de preparación.
+- Posible segunda fase al llegar a un umbral de vida.
+- La fase final debe alterar el ritmo, no sumar sistemas completamente nuevos.
+
+### Producción visual
+- Entrada del jefe.
+- Idle con movimiento de capa o cuerpo.
+- Preparación de golpe.
+- Ataque.
+- Recibir daño.
+- Animación de cambio de fase.
+- Derrota.
+
+## 7. Enemigos normales candidatos
+
+Los enemigos normales se desarrollan en [Enemigos y jefes](10-enemies-and-bosses.md).
+
+- Soldado Tomate: primer enemigo y tutorial.
+- Babosa de Queso: defensa y desgaste.
+- Duende de Pimienta: presión y estados.
+
+## 8. Matriz comparativa
+
+| Criatura | Fortaleza | Debilidad | Aprendizaje |
+|---|---|---|---|
+| Spaghetti | daño consistente | defensa media | entender ataques y triples |
+| Ravioli | protección y curación | menor presión ofensiva | leer la intención enemiga |
+| Fusilli | alto potencial ofensivo | resultados más variables | gestionar riesgo y combos |
+| Rey Albóndiga | presión y resistencia | patrones que el jugador puede leer | examen final del sistema |
+
+## 9. Orden de producción
+
+1. Spaghetti: sprite y animaciones mínimas.
+2. Soldado Tomate: rival para probar.
+3. Ravioli: comprobar una identidad defensiva.
+4. Fusilli: comprobar una identidad de alto riesgo.
+5. Babosa de Queso y Duende de Pimienta.
+6. Rey Albóndiga y sus fases.
+
+## 10. Reglas de consistencia
+
+- Ninguna criatura debe depender de texto para ser reconocida.
+- Las animaciones deben mantener proporciones y colores.
+- Los símbolos deben ser legibles junto a los personajes.
+- Los efectos no deben tapar permanentemente la silueta.
+- No agregar rasgos, rarezas o atributos aleatorios hasta validar las tres identidades base.
