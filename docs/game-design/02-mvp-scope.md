@@ -1,97 +1,189 @@
 # DENTOPIA — Alcance del MVP
 
-**Versión:** 0.1  
-**Estado:** propuesta para validar
+**Versión:** 0.2  
+**Estado:** propuesta de alcance para preproducción  
+**Objetivo:** validar el combate con rodillos y producir un recorrido corto completo
 
-## 1. Objetivo
+---
 
-Crear una versión pequeña, completa y jugable que permita validar el combate por turnos basado en tres rodillos independientes por criatura.
+## 1. Objetivo del MVP
 
-El MVP no intenta representar todo el mundo de DENTOPIA. Debe demostrar que el núcleo jugable es divertido antes de ampliar el contenido.
+El MVP debe demostrar que DENTOPIA funciona como juego, no como una colección de conceptos. La prioridad es construir una experiencia corta donde el jugador entienda los rodillos, tome decisiones, venza enemigos y tenga una razón para continuar.
+
+El alcance se divide en dos entregas:
+
+- **Prototipo de combate:** comprueba la mecánica principal con contenido mínimo.
+- **MVP de contenido:** convierte esa mecánica en un recorrido pequeño, con distintas criaturas, enemigos y recompensas.
+
+No se debe desarrollar la segunda etapa hasta que el prototipo responda satisfactoriamente las preguntas centrales del combate.
 
 ## 2. Etapa A — Prototipo de combate
 
-Esta etapa es prioritaria y debe poder jugarse sin necesitar una campaña completa.
+### Contenido
+| Elemento | Cantidad | Propósito |
+|---|---:|---|
+| Criatura jugable | 1 — Spaghetti | Probar el control del jugador |
+| Enemigo | 1 — Soldado Tomate | Probar el turno enemigo |
+| Rodillos | 3 | Núcleo de la mecánica |
+| Símbolos | 5 | Ataque, defensa, fuego, curación y especial |
+| Arena | 1 pantalla | Contextualizar el combate |
+| Habilidad de repetir | Experimental | Evaluar control adicional, no obligatoria |
+| Resultado | Victoria/derrota | Cerrar un combate y poder reiniciarlo |
 
-| Elemento | Alcance del prototipo |
-|---|---|
-| Criatura jugable | 1: Spaghetti, como candidata inicial |
-| Enemigo | 1: Soldado Tomate |
-| Rodillos | 3 independientes |
-| Símbolos | 5 tipos básicos |
-| Turno | girar, detener y resolver |
-| Decisión extra | repetir un rodillo con un recurso limitado, sujeto a prueba |
-| Resultado | victoria o derrota y reinicio rápido |
+### Funciones obligatorias
+- Iniciar un combate.
+- Mostrar vida y estado de ambas criaturas.
+- Mostrar la intención del enemigo antes de actuar.
+- Girar tres rodillos independientes.
+- Detener cada rodillo por separado.
+- Mostrar con claridad el símbolo seleccionado.
+- Resolver efectos individuales.
+- Detectar una combinación triple.
+- Ejecutar la acción enemiga.
+- Terminar en victoria o derrota.
+- Reiniciar rápidamente.
 
-**Criterio de validación:** el combate debe ser interesante incluso con una sola criatura y un solo enemigo.
+### Funciones experimentales
+- Temporizador general de la fase de rodillos.
+- Una repetición limitada.
+- Ventana de timing con precisión variable.
+- Mostrar una pequeña porción de la secuencia de símbolos antes de detenerse.
 
-## 3. Etapa B — MVP de contenido
+Estas opciones deben probarse de a una. No se deben sumar todas antes de saber si la acción básica de detener funciona.
 
-La siguiente lista es una propuesta de alcance, no una lista cerrada de contenido definitivo.
+### Criterio de salida
+Una persona puede completar varios turnos y describir decisiones reales que tomó. Si la mejor estrategia siempre es pulsar los botones al azar o esperar un resultado perfecto, el sistema todavía necesita trabajo.
 
+## 3. Etapa B — MVP jugable
+
+### Contenido propuesto
 | Elemento | Cantidad propuesta |
 |---|---:|
 | Criaturas jugables | 3 |
 | Enemigos normales | 3 |
-| Jefe | 1 |
-| Símbolos básicos | 5 |
+| Jefes | 1 |
+| Símbolos universales | 5 |
 | Rodillos por criatura | 3 |
-| Arena o escenario de combate | 1 |
-| Mejoras iniciales | 6 |
-| Encuentros por recorrido | 3 |
+| Escenarios de combate | 1 principal |
+| Mejoras seleccionables | 6 iniciales |
+| Recorridos | 1 |
+| Encuentros por recorrido | 3 como objetivo inicial |
+| Tutorial | 1 |
+| Idioma inicial | Español |
 
-### Criaturas candidatas
-- Spaghetti: estilo equilibrado y ataques múltiples.
-- Ravioli: defensa, protección y recuperación.
-- Fusilli: velocidad, críticos y combos.
+### Criaturas
+- Spaghetti: equilibrio y cadenas de ataque.
+- Ravioli: defensa y recuperación.
+- Fusilli: velocidad y críticos.
 
-### Enemigos candidatos
-- Soldado Tomate: enemigo introductorio.
-- Babosa de Queso: enemigo defensivo.
-- Duende de Pimienta: enemigo rápido o de presión.
+### Enemigos
+- Soldado Tomate: enseña los fundamentos.
+- Babosa de Queso: introduce defensa y desgaste.
+- Duende de Pimienta: introduce presión y estados.
 
 ### Jefe
-- Rey Albóndiga: enfrentamiento final del primer recorrido, si la estructura de campeonato queda validada.
+- Rey Albóndiga: jefe del Campeonato del Caldero, con una fase base y una posible fase de enfurecimiento.
 
-## 4. Dentro del MVP
+La inclusión exacta de todos los enemigos dentro de tres encuentros debe resolverse al diseñar el orden del recorrido. No es obligatorio mostrar todos en la misma partida si el contenido resulta demasiado corto.
 
+## 4. Funciones incluidas
+
+### Juego
+- Menú inicial sencillo.
+- Selección de criatura.
+- Recorrido individual.
 - Combate manual por turnos.
-- Tres rodillos propios de cada criatura.
-- Símbolos de ataque, defensa, fuego, curación y habilidad especial.
-- Combinaciones de símbolos.
-- Perfiles de rodillos distintos por especie.
-- Enemigos con acciones anunciadas o patrones legibles.
-- Recompensas y mejoras sencillas.
-- Tutorial corto.
-- Victoria, derrota y posibilidad de volver a jugar.
+- Tres rodillos individuales.
+- Cinco símbolos básicos.
+- Combos triples.
+- Intenciones enemigas visibles.
+- Vida y estados básicos.
+- Recompensas entre encuentros.
+- Mejoras de partida.
+- Pantallas de victoria y derrota.
+- Tutorial contextual.
+
+### Presentación
+- Pixel art moderno.
+- Sprites de criaturas.
+- Fondo de arena.
+- Interfaz de combate.
+- Rodillos animados.
+- Efectos visuales de ataque, defensa, curación y combo.
+- Música y efectos básicos, aunque inicialmente pueden ser temporales.
+
+### Persistencia
+Para el primer MVP se puede guardar el progreso local mínimo (por ejemplo, configuración o récord personal) si no complica el desarrollo. No se requiere cuenta, nube ni sincronización.
 
 ## 5. Fuera del MVP
 
-No implementar todavía:
+No implementar en la primera versión:
 - Multijugador o PvP.
 - Mundo abierto explorable.
-- Crianza, genética o fusión de criaturas.
-- Mercado o intercambio entre jugadores.
+- Navegación entre aldeas.
+- Crianza, genética o fusión.
+- Mercado o intercambio.
 - Decenas de especies.
-- Equipos de tres criaturas en una misma batalla.
-- Sinergias complejas entre rodillos de varias criaturas.
+- Equipo simultáneo de tres criaturas.
+- Sinergias entre los rodillos de varias criaturas.
+- Inventario amplio de equipamiento.
+- Árboles de habilidades complejos.
 - Campaña extensa con muchas regiones.
-- Sistemas online, cuentas o sincronización en la nube.
+- Cuentas, backend o sincronización entre dispositivos.
 - Muerte permanente como regla obligatoria.
+- Generación procedural de criaturas.
+- Eventos diarios o juego como servicio.
 
-La muerte permanente pertenecía a una versión/prototipo anterior del concepto. No se incorpora al nuevo MVP sin una decisión explícita posterior.
+La muerte permanente y el Archivo de Leyendas forman parte del prototipo anterior y no pasan automáticamente al nuevo diseño.
 
-## 6. Criterios de aceptación del MVP
+## 6. Criterios de aceptación
 
-El MVP puede considerarse listo para pruebas externas cuando:
-1. Una persona nueva comprende el tutorial sin asistencia.
-2. Puede completar el recorrido inicial de principio a fin.
-3. Los tres personajes se sienten diferentes.
-4. Los resultados mixtos tienen utilidad y no generan turnos vacíos.
-5. Las reglas de azar y manipulación son transparentes.
-6. No existen errores que bloqueen una partida.
-7. La interfaz funciona en escritorio y móvil, si se mantiene la plataforma web.
+### Combate
+- El jugador comprende cuándo empieza y termina su turno.
+- Los tres rodillos pueden detenerse de forma independiente.
+- El resultado coincide con lo que la interfaz muestra.
+- Cada símbolo produce un efecto fácil de entender.
+- Las combinaciones se detectan correctamente.
+- Los resultados mixtos no son turnos inútiles.
+- El enemigo ejecuta una intención legible.
+- Victoria y derrota se resuelven sin errores.
 
-## 7. Regla de alcance
+### Diferenciación
+- Spaghetti, Ravioli y Fusilli tienen identidades reconocibles.
+- Su distribución de símbolos cambia la manera de jugar.
+- Cada habilidad especial tiene una explicación visual y textual.
 
-Si una característica no ayuda a validar el combate con rodillos, la identidad de las criaturas o la progresión mínima, debe quedar fuera del MVP.
+### Experiencia
+- El tutorial explica el sistema sin un texto excesivo.
+- El jugador puede reiniciar una partida rápidamente.
+- Las decisiones y los resultados son legibles.
+- No hay bloqueos que impidan completar un encuentro.
+
+### Producción
+- Los recursos gráficos están organizados y tienen nombres consistentes.
+- El proyecto se puede compilar desde un entorno limpio.
+- La interfaz se puede utilizar en el tamaño de pantalla objetivo.
+- No depende de recursos pagos para ejecutar la versión de prueba.
+
+## 7. Orden de implementación
+
+1. Estado de combate y turnos sin arte final.
+2. Tres rodillos funcionales.
+3. Resultado de símbolos y combinaciones.
+4. Enemigo con patrón.
+5. Interfaz provisional.
+6. Prueba de diversión y ajustes.
+7. Segunda y tercera criatura.
+8. Enemigos adicionales y jefe.
+9. Recompensas y mejoras.
+10. Arte, animación, audio y tutorial final.
+11. Pruebas de compatibilidad y correcciones.
+
+## 8. Regla de control del alcance
+
+Toda nueva idea debe responder:
+- ¿Hace más interesante el combate con rodillos?
+- ¿Ayuda a diferenciar criaturas?
+- ¿Es necesaria para completar el recorrido inicial?
+
+Si las tres respuestas son no, se registra como idea futura y no entra en el MVP.
