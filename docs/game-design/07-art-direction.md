@@ -1,6 +1,6 @@
 # DENTOPIA — Dirección artística
 
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** dirección visual elegida; parámetros técnicos por validar
 
 ---
@@ -27,13 +27,45 @@ El estilo objetivo es el de un RPG indie moderno:
 - Siluetas claras.
 - Volúmenes sugeridos mediante grupos de píxeles.
 - Paletas cuidadas y sombras coherentes.
-- Animaciones cortas con buen ritmo.
-- Escenarios que se sienten habitados.
+- Escenarios con detalle, pero sin movimiento constante.
+- Animaciones muy cortas, reservadas para acciones importantes.
 - Interfaces ornamentadas sin perder legibilidad.
 
-La calidad debe provenir de la consistencia, la composición y las decisiones de pixel art, no solo de acumular detalle.
+La calidad debe provenir de la consistencia, la composición y las decisiones de pixel art, no de acumular cuadros de animación.
 
-## 3. Lenguaje visual del mundo
+## 3. Principio de animación: pocos movimientos
+
+**Preferencia de producción:** los personajes deben permanecer mayormente quietos durante el combate. No buscamos un juego de plataformas ni un RPG de acción con movimiento continuo.
+
+La pantalla de combate presenta a las criaturas enfrentadas en posiciones fijas. Los movimientos aparecen solo cuando comunican una acción o dan feedback al jugador.
+
+### Animaciones que sí necesitamos
+1. **Ataque:** una anticipación breve, una pose de impacto y una recuperación.
+2. **Daño:** una pose de impacto o retroceso muy corta.
+3. **Idle:** preferentemente una imagen fija con un pequeño movimiento programado, como subir y bajar unos píxeles.
+
+### Efectos que se pueden resolver por código
+- Pequeño rebote o respiración.
+- Desplazamiento hacia adelante durante un ataque.
+- Regreso a la posición original.
+- Sacudida al recibir daño.
+- Destello breve al recibir un golpe.
+- Escala comprimida y recuperación (*squash and stretch*).
+- Movimiento corto de celebración.
+- Desplazamiento o vibración de elementos accesorios.
+
+### Movimientos que no necesitamos para el MVP
+- Caminar.
+- Correr.
+- Saltar como movimiento independiente.
+- Esquivar con una secuencia extensa.
+- Ciclos de movimiento continuo.
+- Animaciones de locomoción en ocho direcciones.
+- Una animación diferente para cada combinación de símbolos.
+
+Un salto ocasional de victoria o ataque especial puede realizarse con movimiento programado, sin crear una secuencia completa de salto.
+
+## 4. Lenguaje visual del mundo
 
 ### Materiales
 Usar patrones visuales coherentes para:
@@ -57,7 +89,7 @@ La paleta general puede ser cálida y saturada, pero cada zona debe tener una id
 
 Las señales de combate deben diferenciarse también por forma, icono y movimiento; no depender únicamente del color.
 
-## 4. Personajes
+## 5. Personajes
 
 ### Reglas de diseño
 - Silueta reconocible en tamaño reducido.
@@ -66,6 +98,7 @@ Las señales de combate deben diferenciarse también por forma, icono y movimien
 - Accesorios que apoyen el rol, no que oculten la especie.
 - Detalles suficientes para transmitir personalidad, pero sin ruido visual.
 - Diferencia de escala entre criatura normal y jefe.
+- Pose neutral que se entienda sin animación.
 
 ### Guía de lectura
 Al reducir un sprite, deben seguir identificándose:
@@ -81,35 +114,29 @@ Cada criatura debe tener una hoja de referencia con:
 - Proporciones.
 - Expresiones.
 - Accesorios.
-- Poses.
+- Pose neutral.
+- Pose de ataque.
+- Pose de daño.
 - Animaciones aprobadas.
 
 No producir variantes nuevas sin revisar la hoja maestra.
 
-## 5. Animación
+## 6. Cantidad objetivo de cuadros
 
-La animación debe ser expresiva y económica.
+Los siguientes valores son orientativos para limitar el trabajo artístico. Los movimientos programados no cuentan como cuadros nuevos.
 
-### Animaciones comunes
-- Idle.
-- Anticipación.
-- Ataque.
-- Impacto/daño.
-- Defensa.
-- Victoria.
-- Derrota.
+| Acción | Arte dibujado | Movimiento adicional |
+|---|---:|---|
+| Idle | 1 imagen neutral | leve rebote o respiración por código |
+| Ataque | 3 poses clave | avance, impacto y regreso por código |
+| Daño | 1–2 poses | sacudida y breve retroceso |
+| Defensa | 0 poses nuevas | efecto de escudo y pequeño desplazamiento |
+| Victoria | 0 poses nuevas al inicio | rebote breve usando poses existentes |
+| Derrota | 0 poses nuevas al inicio | inclinación, caída simple o desvanecimiento |
 
-### Principios
-- La anticipación debe permitir entender qué está haciendo el personaje.
-- El impacto debe tener un cuadro o momento claro.
-- La recuperación no debe ser excesivamente larga.
-- El idle puede tener movimiento sutil para evitar personajes estáticos.
-- Los efectos de combo deben ser especiales, pero breves.
-- Reutilizar efectos cuando la acción sea la misma.
+El objetivo es que cada criatura requiera muy pocos dibujos distintos. No se deben generar seis animaciones completas por personaje.
 
-No fijar cantidad de cuadros por animación todavía. Primero se debe probar escala y velocidad de juego.
-
-## 6. Escenarios
+## 7. Escenarios
 
 El MVP necesita una arena principal. Debe tener suficiente detalle para dar contexto, pero no competir con el combate.
 
@@ -117,7 +144,8 @@ El MVP necesita una arena principal. Debe tener suficiente detalle para dar cont
 - Fondo lejano: arquitectura o paisaje del reino.
 - Plano medio: elementos que agregan profundidad.
 - Plano de combate: superficie clara y limpia donde se posicionan las criaturas.
-- Elementos decorativos animados discretos: banderas, antorchas, vapor, hojas o público simplificado.
+- Elementos decorativos preferentemente estáticos.
+- Solo uno o dos detalles ambientales con movimiento muy sutil, si aportan vida.
 
 ### Reglas
 - Mantener espacio libre detrás de los rodillos.
@@ -126,7 +154,7 @@ El MVP necesita una arena principal. Debe tener suficiente detalle para dar cont
 - Los fondos deben funcionar en la relación de aspecto elegida.
 - Los elementos animados no deben competir con los efectos del combate.
 
-## 7. Interfaz y rodillos
+## 8. Interfaz y rodillos
 
 Los rodillos son el elemento visual central del juego.
 
@@ -143,16 +171,12 @@ Los cinco símbolos iniciales deben tener:
 - Silueta distinta.
 - Versión normal y destacada.
 - Lectura clara en tamaño pequeño.
-- Animación breve al activarse.
+- Efecto breve al activarse.
 - Mismo lenguaje de píxeles que los personajes.
 
-### Feedback
-- Símbolo normal: brillo o movimiento discreto.
-- Triple: marco y efecto especiales.
-- Habilidad: tratamiento visual propio de la criatura.
-- Resultado inválido o acción bloqueada: señal clara, sin castigar al jugador con mensajes ambiguos.
+Los rodillos se animan principalmente por código; no necesitan spritesheets de movimiento para cada símbolo.
 
-## 8. HUD y legibilidad
+## 9. HUD y legibilidad
 
 El HUD debe mostrar primero la información necesaria para decidir:
 - Vida del jugador.
@@ -164,14 +188,15 @@ El HUD debe mostrar primero la información necesaria para decidir:
 
 La información secundaria, como historial detallado o estadísticas, puede aparecer en un panel auxiliar.
 
-## 9. Producción de arte para un equipo de una persona
+## 10. Producción de arte para un equipo de una persona
 
 Priorizar:
-- Spritesheets reutilizables.
-- Animaciones por estado.
-- Fondos con capas.
-- Iconos independientes.
-- Efectos reutilizables.
+- Una imagen maestra por criatura.
+- Muy pocas poses alternativas.
+- Sprites reutilizables.
+- Movimientos programados.
+- Efectos compartidos.
+- Fondos mayormente estáticos.
 - Paletas controladas.
 - Documentos de referencia de cada personaje.
 
@@ -179,7 +204,7 @@ No producir una ilustración diferente para cada ataque si el mismo efecto puede
 
 Se pueden evaluar herramientas gratuitas y flujos de trabajo asistidos para generar ideas o referencias. Los assets finales deben mantener consistencia, ser legibles y tener permisos de uso adecuados. La generación de una imagen no garantiza por sí sola una animación coherente entre poses.
 
-## 10. Resolución y especificaciones técnicas pendientes
+## 11. Resolución y especificaciones técnicas pendientes
 
 No fijar una resolución base ni un tamaño de sprite hasta hacer una escena de prueba con el HUD y los rodillos.
 
@@ -193,17 +218,19 @@ Pendientes:
 - Tipografía.
 - Método de escalado sin blur.
 - Compatibilidad con pantallas táctiles.
-- Formato final de spritesheets.
+- Formato final de imágenes y spritesheets.
 
-## 11. Prueba visual de dirección
+## 12. Prueba visual de dirección
 
 Antes de producir todo el arte, crear una escena que contenga:
-1. Spaghetti en idle, ataque y daño.
-2. Soldado Tomate en idle y ataque.
-3. Arena principal.
-4. HUD de ambas criaturas.
-5. Tres rodillos.
-6. Cinco símbolos.
-7. Un combo triple y su efecto.
+1. Spaghetti en pose neutral.
+2. Spaghetti con tres poses de ataque.
+3. Spaghetti con una pose de daño.
+4. Soldado Tomate en pose neutral y ataque.
+5. Arena principal.
+6. HUD de ambas criaturas.
+7. Tres rodillos.
+8. Cinco símbolos.
+9. Un combo triple con efecto programado.
 
 Esta escena debe servir para aprobar la dirección visual y descubrir problemas de escala y legibilidad.
