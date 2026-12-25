@@ -96,7 +96,7 @@ Los rodillos son una secuencia visual de símbolos que se desplaza detrás de un
 
 Cada rodillo usa una tira circular de posiciones. Los símbolos pueden repetirse en ella. La cantidad de apariciones determina su frecuencia relativa a lo largo de la tira.
 
-Para el prototipo inicial, los tres rodillos de Spaghetti utilizan la misma distribución base:
+Para el prototipo inicial, los tres rodillos de Spaghetti utilizan la misma tira ordenada de 12 casillas. Cada rodillo empieza desde un índice aleatorio independiente:
 
 | Símbolo | Casillas en una tira de 12 | Frecuencia teórica |
 |---|---:|---:|
@@ -149,7 +149,7 @@ Los cuatro segundos son un punto de partida para experimentar. Se probarán vent
 
 La velocidad de desplazamiento será un parámetro configurable. La primera implementación debe priorizar que los símbolos se puedan leer. No debe acelerarse para crear dificultad artificial.
 
-La duración, velocidad, ventana temporal y posición inicial deben poder cambiarse desde una configuración central.
+**Velocidad inicial de prueba: 2 casillas por segundo.** A esa velocidad, la ventana de cuatro segundos deja pasar aproximadamente ocho posiciones de una tira de doce, lo que permite una decisión de timing sin exponer necesariamente toda la secuencia.\n\nLa duración, velocidad, ventana temporal y posición inicial deben poder cambiarse desde una configuración central.
 
 ### 5.7. Herramientas híbridas futuras
 
