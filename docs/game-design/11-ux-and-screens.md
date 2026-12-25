@@ -1,224 +1,172 @@
-# DENTOPIA — UX, interfaz y pantallas
+# DENTOPIA — UX e interfaz
 
-**Versión:** 0.2  
-**Estado:** propuesta funcional para el MVP
+**Versión:** 0.3  
+**Estado:** dirección de experiencia con HUD minimalista
 
 ---
 
 ## 1. Objetivo de UX
 
-La interfaz debe permitir que el jugador entienda tres cosas en todo momento:
-1. Quién está combatiendo y cuánta vida tiene.
-2. Qué intenta hacer el enemigo.
-3. Qué puede conseguir el jugador al detener los rodillos.
+La interfaz debe permitir que el jugador entienda el combate mirando la escena, no leyendo paneles.
 
-El HUD no debe competir con la acción ni obligar al jugador a leer párrafos durante un turno.
+Durante un turno, la pantalla prioriza solamente:
+1. Vida del jugador y del enemigo.
+2. Próxima intención del enemigo.
+3. Tres rodillos y su resultado.
+
+El resto de la información aparece solo cuando es necesaria.
 
 ## 2. Flujo de pantallas
 
 Flujo principal propuesto:
 
-**Inicio → Selección de criatura → Introducción del rival → Combate → Recompensa → Siguiente encuentro → Resultado final.**
+**Inicio → Selección de criatura → Introducción breve → Combate → Recompensa → Siguiente encuentro → Resultado.**
 
-Pantallas necesarias:
+Pantallas del MVP:
 - Menú inicial.
 - Selección de criatura.
 - Tutorial contextual.
 - Combate.
 - Recompensa/mejora.
-- Victoria final.
+- Victoria final del recorrido.
 - Derrota.
 - Pausa y configuración básica.
 
-No se requiere un inventario completo, mapa explorable ni tienda para el primer prototipo.
+No se requiere inventario completo, mapa explorable ni tienda para el primer prototipo.
 
-## 3. Menú inicial
+## 3. Principio de interfaz minimalista
 
-Debe tener:
+La pantalla de combate no debe parecer un tablero de estadísticas ni una pantalla de gestión.
+
+Evitar:
+- Paneles laterales permanentes.
+- Leyendas de símbolos.
+- Tablas de efectos.
+- Número de turno.
+- Retratos duplicados.
+- Estadísticas avanzadas.
+- Textos explicativos permanentes.
+- Etiquetas que repitan lo que ya comunica un icono.
+- Marcos y adornos que compitan con los personajes.
+
+Cada elemento debe justificar su presencia por una decisión que ayude a tomar.
+
+## 4. Pantalla de combate
+
+La composición detallada está en [Battle Screen Layout v1.1](18-battle-screen-layout.md).
+
+### Información persistente
+- Nombre y barra de vida compacta de cada combatiente.
+- Una señal breve de la próxima intención enemiga.
+- Tres rodillos grandes.
+- Tres marcas pequeñas para la carga especial de Spaghetti, integradas junto a su vida.
+
+No mostrar paneles de inventario, estados extensos, registro de acciones ni estadísticas secundarias.
+
+### Rodillos y controles
+- Los tres rodillos empiezan juntos.
+- Cada ventana de rodillo funciona como su propio control de detención.
+- Antes del giro aparece un solo control general **GIRAR**.
+- Durante el giro, cada ventana puede detenerse directamente.
+- Una barra fina compartida comunica el tiempo restante, sin un contador grande.
+
+Esta interacción integrada es la dirección de interfaz para el primer prototipo y debe comprobarse con una prueba de usabilidad.
+
+## 5. Lectura de intenciones
+
+La intención aparece cerca del enemigo mediante un icono y una frase corta.
+
+Ejemplos:
+- **GOLPE BÁSICO**
+- **PREPARA EMBESTIDA**
+- **EMBESTIDA**
+
+No mostrar una lista de movimientos futuros ni un panel grande. La señal debe ser suficientemente clara para que el jugador pueda elegir sus símbolos.
+
+## 6. Feedback de acciones
+
+El feedback aparece en el lugar donde ocurre y dura lo necesario:
+- Daño: pequeño movimiento, destello y número breve.
+- Defensa: escudo visual.
+- Curación: partículas o brillo breve.
+- Fuego: llama corta; icono pequeño si queda Quemadura activa.
+- Combo: una señal visual y un mensaje breve sobre los rodillos.
+
+No sumar paneles nuevos durante la resolución.
+
+## 7. Tutorial contextual
+
+El tutorial enseña una acción por vez:
+1. Leer la intención enemiga.
+2. Pulsar GIRAR.
+3. Detener cada rodillo tocando su ventana.
+4. Entender los efectos y los combos.
+
+Las indicaciones aparecen junto al elemento correspondiente y desaparecen una vez aprendidas. No mostrar una explicación completa del turno durante el combate.
+
+## 8. Menú y selección de criatura
+
+### Menú inicial
 - Logo DENTOPIA.
-- Fondo con una escena del reino o arena.
+- Fondo sencillo del mundo.
 - Botón de empezar.
-- Acceso a opciones básicas.
-- Créditos, cuando existan recursos externos que deban reconocerse.
+- Opciones básicas.
+- Créditos cuando correspondan.
 
-El menú no debe retrasar al usuario con animaciones largas. El primer clic debe llevar rápidamente a la experiencia jugable.
-
-## 4. Selección de criatura
-
-Cada tarjeta debe mostrar:
-- Retrato o sprite.
+### Selección
+Cada criatura muestra:
+- Sprite.
 - Nombre.
 - Descripción de una línea.
 - Rol de combate.
-- Una vista simplificada de sus afinidades de símbolos.
-- Dificultad aproximada.
+- Una habilidad distintiva.
 
-La selección debe explicar por qué una criatura es distinta. Evitar estadísticas extensas antes de que el jugador conozca el sistema.
+Evitar listas extensas de estadísticas. Para el primer prototipo se puede comenzar directamente con Spaghetti.
 
-Para el prototipo se puede omitir esta pantalla y comenzar directamente con Spaghetti.
+## 9. Recompensas
 
-## 5. Pantalla de combate
+Mostrar únicamente:
+- Recompensa obtenida.
+- Opciones de mejora disponibles.
+- Consecuencia resumida de cada mejora.
+- Confirmar y continuar.
 
-### Distribución conceptual
+No agregar submenús ni inventario amplio.
 
-**Zona superior**
-- Nombre del jugador y del enemigo.
-- Barras de vida.
-- Estados activos.
-- Intención del enemigo.
+## 10. Escritorio y móvil
 
-**Zona central**
-- Arena y fondo.
-- Criatura del jugador a un lado.
-- Enemigo al otro.
-- Efectos de ataque y daño.
+La plataforma inicial continúa pendiente. La interfaz debe diseñarse para que:
+- Los tres rodillos permanezcan visibles en la composición principal.
+- Las zonas táctiles sean amplias.
+- Los botones no dependan de hover.
+- El texto se mantenga legible.
+- La detención no exija precisión de pocos milisegundos.
 
-**Zona inferior**
-- Panel principal de rodillos.
-- Tres ventanas de símbolos.
-- Controles para girar y detener.
-- Indicador del recurso experimental, si se usa.
+La orientación horizontal 16:9 es una referencia inicial para diseñar, no una decisión definitiva de plataforma.
 
-La distribución exacta se validará con una maqueta a la resolución objetivo.
-
-## 6. Rodillos: estados visuales
-
-Cada rodillo debe tener estados diferenciados:
-- **Listo:** símbolo anterior o ventana inactiva.
-- **Girando:** secuencia en movimiento.
-- **Detenido:** símbolo seleccionado resaltado.
-- **Bloqueado:** no admite otra acción.
-- **Resultado:** muestra el efecto y el combo.
-
-El jugador debe saber qué rodillo puede detener sin tener que adivinarlo.
-
-### Controles
-- Un botón general para iniciar el giro.
-- Un control independiente por rodillo para detenerlo.
-- Una indicación visual del símbolo central seleccionado.
-- Una acción de repetir solamente si el sistema la incorpora.
-
-Los controles deben tener etiquetas claras, iconos y respuesta al presionarlos.
-
-## 7. Lectura de intenciones
-
-La intención debe aparecer antes del giro y mantenerse visible durante la decisión.
-
-Ejemplo de presentación:
-- Icono de espada + texto "Ataque fuerte".
-- Animación de anticipación en el enemigo.
-- Indicador de daño aproximado, solo si el sistema puede calcularlo de manera fiable.
-
-No anunciar valores exactos que puedan cambiar por modificadores no visibles.
-
-## 8. Feedback de acciones
-
-### Al detener un rodillo
-- Detención breve y visible.
-- Sonido distinto.
-- Resalte del símbolo final.
-- La señal debe ocurrir en el mismo momento que se registra el resultado.
-
-### Al resolver un símbolo
-- Mostrar daño, protección o curación.
-- Usar icono y texto breve.
-- Animar al personaje correspondiente.
-
-### Al conseguir un combo
-- Mensaje central breve.
-- Efecto especial sin tapar los símbolos.
-- Sonido diferente del efecto normal.
-- Nombre del combo y consecuencia.
-
-### Al recibir daño
-- Animación de impacto.
-- Número de daño si ayuda a la lectura.
-- Actualización visible de la barra de vida.
-
-## 9. Tutorial
-
-El tutorial debe enseñar una cosa por paso:
-1. El rival muestra su intención.
-2. El jugador gira los rodillos.
-3. El jugador detiene el primer rodillo.
-4. Detiene el segundo y el tercero.
-5. Se explican los efectos individuales.
-6. Se explica un combo triple cuando ocurra o en un ejemplo guiado.
-
-No introducir todas las reglas en una ventana larga. El jugador debe poder jugar mientras aprende.
-
-## 10. Recompensas
-
-Mostrar:
-- Qué se ganó.
-- Qué mejora se puede elegir.
-- Qué cambia antes y después.
-- Botón de confirmar.
-- Botón de continuar.
-
-Evitar menús con muchas subpantallas.
-
-## 11. Escritorio y móvil
-
-### Escritorio
-- Controles grandes y accesibles con mouse.
-- Atajos de teclado opcionales.
-- Mantener los tres rodillos visibles simultáneamente.
-
-### Móvil
-- Áreas táctiles amplias.
-- Evitar botones pegados.
-- No depender de hover.
-- No exigir precisión de pocos milisegundos.
-- Mantener texto y símbolos legibles en orientación elegida.
-
-La decisión sobre plataforma inicial se mantiene pendiente.
-
-## 12. Accesibilidad y comodidad
+## 11. Accesibilidad y comodidad
 
 Considerar:
-- Opción para reducir velocidad de rodillos.
-- Efectos visuales no excesivos.
-- Diferencias por icono y forma además de color.
-- Pausa durante las animaciones no decisorias.
 - Sonido desactivable.
+- Opción de reducir la velocidad de los rodillos.
+- Diferencias de símbolos por forma además de color.
 - Tutorial que pueda revisarse.
-- No exigir acciones simultáneas de varios botones.
+- Pausa durante las fases que no requieren decisión.
+- Efectos visuales breves y no excesivos.
 
-## 13. Errores y estados vacíos
+## 12. Criterios de aceptación
 
-La interfaz debe explicar:
-- Por qué un botón no está disponible.
-- Qué acción falta para iniciar el giro.
-- Si el rodillo ya está detenido.
-- Si el recurso de repetición no alcanza.
-- Cuándo terminó el combate.
+- El jugador identifica a ambos combatientes.
+- Las dos barras de vida se leen sin dominar la escena.
+- La intención enemiga se entiende con un icono y pocas palabras.
+- Los tres rodillos son el foco de atención.
+- Cada rodillo se puede detener directamente.
+- El resultado de cada rodillo es inequívoco.
+- El feedback no tapa personajes ni símbolos.
+- No hacen falta paneles laterales ni explicaciones permanentes para jugar.
 
-No utilizar mensajes técnicos para describir estados de juego.
+## 13. Animación mínima
 
-## 14. Criterios de aceptación
+Para el primer combate, cada personaje utiliza una imagen neutral, una pose de ataque y una pose de daño como máximo. Los desplazamientos, retrocesos, rebotes y efectos se resuelven mediante código siempre que sea suficiente.
 
-- Un jugador nuevo puede identificar vida, intención y rodillos sin explicación externa.
-- Los botones se distinguen entre sí.
-- El resultado de cada rodillo no deja dudas.
-- Los efectos no ocultan la información.
-- La interfaz sigue siendo utilizable en la pantalla mínima elegida.
-
-
-## 15. Blueprint de pantalla
-
-La composición concreta del primer combate está documentada en [Battle Screen Layout v1.0](18-battle-screen-layout.md).
-
-Ese blueprint define:
-- Zona superior para vida e intención enemiga.
-- Zona central para la arena y los dos personajes.
-- Zona inferior para los tres rodillos y sus controles.
-- Estados visuales de cada rodillo.
-- Feedback para ataque, defensa, curación, fuego y combos.
-- Distribución horizontal de referencia 16:9, todavía pendiente de validación técnica.
-
-## 16. Animación mínima
-
-Para la primera batalla, cada personaje utiliza una imagen neutral, una pose de ataque y una pose de daño. El desplazamiento, retroceso, rebotes y efectos se resuelven mediante código siempre que sea suficiente.
-
-No se requiere caminar, correr ni saltar. La animación debe apoyar la lectura de las acciones y no convertirse en un trabajo de producción independiente.
+No se requiere caminar, correr ni saltar. La animación debe apoyar la lectura de las acciones, no convertirse en un trabajo de producción independiente.
