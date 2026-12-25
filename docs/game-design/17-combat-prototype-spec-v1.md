@@ -107,6 +107,8 @@ Para el prototipo inicial, los tres rodillos de Spaghetti utilizan la misma tira
 | Estrella | 2 | 16,7 % |
 | **Total** | **12** | **100 %** |
 
+**Orden inicial propuesto de la tira:** Espada → Escudo → Fuego → Espada → Corazón → Escudo → Estrella → Espada → Fuego → Corazón → Escudo → Estrella. La secuencia es circular y vuelve a empezar después de la última casilla.
+
 La tira debe tener un orden explícito en los datos. No se debe construir una probabilidad independiente después de pulsar detener.
 
 Las frecuencias teóricas describen la composición de la tira; no garantizan la frecuencia observada en una partida, porque la selección depende de la posición inicial, la velocidad y el momento de detención.
