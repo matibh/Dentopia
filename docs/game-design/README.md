@@ -37,6 +37,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto |
 | 17 | [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md) | Reglas implementables del primer combate: rodillos, timing, símbolos, combos, valores de prueba y aceptación |
 | 18 | [Battle Screen Layout v1.1](18-battle-screen-layout.md) | Pantalla de combate minimalista: vida, intención enemiga, tres rodillos y feedback breve |
+| 19 | [Estructura del primer recorrido](19-first-route-structure.md) | Introducción, encuentros, mejoras, Rey Albóndiga y límites narrativos del primer arco |
 
 ## Documentación histórica
 
@@ -53,4 +54,4 @@ Los números, probabilidades, ventanas de timing y parámetros de balance no deb
 
 ## Principio rector
 
-**Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** El siguiente entregable es implementar una batalla funcional y provisional siguiendo [Battle Screen Layout v1.1](18-battle-screen-layout.md), sin producir arte final todavía. Solo después ampliar criaturas, enemigos, recompensas y contenido.
+**Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** El siguiente entregable es implementar una batalla funcional y provisional siguiendo [Battle Screen Layout v1.1](18-battle-screen-layout.md), sin producir arte final todavía. Después se valida el recorrido propuesto en [Estructura del primer recorrido](19-first-route-structure.md).
