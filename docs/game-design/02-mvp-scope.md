@@ -82,7 +82,7 @@ Una persona puede completar varios turnos y describir decisiones reales que tom�
 - Duende de Pimienta: introduce presión y estados.
 
 ### Jefe
-- Rey Albóndiga: jefe del Campeonato del Caldero, con una fase base y una posible fase de enfurecimiento.
+- Rey Albóndiga: jefe del Campeonato del Caldero y cierre del primer recorrido, con una fase base y una posible fase de enfurecimiento. No es el jefe final definitivo de toda la aventura.
 
 La inclusión exacta de todos los enemigos dentro de tres encuentros debe resolverse al diseñar el orden del recorrido. No es obligatorio mostrar todos en la misma partida si el contenido resulta demasiado corto.
 
@@ -129,6 +129,7 @@ No implementar en la primera versión:
 - Inventario amplio de equipamiento.
 - Árboles de habilidades complejos.
 - Campaña extensa con muchas regiones.
+- Spaghetti Monster gigante y cualquier combate relacionado con otras dimensiones; es el jefe final definitivo de largo plazo, no contenido del MVP.
 - Cuentas, backend o sincronización entre dispositivos.
 - Muerte permanente como regla obligatoria.
 - Generación procedural de criaturas.
