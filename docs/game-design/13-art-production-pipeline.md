@@ -1,6 +1,6 @@
 # DENTOPIA — Producción de arte y pipeline de assets
 
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** pipeline mínimo propuesto para desarrollo individual
 
 ---
@@ -63,7 +63,7 @@ El objetivo es evitar spritesheets grandes. Un personaje debe funcionar inicialm
 - Reutilizar el mismo lenguaje de impacto y efectos.
 - Crear imágenes neutrales de enemigos restantes.
 - Agregar poses especiales solo si la mecánica lo exige.
-- Rey Albóndiga puede tener una pose de jefe y una pose de ataque distintiva.
+- Rey Albóndiga comienza con una imagen neutral y una pose de ataque distintiva; una pose de daño es opcional.
 
 ### Etapa 3 — Pulido
 - Corregir consistencia de sprites.
