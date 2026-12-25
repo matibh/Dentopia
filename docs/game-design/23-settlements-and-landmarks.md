@@ -341,6 +341,8 @@ Cada misión debe resolverse con una mecánica o decisión que aporte algo. No c
 
 La meta es diseñar el mundo ahora y construirlo por etapas.
 
+El Spaghetti Monster gigante procede del espacio y de otra dimensión. No forma parte de este atlas ni debe asignársele una región, asentamiento, portal o punto de llegada dentro de la geografía conocida hasta que se defina su historia.
+
 ## 12. Decisiones pendientes
 
 | Tema | Estado | Pregunta |
