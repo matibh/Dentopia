@@ -24,7 +24,7 @@ Incluye 18 documentos de diseño: visión, MVP, loop principal, combate y rodill
 
 [**Abrir índice de documentación**](docs/game-design/README.md)
 
-La especificación del primer combate está en [Combat Prototype Specification v1.0](docs/game-design/17-combat-prototype-spec-v1.md), y el diseño de su interfaz está en [Battle Screen Layout v1.0](docs/game-design/18-battle-screen-layout.md).
+La especificación del primer combate está en [Combat Prototype Specification v1.0](docs/game-design/17-combat-prototype-spec-v1.md), y el diseño de su interfaz está en [Battle Screen Layout v1.1](docs/game-design/18-battle-screen-layout.md).
 
 
 ## Próximo objetivo de producción
