@@ -86,6 +86,8 @@ Esta versión:
 
 ## 5. Cómo se distribuyen las especies
 
+La distribución geográfica concreta, los paisajes y las rutas entre regiones están desarrollados en [Regiones y geografía del mundo](22-world-regions-and-geography.md). La geografía es una guía de coherencia, no una frontera rígida entre especies.
+
 La propuesta es que las especies aparezcan en lugares donde sus materiales y formas tienen sentido, pero que no vivan exclusivamente allí.
 
 Ejemplos:
