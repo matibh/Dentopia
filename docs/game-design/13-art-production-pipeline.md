@@ -13,9 +13,9 @@ El objetivo es producir pocas imágenes de calidad y aprovechar el motor para an
 
 ## 2. Principio de producción
 
-**Una imagen maestra + pocas poses clave + movimiento programado.**
+**Dos imágenes base como máximo + movimiento programado.** Cada personaje comienza con una pose neutral y una pose de ataque. Una pose de daño adicional es opcional y solo se crea si un efecto programado no comunica bien el impacto.
 
-No generar una imagen distinta para cada pequeño movimiento. Primero se crea una imagen base aprobada; después se producen solo las poses que realmente cambian la silueta o comunican una acción.
+No generar una imagen distinta para cada pequeño movimiento. Primero se aprueba la imagen neutral; después se produce una sola pose de ataque. El motor crea anticipación, desplazamiento, impacto y recuperación mediante código.
 
 ### Lo que se dibuja
 - Pose neutral.
@@ -38,22 +38,21 @@ No generar una imagen distinta para cada pequeño movimiento. Primero se crea un
 | Recurso | Arte necesario | Solución de movimiento |
 |---|---|---|
 | Idle | 1 imagen neutral | pequeño rebote opcional por código |
-| Ataque | 3 poses clave como objetivo inicial | desplazamiento y timing programados |
+| Ataque | 1 pose de ataque | anticipación, desplazamiento, impacto y retorno programados |
 | Daño | 1 imagen alternativa opcional | sacudida, retroceso y destello |
 | Defensa | sin pose nueva obligatoria | efecto de escudo |
 | Victoria | sin pose nueva obligatoria | rebote breve |
 | Derrota | sin pose nueva obligatoria | inclinación, caída simple o fade |
 | Salto | sin spritesheet dedicado | movimiento vertical por código |
 
-El objetivo es evitar spritesheets grandes. Un personaje puede funcionar inicialmente con una imagen neutral, dos o tres poses de ataque y, si hace falta, una pose de daño.
+El objetivo es evitar spritesheets grandes. Un personaje debe funcionar inicialmente con dos imágenes: neutral y ataque. Se admite una tercera imagen de daño solo si realmente mejora la lectura.
 
 ## 4. Orden de producción
 
 ### Etapa 1 — Prueba visual y jugable
-- Spaghetti: imagen neutral.
-- Spaghetti: tres poses de ataque.
-- Spaghetti: una pose de daño si hace falta.
-- Soldado Tomate: imagen neutral y una pose de ataque.
+- Spaghetti: una imagen neutral y una pose de ataque.
+- Spaghetti: una pose de daño solo si hace falta.
+- Soldado Tomate: una imagen neutral y una pose de ataque.
 - Una arena provisional estática.
 - Los cinco símbolos.
 - Un marco de rodillos.
@@ -92,10 +91,10 @@ Las nuevas poses deben compararse con esta referencia. No se aceptan cuadros que
 
 ## 6. Diseño de ataques con pocos cuadros
 
-Un ataque puede sentirse completo con tres poses:
-1. **Anticipación:** el personaje se prepara.
-2. **Impacto:** adopta su pose más dinámica.
-3. **Recuperación:** vuelve a una pose cercana a la neutral.
+Un ataque debe sentirse completo sin necesitar tres dibujos distintos. Se utiliza una única pose de ataque y el motor completa la secuencia:
+1. **Anticipación:** pausa o pequeña inclinación programada.
+2. **Impacto:** se muestra la pose de ataque y se desplaza el sprite.
+3. **Recuperación:** vuelve a la pose neutral.
 
 El motor puede completar el movimiento:
 - Desplazar la imagen unos píxeles hacia adelante.
@@ -104,7 +103,7 @@ El motor puede completar el movimiento:
 - Regresar a la posición inicial.
 - Reproducir un efecto reutilizable sobre el enemigo.
 
-No necesitamos generar todas las posiciones intermedias.
+No necesitamos generar imágenes independientes para anticipación, posiciones intermedias ni recuperación.
 
 ## 7. Cómo resolver acciones sin nuevas poses
 
