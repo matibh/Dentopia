@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 0.5  
+**Versión:** 0.6  
 **Última actualización:** 2026-12-25
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -50,6 +50,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-019 | Presupuesto de sprites | PROPUESTA | Empezar con una pose neutral y una pose de ataque; una tercera pose de daño solo si resulta necesaria. Los demás movimientos se programan. |
 | P-020 | Origen mítico | PROPUESTA | Explorar El Primer Caldero como leyenda fundacional: agua, harina, calor y sal despiertan la vida en distintas regiones. No está aprobado como verdad histórica. |
 | P-021 | Organización social | PROPUESTA | Favorecer comunidades mixtas y oficios compartidos; especie, profesión y alineamiento no son equivalentes. |
+| P-022 | Geografía general | PROPUESTA | Organizar las regiones alrededor de un Valle del Caldero central con Ciudad del Caldero y cinco zonas exteriores. Ver Regiones y geografía del mundo. |
+| P-023 | Rutas regionales | PROPUESTA | Conectar las regiones mediante caminos de comercio y pasos naturales; nombres y trazados siguen pendientes. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -88,6 +90,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 9. ¿Cómo se anticipará al Spaghetti Monster sin revelar demasiado pronto su presencia?
 10. ¿El origen de la vida será un mito común, un proceso natural o una receta perdida?
 11. ¿Qué comunidades, oficios y organizaciones aparecerán en el primer arco?
+12. ¿Se aprueba el Valle del Caldero como región central?
+13. ¿La distribución cardinal de las regiones resulta clara y memorable?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -122,3 +126,4 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se refuerza un presupuesto de dos imágenes base por criatura y una tercera pose de daño opcional.
 - Se documentan tres posibles explicaciones del origen de la vida y se recomienda explorar el mito del Primer Caldero sin declararlo canon.
 - Se propone que las comunidades de Dentopia sean mixtas y que la profesión no dependa de la especie.
+- Se crea un mapa geográfico conceptual con un valle central y cinco regiones exteriores conectadas por rutas provisionales.
