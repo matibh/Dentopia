@@ -39,7 +39,7 @@ Este documento separa lo que el proyecto ya eligió de las propuestas que todav�
 | P-010 | Guardar símbolo | FUERA DEL PRIMER PROTOTIPO | Considerarlo para más adelante. |
 | P-011 | Recorrido | PROPUESTA | Tres encuentros como primer objetivo de contenido. |
 | P-012 | Progresión | PROPUESTA | Elegir mejoras sencillas entre combates. |
-| P-013 | Lore | PROPUESTA | Campeonato del Caldero y Rey Albóndiga. |
+| P-013 | Lore | PROPUESTA | Campeonato del Caldero y Rey Albóndiga. |\n| P-014 | Control de rodillos | PROPUESTA PARA PROTOTIPO | Modelo híbrido: el timing determina el símbolo; más adelante se puede sumar una herramienta limitada. |\n| P-015 | Ventana de giro | VALIDAR | Empezar probando una ventana compartida de 4 segundos con detención automática al agotarse. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -73,7 +73,7 @@ Este documento separa lo que el proyecto ya eligió de las propuestas que todav�
 5. ¿Qué recompensa genera una decisión interesante después de cada combate?
 6. ¿El Campeonato del Caldero será lineal o tendrá bifurcaciones?
 7. ¿Qué motor y plataforma simplifican más la producción en solitario?
-8. ¿Qué parámetros técnicos de pixel art producen una escena legible?
+8. ¿Qué parámetros técnicos de pixel art producen una escena legible?\n9. ¿La ventana inicial de cuatro segundos ofrece tensión sin exigir reflejos excesivos?\n10. ¿La tolerancia de ajuste al detener ayuda a que el timing sea justo?
 
 ## 7. Cambios de dirección respecto al prototipo previo
 
@@ -97,3 +97,10 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se documentan variantes para probar timing, presión y gestión de recursos.
 - Se amplían lore, fichas de personajes y dirección artística.
 - Se agregan documentos de progresión, enemigos, interfaz, producción, arquitectura y pruebas.
+
+
+### 2026-12-25 — Especificación del primer combate
+- Se toma el modelo híbrido como dirección de prueba: timing real en la detención y herramientas limitadas reservadas para una iteración posterior.
+- Se propone una ventana compartida inicial de cuatro segundos, configurable y pendiente de validación.
+- Se documentan efectos iniciales, combos triples y patrón del Soldado Tomate.
+- Se crea Combat Prototype Specification v1.0 para implementar una primera batalla completa.
