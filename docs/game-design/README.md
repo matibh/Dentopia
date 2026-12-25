@@ -53,4 +53,4 @@ Los números, probabilidades, ventanas de timing y parámetros de balance no deb
 
 ## Principio rector
 
-**Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** El siguiente entregable visual es el mockup estático basado en [Battle Screen Layout v1.0](18-battle-screen-layout.md). Solo después ampliar criaturas, enemigos, recompensas y contenido.
+**Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** El siguiente entregable es implementar una batalla funcional y provisional siguiendo [Battle Screen Layout v1.1](18-battle-screen-layout.md), sin producir arte final todavía. Solo después ampliar criaturas, enemigos, recompensas y contenido.
