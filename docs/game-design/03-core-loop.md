@@ -133,3 +133,17 @@ Durante las pruebas registrar:
 - Si quiere repetir el recorrido con otra criatura.
 
 Si el jugador solo espera animaciones, el loop es demasiado pasivo. Si cada turno exige demasiados cálculos, el loop es demasiado pesado.
+
+
+## 10. Timing del primer prototipo
+
+La primera prueba utiliza el modelo híbrido descrito en [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md).
+
+- Los tres rodillos empiezan al mismo tiempo.
+- Cada uno se puede detener individualmente y en cualquier orden.
+- El símbolo que queda bajo la marca central es el resultado aplicado.
+- La ventana de giro inicial es de cuatro segundos y se puede ajustar.
+- Si el tiempo se agota, los rodillos que sigan girando se detienen automáticamente.
+- El timing define la elección; las herramientas para alterar los resultados se reservan para una iteración posterior.
+
+Los cuatro segundos son un valor de prototipo, no una regla final. Se ajustarán según la legibilidad, la sensación de control y la comodidad al jugar.
