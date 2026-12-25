@@ -22,6 +22,8 @@ Los conceptos específicos de este documento son propuestas de diseño. No convi
 
 ## 2. Qué son las criaturas de Dentopia
 
+La propuesta de origen del mundo, comunidades mixtas, oficios y convivencia está en [Origen del mundo y sociedades](21-world-origins-and-societies.md). Esta biblia se concentra en la identidad de cada especie y personaje.
+
 Las criaturas de Dentopia son seres fantásticos cuya anatomía y cultura están inspiradas en pastas, ingredientes, masas, salsas y comidas.
 
 No son alimentos comunes que fueron cocinados y después cobraron vida. Son especies y personajes propios de su universo.
