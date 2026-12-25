@@ -150,7 +150,9 @@ Los cuatro segundos son un punto de partida para experimentar. Se probarán vent
 
 La velocidad de desplazamiento será un parámetro configurable. La primera implementación debe priorizar que los símbolos se puedan leer. No debe acelerarse para crear dificultad artificial.
 
-**Velocidad inicial de prueba: 2 casillas por segundo.** A esa velocidad, la ventana de cuatro segundos deja pasar aproximadamente ocho posiciones de una tira de doce, lo que permite una decisión de timing sin exponer necesariamente toda la secuencia.\n\nLa duración, velocidad, ventana temporal y posición inicial deben poder cambiarse desde una configuración central.
+**Velocidad inicial de prueba: 2 casillas por segundo.** A esa velocidad, la ventana de cuatro segundos deja pasar aproximadamente ocho posiciones de una tira de doce, lo que permite una decisión de timing sin exponer necesariamente toda la secuencia.
+
+La duración, velocidad, ventana temporal y posición inicial deben poder cambiarse desde una configuración central.
 
 ### 5.7. Herramientas híbridas futuras
 
