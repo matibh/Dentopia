@@ -1,6 +1,6 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 0.2  
+**Versión documental:** 0.3  
 **Última actualización:** 2026-12-24
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
@@ -34,7 +34,9 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 13 | [Pipeline de arte](13-art-production-pipeline.md) | Producción, animaciones, spritesheets, archivos y licencias |
 | 14 | [Plan de prototipo y pruebas](14-prototype-test-plan.md) | Experimentos de timing, sesiones, métricas y criterios de validación |
 | 15 | [Roadmap 2027](15-development-roadmap.md) | Etapas, entregables, dependencias y riesgos de producción |
-| 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto |\n| 17 | [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md) | Reglas implementables del primer combate: rodillos, timing, símbolos, combos, valores de prueba y aceptación |
+| 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto 
+| 17 | [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md) | Reglas implementables del primer combate: rodillos, timing, símbolos, combos, valores de prueba y aceptación |
+| 18 | [Battle Screen Layout v1.0](18-battle-screen-layout.md) | Composición visual de la pantalla de combate, HUD, arena, rodillos, feedback y animación mínima |
 
 ## Documentación histórica
 
@@ -51,4 +53,4 @@ Los números, probabilidades, ventanas de timing y parámetros de balance no deb
 
 ## Principio rector
 
-**Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** Solo después ampliar criaturas, enemigos, recompensas y contenido.
+**Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** El siguiente entregable visual es el mockup estático basado en [Battle Screen Layout v1.0](18-battle-screen-layout.md). Solo después ampliar criaturas, enemigos, recompensas y contenido.
