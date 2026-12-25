@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 0.4  
+**Versión:** 0.5  
 **Última actualización:** 2026-12-25
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -48,6 +48,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-017 | Temporizador visual | VALIDAR | Una barra fina compartida reemplaza el contador grande durante el giro. |
 | P-018 | Diseño de especies | PROPUESTA | Distinguir especie, personaje y rol; diseñar cada criatura desde su silueta, material, personalidad y verbo de combate. Ver Biblia de especies y criaturas. |
 | P-019 | Presupuesto de sprites | PROPUESTA | Empezar con una pose neutral y una pose de ataque; una tercera pose de daño solo si resulta necesaria. Los demás movimientos se programan. |
+| P-020 | Origen mítico | PROPUESTA | Explorar El Primer Caldero como leyenda fundacional: agua, harina, calor y sal despiertan la vida en distintas regiones. No está aprobado como verdad histórica. |
+| P-021 | Organización social | PROPUESTA | Favorecer comunidades mixtas y oficios compartidos; especie, profesión y alineamiento no son equivalentes. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -84,6 +86,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 7. ¿Qué motor y plataforma simplifican más la producción en solitario?
 8. ¿Qué parámetros de pixel art producen una escena legible?
 9. ¿Cómo se anticipará al Spaghetti Monster sin revelar demasiado pronto su presencia?
+10. ¿El origen de la vida será un mito común, un proceso natural o una receta perdida?
+11. ¿Qué comunidades, oficios y organizaciones aparecerán en el primer arco?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -116,3 +120,5 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se establece como dirección que cada rodillo sea también su propio control de detención, pendiente de validación.
 - Se crea la Biblia de especies y criaturas como guía de identidad para el elenco.
 - Se refuerza un presupuesto de dos imágenes base por criatura y una tercera pose de daño opcional.
+- Se documentan tres posibles explicaciones del origen de la vida y se recomienda explorar el mito del Primer Caldero sin declararlo canon.
+- Se propone que las comunidades de Dentopia sean mixtas y que la profesión no dependa de la especie.
