@@ -142,14 +142,14 @@ Debe poder sufrir más cuando el jugador prioriza solo la ofensiva. El riesgo ti
 
 ## 6. Jefe — Rey Albóndiga
 
-**Rol:** jefe del Campeonato del Caldero.  
+**Rol:** jefe del Campeonato del Caldero y del primer gran recorrido; no es el jefe final definitivo de toda la aventura.  
 **Tipo:** enemigo grande con presentación propia.
 
 ### Concepto
 Una albóndiga robusta, coronada y teatral. Su tamaño, silueta y animación deben marcar una diferencia respecto de los enemigos comunes.
 
 ### Personalidad
-Orgulloso, dominante y amante de los grandes discursos. Puede resultar gracioso, pero su entrada debe transmitir que el jugador llegó al desafío final.
+Orgulloso, dominante y amante de los grandes discursos. Puede resultar gracioso, pero su entrada debe transmitir que el jugador llegó al desafío final del campeonato.
 
 ### Identidad de combate
 - Vida superior a la de un enemigo común.
