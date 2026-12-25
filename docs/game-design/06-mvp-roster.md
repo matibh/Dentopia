@@ -164,7 +164,18 @@ Orgulloso, dominante y amante de los grandes discursos. Puede resultar gracioso,
 - Una pose de daño si es necesaria.
 - Cambio de fase, entrada y caída resueltos principalmente con efectos y movimiento programado.
 
-## 7. Enemigos normales candidatos
+## 7. Jefe final definitivo futuro — Spaghetti Monster gigante
+
+**Estado:** concepto confirmado por el usuario; diseño detallado pendiente.  
+**Alcance:** fuera del MVP y del Campeonato del Caldero inicial.
+
+Una entidad gigantesca de origen espacial y de otra dimensión, concebida como el jefe final definitivo de DENTOPIA.
+
+No es la criatura jugable Spaghetti, no es una evolución del protagonista y no debe mezclarse con su ficha, estadísticas ni arte. Son personajes distintos.
+
+Por ahora solo se fija su lugar en la historia. Su silueta, personalidad, dimensión, motivación, fases y mecánica de combate quedan pendientes. No producir sus assets durante la primera etapa.
+
+## 8. Enemigos normales candidatos
 
 Los enemigos normales se desarrollan en [Enemigos y jefes](10-enemies-and-bosses.md).
 
@@ -172,7 +183,7 @@ Los enemigos normales se desarrollan en [Enemigos y jefes](10-enemies-and-bosses
 - Babosa de Queso: defensa y desgaste.
 - Duende de Pimienta: presión y estados.
 
-## 8. Matriz comparativa
+## 9. Matriz comparativa
 
 | Criatura | Fortaleza | Debilidad | Aprendizaje |
 |---|---|---|---|
@@ -181,7 +192,7 @@ Los enemigos normales se desarrollan en [Enemigos y jefes](10-enemies-and-bosses
 | Fusilli | alto potencial ofensivo | resultados más variables | gestionar riesgo y combos |
 | Rey Albóndiga | presión y resistencia | patrones que el jugador puede leer | examen final del sistema |
 
-## 9. Orden de producción
+## 10. Orden de producción
 
 1. Spaghetti: imagen neutral y poses de ataque/daño.
 2. Soldado Tomate: imagen neutral y pose de ataque.
@@ -190,7 +201,7 @@ Los enemigos normales se desarrollan en [Enemigos y jefes](10-enemies-and-bosses
 5. Babosa de Queso y Duende de Pimienta.
 6. Rey Albóndiga y su pose característica.
 
-## 10. Reglas de consistencia
+## 11. Reglas de consistencia
 
 - Ninguna criatura debe depender de texto para ser reconocida.
 - Las poses deben mantener proporciones y colores.
