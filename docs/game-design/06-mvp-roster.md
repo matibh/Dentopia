@@ -7,6 +7,8 @@
 
 ## 1. Objetivo del roster
 
+Las reglas compartidas para diseñar especies, personajes y roles están en [Biblia de especies y criaturas](20-species-and-creature-bible.md). Este documento conserva los briefs específicos del roster candidato.
+
 El primer elenco debe demostrar que la mecánica de rodillos puede producir estilos diferentes. Tres criaturas bien diferenciadas valen más que diez criaturas que solo cambian de apariencia.
 
 Cada ficha de criatura debe definir:
@@ -20,6 +22,8 @@ Cada ficha de criatura debe definir:
 - Lectura clara en el HUD.
 
 ## 2. Criterios de diseño
+
+Aplicar primero las reglas de silueta, material, personalidad y verbo de combate de la biblia de especies.
 
 ### Diferenciación mecánica
 Cambiar de criatura debe modificar:
