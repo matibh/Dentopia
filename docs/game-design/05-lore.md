@@ -1,6 +1,6 @@
 # DENTOPIA — Lore y mundo
 
-**Versión:** 0.3  
+**Versión:** 0.4  
 **Estado:** base narrativa del MVP + concepto de amenaza final futura
 
 ---
@@ -23,6 +23,8 @@ La dirección combina:
 - **Calidez:** incluso los enemigos pueden ser simpáticos o excéntricos.
 
 No buscamos una parodia constante. El mundo debe tomarse en serio sus propias reglas, aunque sus criaturas sean gastronómicas.
+
+Las propuestas para el origen mítico, la convivencia entre especies, los oficios y las comunidades están desarrolladas en [Origen del mundo y sociedades](21-world-origins-and-societies.md). Ninguna explicación sobre el origen de la vida está aprobada como canon todavía.
 
 ## 3. El Campeonato del Caldero
 
@@ -127,6 +129,8 @@ Región cálida y peligrosa, útil para criaturas de fuego y desafíos de alto r
 Centro ceremonial donde se celebra el campeonato. Su arena puede ser el único escenario reutilizado en el MVP.
 
 ## 9. Cultura y reglas del universo
+
+La propuesta de sociedades mixtas, oficios, comercio y el posible mito del Primer Caldero está en [Origen del mundo y sociedades](21-world-origins-and-societies.md).
 
 Las reglas para diseñar especies y distinguir especie, personaje y rol están desarrolladas en [Biblia de especies y criaturas](20-species-and-creature-bible.md).
 
