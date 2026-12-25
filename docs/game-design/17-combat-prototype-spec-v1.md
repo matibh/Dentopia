@@ -46,7 +46,6 @@ La pantalla se divide en tres zonas:
 - Nombre de Spaghetti y barra de vida.
 - Nombre del Soldado Tomate y barra de vida.
 - Intención enemiga actual.
-- Número de turno, si ayuda a la lectura.
 
 ### Zona central — Arena
 - Spaghetti a la izquierda.
@@ -64,10 +63,10 @@ El desplazamiento de ataque, el retroceso, los rebotes y los destellos se pueden
 ### Zona inferior — Rodillos
 - Tres ventanas de símbolos.
 - Una marca central por rodillo.
-- Un botón de detener por rodillo.
-- Botón general para iniciar el giro.
-- Indicador del tiempo restante de la fase.
-- Indicador de carga especial de Spaghetti.
+- Cada ventana funciona como control independiente para detener su rodillo.
+- Un único botón general para iniciar el giro.
+- Una barra temporal fina y compartida.
+- Tres marcas pequeñas para la carga especial de Spaghetti.
 
 La interfaz debe permitir identificar de inmediato qué rodillos siguen girando y cuáles ya están bloqueados.
 
@@ -75,7 +74,7 @@ La interfaz debe permitir identificar de inmediato qué rodillos siguen girando 
 
 1. **Intención:** el Soldado Tomate muestra qué acción realizará al terminar el turno del jugador.
 2. **Preparación:** el jugador pulsa GIRAR; los tres rodillos empiezan a moverse.
-3. **Detención:** el jugador pulsa DETENER en cada rodillo, en el orden que quiera.
+3. **Detención:** el jugador pulsa directamente la ventana de cada rodillo, en el orden que quiera.
 4. **Cierre:** cuando los tres están detenidos, se muestran los símbolos definitivos.
 5. **Resolución del jugador:** se aplican los tres efectos y el bonus de combo, si existe.
 6. **Comprobación:** si el enemigo llega a cero de vida, termina el combate y no ataca.
@@ -123,9 +122,9 @@ Las frecuencias teóricas describen la composición de la tira; no garantizan la
 
 ### 5.4. Detención
 
-- Cada rodillo tiene su propio botón.
+- La ventana completa de cada rodillo funciona como su propio control de detención.
 - Se pueden detener en cualquier orden.
-- Al pulsar detener, el símbolo más cercano al centro de la marca queda seleccionado.
+- Al pulsar la ventana del rodillo, el símbolo más cercano al centro de la marca queda seleccionado.
 - Se utiliza una pequeña tolerancia de ajuste para que no sea necesario acertar un píxel exacto.
 - Una vez detenido, el resultado no cambia.
 - Un rodillo detenido no vuelve a girar durante ese turno.
@@ -139,7 +138,7 @@ Para evitar que el jugador pueda esperar indefinidamente a que aparezca un símb
 
 **Valor inicial de prueba: 4 segundos.**
 
-- El contador empieza al pulsar GIRAR.
+- La barra temporal empieza a vaciarse al pulsar GIRAR.
 - El jugador puede detener los rodillos antes de que termine.
 - Si el contador llega a cero, los rodillos restantes se detienen automáticamente bajo la marca central.
 - Si los tres rodillos se detienen antes, el turno se resuelve inmediatamente.
@@ -286,10 +285,10 @@ No se necesitan animaciones de caminar, correr ni saltar para la batalla inicial
 
 ## 13. Requisitos de interfaz
 
-- Los tres botones de detención son independientes.
+- Cada ventana de rodillo es un control de detención independiente.
 - Un rodillo detenido queda visualmente bloqueado.
 - El símbolo seleccionado se distingue claramente.
-- El contador de giro se ve sin tapar la arena.
+- La barra temporal fina se ve sin tapar la arena.
 - Los combos se anuncian después de resolver el resultado.
 - Los efectos mixtos se pueden leer por separado.
 - La barra de vida coincide con el estado de combate.
