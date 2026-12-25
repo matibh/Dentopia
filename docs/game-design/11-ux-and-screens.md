@@ -1,6 +1,6 @@
 # DENTOPIA — UX, interfaz y pantallas
 
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Estado:** propuesta funcional para el MVP
 
 ---
@@ -203,3 +203,22 @@ No utilizar mensajes técnicos para describir estados de juego.
 - El resultado de cada rodillo no deja dudas.
 - Los efectos no ocultan la información.
 - La interfaz sigue siendo utilizable en la pantalla mínima elegida.
+
+
+## 15. Blueprint de pantalla
+
+La composición concreta del primer combate está documentada en [Battle Screen Layout v1.0](18-battle-screen-layout.md).
+
+Ese blueprint define:
+- Zona superior para vida e intención enemiga.
+- Zona central para la arena y los dos personajes.
+- Zona inferior para los tres rodillos y sus controles.
+- Estados visuales de cada rodillo.
+- Feedback para ataque, defensa, curación, fuego y combos.
+- Distribución horizontal de referencia 16:9, todavía pendiente de validación técnica.
+
+## 16. Animación mínima
+
+Para la primera batalla, cada personaje utiliza una imagen neutral, una pose de ataque y una pose de daño. El desplazamiento, retroceso, rebotes y efectos se resuelven mediante código siempre que sea suficiente.
+
+No se requiere caminar, correr ni saltar. La animación debe apoyar la lectura de las acciones y no convertirse en un trabajo de producción independiente.
