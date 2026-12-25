@@ -23,20 +23,20 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 02 | [Alcance del MVP](02-mvp-scope.md) | Prototipo, MVP, funciones incluidas/excluidas y criterios de aceptación |
 | 03 | [Loop principal](03-core-loop.md) | Loop de turno, combate, partida, ritmo y repetición |
 | 04 | [Sistema de combate y rodillos](04-combat-system.md) | Fases, símbolos, combos, timing, control, reglas y experimentos |
-| 05 | [Lore y mundo](05-lore.md) | Dentopia, Campeonato del Caldero, Rey Albóndiga y regiones |
-| 06 | [Personajes y criaturas](06-mvp-roster.md) | Briefs de Spaghetti, Ravioli, Fusilli y Rey Albóndiga |
+| 05 | [Lore y mundo](05-lore.md) | Dentopia, Campeonato del Caldero, Rey Albóndiga y Spaghetti Monster extradimensional |
+| 06 | [Personajes y criaturas](06-mvp-roster.md) | Briefs de criaturas MVP, Rey Albóndiga y jefe final futuro |
 | 07 | [Dirección artística](07-art-direction.md) | Pixel art moderno, reglas de lectura, personajes, escenarios y UI |
 | 08 | [Registro de decisiones](08-decisions-log.md) | Decisiones confirmadas, propuestas, validaciones y pendientes |
 | 09 | [Progresión y recompensas](09-progression-and-rewards.md) | Mejoras, recompensas, economía y derrota |
-| 10 | [Enemigos y jefes](10-enemies-and-bosses.md) | Patrones, intenciones, Soldado Tomate, Babosa, Duende y Rey |
-| 11 | [UX e interfaz](11-ux-and-screens.md) | Flujo de pantallas, HUD, rodillos, tutorial y accesibilidad |
+| 10 | [Enemigos y jefes](10-enemies-and-bosses.md) | Patrones, intenciones, enemigos del MVP y jefes de distintos arcos |
+| 11 | [UX e interfaz](11-ux-and-screens.md) | Flujo de pantallas, HUD minimalista, rodillos y tutorial contextual |
 | 12 | [Arquitectura técnica](12-technical-design.md) | Motor pendiente, separación de lógica, datos, estados y pruebas técnicas |
 | 13 | [Pipeline de arte](13-art-production-pipeline.md) | Producción, animaciones, spritesheets, archivos y licencias |
 | 14 | [Plan de prototipo y pruebas](14-prototype-test-plan.md) | Experimentos de timing, sesiones, métricas y criterios de validación |
 | 15 | [Roadmap 2027](15-development-roadmap.md) | Etapas, entregables, dependencias y riesgos de producción |
-| 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto 
+| 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto |
 | 17 | [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md) | Reglas implementables del primer combate: rodillos, timing, símbolos, combos, valores de prueba y aceptación |
-| 18 | [Battle Screen Layout v1.0](18-battle-screen-layout.md) | Composición visual de la pantalla de combate, HUD, arena, rodillos, feedback y animación mínima |
+| 18 | [Battle Screen Layout v1.1](18-battle-screen-layout.md) | Pantalla de combate minimalista: vida, intención enemiga, tres rodillos y feedback breve |
 
 ## Documentación histórica
 
