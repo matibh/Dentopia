@@ -26,7 +26,7 @@ La primera aventura puede cerrar satisfactoriamente aunque el misterio extradime
 
 ### Antes del primer combate — La invitación
 
-Una introducción breve presenta el Campeonato del Caldero y a Spaghetti como participante.
+Una introducción breve presenta el Campeonato del Caldero y a Spaghetti como participante. El primer recorrido se desarrolla en la Ciudad del Caldero y utiliza la **Arena del Gran Caldero** como escenario principal propuesto.
 
 Objetivos:
 - Dar contexto suficiente para empezar.
@@ -68,7 +68,7 @@ No está decidido cuál ocupará el lugar intermedio en la primera versión. Tam
 
 ### Antes del jefe — Presentación del Rey Albóndiga
 
-Una presentación corta comunica que el jugador llegó al combate principal del campeonato.
+Una presentación corta comunica que el jugador llegó al combate principal del campeonato. La Arena del Gran Caldero puede recibir una variante de iluminación o banderas para anunciar el encuentro final, sin construir un segundo escenario.
 
 Debe establecer:
 - La presencia y personalidad del Rey.
