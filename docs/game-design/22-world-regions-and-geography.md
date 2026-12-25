@@ -1,6 +1,6 @@
 # DENTOPIA — Regiones y geografía del mundo
 
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Estado:** mapa conceptual propuesto; nombres, posiciones y conexiones pendientes de aprobación  
 **Alcance:** geografía general del reino y base para futuras aventuras
 
@@ -10,7 +10,7 @@
 
 Definir un mundo que se sienta conectado: regiones con paisajes, recursos, comunidades y rutas que expliquen por qué sus habitantes viajan y comercian.
 
-Este documento no es un mapa definitivo ni obliga a construir todas las regiones. Es una guía de geografía narrativa para mantener coherencia en escenarios, personajes y recorridos.
+Este documento no es un mapa definitivo ni obliga a construir todas las regiones. Es una guía de geografía narrativa para mantener coherencia en escenarios, personajes y recorridos. Los asentamientos, edificios y puntos de interés concretos están desarrollados en [Asentamientos y lugares memorables](23-settlements-and-landmarks.md).
 
 Todas las ubicaciones, nombres de caminos y relaciones geográficas de esta primera versión son propuestas.
 
@@ -49,6 +49,8 @@ El valle funciona como punto de encuentro entre criaturas de regiones distintas.
 La arena del Campeonato del Caldero puede ser el escenario principal. No hace falta construir toda la ciudad.
 
 ### Distribución conceptual alrededor del valle
+
+Los principales asentamientos y lugares de interés de cada zona aparecen en el [Atlas de asentamientos](23-settlements-and-landmarks.md).
 
 Las siguientes direcciones sirven como orientación para un futuro mapa. No representan coordenadas ni fronteras definitivas.
 
@@ -293,7 +295,13 @@ Una vez que el primer recorrido funcione, las regiones pueden ofrecer:
 
 Cada nuevo contenido debe aportar una mecánica, una historia o una identidad visual. No agregar regiones solo para agrandar el mapa.
 
-## 10. Decisiones pendientes
+## 10. Relación entre regiones y asentamientos
+
+La Ciudad del Caldero y la Arena del Gran Caldero son el núcleo propuesto del primer recorrido. Cada región exterior tiene un asentamiento principal y puntos de interés candidatos. Ninguno de esos pueblos necesita ser construido antes de validar el MVP.
+
+Consultar [Asentamientos y lugares memorables](23-settlements-and-landmarks.md) para nombres provisionales, funciones y ganchos narrativos.
+
+## 11. Decisiones pendientes
 
 | Tema | Estado | Próxima decisión |
 |---|---|---|
@@ -305,7 +313,7 @@ Cada nuevo contenido debe aportar una mecánica, una historia o una identidad vi
 | Fronteras y escala | PENDIENTE | No fijar hasta tener necesidad de mapa jugable |
 | Regiones fuera del reino | PENDIENTE | Explorar en una etapa posterior |
 
-## 11. Criterio de coherencia geográfica
+## 12. Criterio de coherencia geográfica
 
 Una región está lista para utilizarse cuando:
 - Su paisaje tiene una silueta y una paleta reconocibles.
