@@ -115,7 +115,7 @@ Si se implementa, debe ser simple y temporal. Por ejemplo, podría reducir una p
 
 ## 6. Jefe — Rey Albóndiga
 
-**Función:** examen final del recorrido inicial.  
+**Función:** examen final del Campeonato del Caldero y del primer gran recorrido. No es el jefe final definitivo de toda la aventura.  
 **Dificultad:** alta.
 
 ### Presentación
@@ -155,7 +155,13 @@ La segunda fase no debe agregar cinco reglas nuevas. Su función es cambiar el r
 - Pantalla de victoria.
 - Resumen de la criatura y las mejoras utilizadas.
 
-## 7. Tabla de patrones
+## 7. Amenaza final futura: Spaghetti Monster gigante
+
+Existe un concepto confirmado de una entidad gigantesca procedente del espacio y de otra dimensión, conocida provisionalmente como **Spaghetti Monster gigante**. Está destinada a ser el jefe final definitivo de DENTOPIA, más allá del primer recorrido.
+
+No es el Spaghetti jugable ni una transformación del protagonista. No pertenece al roster de enemigos del MVP y no se diseña ni implementa en esta etapa. Su origen detallado, motivación, presentación y combate permanecen pendientes.
+
+## 8. Tabla de patrones
 
 | Rival | Patrón principal | Lección |
 |---|---|---|
@@ -164,7 +170,7 @@ La segunda fase no debe agregar cinco reglas nuevas. Su función es cambiar el r
 | Duende de Pimienta | ataques rápidos y posible estado | reacción y gestión del riesgo |
 | Rey Albóndiga | ataques anunciados y fase final | dominio del sistema |
 
-## 8. Dificultad y justicia
+## 9. Dificultad y justicia
 
 - Las acciones fuertes deben anunciarse.
 - Los estados deben tener duración y efecto visibles.
@@ -173,7 +179,7 @@ La segunda fase no debe agregar cinco reglas nuevas. Su función es cambiar el r
 - La dificultad debe surgir de las decisiones y no de daño arbitrario.
 - El jefe puede sorprender una vez, pero sus reglas deben poder aprenderse.
 
-## 9. Alcance de implementación
+## 10. Alcance de implementación
 
 Para el primer prototipo:
 - Solo Soldado Tomate.
@@ -186,7 +192,7 @@ Para el MVP de contenido:
 - Agregar Duende de Pimienta si no excede el alcance.
 - Incorporar Rey Albóndiga con una fase base y una transición simple.
 
-## 10. Criterios de aceptación
+## 11. Criterios de aceptación
 
 Un enemigo está listo cuando:
 - Su silueta se reconoce.
