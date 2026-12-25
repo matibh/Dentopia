@@ -1,6 +1,6 @@
 # DENTOPIA — Lore y mundo
 
-**Versión:** 0.4  
+**Versión:** 0.5  
 **Estado:** base narrativa del MVP + concepto de amenaza final futura
 
 ---
@@ -108,25 +108,9 @@ No desarrollar todavía su historia completa ni diseñar su combate. Por ahora d
 
 ## 8. Regiones del reino
 
-Estas regiones son material para futuras expansiones. No forman parte del mapa obligatorio del MVP.
+La distribución geográfica, los paisajes, recursos y rutas provisionales de las regiones están documentados en [Regiones y geografía del mundo](22-world-regions-and-geography.md). El mapa conceptual propone ubicar la Ciudad del Caldero en un valle central y conectar alrededor las Tierras de Trigo, Aldeas de Pasta, Cuevas de Queso, Volcanes de Salsa y Bosques de Hierbas.
 
-### Tierras de Trigo
-Campos, molinos, graneros y caminos rurales. Podrían ser el origen de muchas criaturas de masa y harina.
-
-### Aldeas de Pasta
-Pueblos construidos con formas de pasta, puentes, molinos y pequeños talleres.
-
-### Bosques de Hierbas
-Territorios de albahaca, orégano, romero y otras plantas aromáticas.
-
-### Cuevas de Queso
-Cavernas amarillas, túneles y depósitos de cristales salinos.
-
-### Volcanes de Salsa
-Región cálida y peligrosa, útil para criaturas de fuego y desafíos de alto riesgo.
-
-### Ciudad del Caldero
-Centro ceremonial donde se celebra el campeonato. Su arena puede ser el único escenario reutilizado en el MVP.
+Estas regiones son material para futuras expansiones. No forman parte del mapa obligatorio del MVP; el primer recorrido utiliza principalmente la arena del campeonato.
 
 ## 9. Cultura y reglas del universo
 
