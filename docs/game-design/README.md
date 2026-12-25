@@ -41,6 +41,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 20 | [Biblia de especies y criaturas](20-species-and-creature-bible.md) | Reglas del mundo, identidad visual, personalidad y rol de las criaturas del elenco |
 | 21 | [Origen del mundo y sociedades](21-world-origins-and-societies.md) | Origen mítico, comunidades, oficios, comercio, cultura y convivencia entre especies |
 | 22 | [Regiones y geografía del mundo](22-world-regions-and-geography.md) | Distribución conceptual, paisajes, recursos, comunidades y rutas entre regiones |
+| 23 | [Asentamientos y lugares memorables](23-settlements-and-landmarks.md) | Ciudades, aldeas, talleres, fortalezas, puntos de interés y ganchos para aventuras futuras |
 
 ## Documentación histórica
 
