@@ -128,6 +128,8 @@ Centro ceremonial donde se celebra el campeonato. Su arena puede ser el único e
 
 ## 9. Cultura y reglas del universo
 
+Las reglas para diseñar especies y distinguir especie, personaje y rol están desarrolladas en [Biblia de especies y criaturas](20-species-and-creature-bible.md).
+
 - Las especies no tienen por qué ser enemigas por naturaleza.
 - Los ingredientes y técnicas culinarias pueden inspirar habilidades, regiones y costumbres.
 - Los nombres deben ser fáciles de pronunciar y recordar.
