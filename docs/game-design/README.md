@@ -40,6 +40,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 19 | [Estructura del primer recorrido](19-first-route-structure.md) | Introducción, encuentros, mejoras, Rey Albóndiga y límites narrativos del primer arco |
 | 20 | [Biblia de especies y criaturas](20-species-and-creature-bible.md) | Reglas del mundo, identidad visual, personalidad y rol de las criaturas del elenco |
 | 21 | [Origen del mundo y sociedades](21-world-origins-and-societies.md) | Origen mítico, comunidades, oficios, comercio, cultura y convivencia entre especies |
+| 22 | [Regiones y geografía del mundo](22-world-regions-and-geography.md) | Distribución conceptual, paisajes, recursos, comunidades y rutas entre regiones |
 
 ## Documentación histórica
 
