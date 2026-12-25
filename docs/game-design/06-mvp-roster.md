@@ -1,6 +1,6 @@
 # DENTOPIA — Personajes y criaturas del MVP
 
-**Versión:** 0.3  
+**Versión:** 0.4  
 **Estado:** roster candidato y briefs de diseño
 
 ---
@@ -17,7 +17,7 @@ Cada ficha de criatura debe definir:
 - Rol de combate.
 - Distribución conceptual de símbolos.
 - Pasiva o habilidad distintiva.
-- Una pose neutral y pocas poses de acción.
+- Una pose neutral y una pose de ataque; una tercera pose de daño solo si hace falta.
 - Fortalezas y debilidades.
 - Lectura clara en el HUD.
 
@@ -198,10 +198,10 @@ Los enemigos normales se desarrollan en [Enemigos y jefes](10-enemies-and-bosses
 
 ## 10. Orden de producción
 
-1. Spaghetti: imagen neutral y poses de ataque/daño.
-2. Soldado Tomate: imagen neutral y pose de ataque.
-3. Ravioli: imagen neutral y pose de ataque.
-4. Fusilli: imagen neutral y pose de ataque.
+1. Spaghetti: imagen neutral, una pose de ataque y daño opcional.
+2. Soldado Tomate: imagen neutral y una pose de ataque.
+3. Ravioli: imagen neutral y una pose de ataque.
+4. Fusilli: imagen neutral y una pose de ataque.
 5. Babosa de Queso y Duende de Pimienta.
 6. Rey Albóndiga y su pose característica.
 
