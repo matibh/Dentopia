@@ -28,12 +28,13 @@ La experiencia debe transmitir cuatro sensaciones:
 2. **Control:** sentir que la decisión de detener cada rodillo tiene consecuencias comprensibles.
 3. **Satisfacción:** conseguir una combinación poderosa y ver cómo se representa en pantalla.
 4. **Progreso:** notar que una criatura mejora y que el jugador aprende a utilizarla mejor.
+5. **Descubrimiento a largo plazo:** empezar en un reino reconocible y descubrir gradualmente que existen amenazas más allá de Dentopia.
 
 ## 4. Identidad de género
 
 **Dirección propuesta:** RPG ligero de combate por turnos, colección de criaturas y progresión por encuentros, con una mecánica de rodillos manipulables.
 
-No se pretende construir un RPG tradicional enorme. El combate es el centro del producto; el lore, la colección, las mejoras y el campeonato lo sostienen.
+No se pretende construir un RPG tradicional enorme. El combate es el centro del producto; el lore, la colección, las mejoras y el campeonato lo sostienen. La amenaza extradimensional pertenece a la dirección narrativa de largo plazo y no debe ampliar el primer alcance jugable.
 
 ### Lo que DENTOPIA sí quiere ser
 - Un juego de combates breves con decisiones frecuentes.
@@ -97,7 +98,9 @@ La propuesta para el primer contenido completo es un recorrido corto del Campeon
 1. Presentación de la criatura y tutorial de rodillos.
 2. Primer rival que enseña la defensa y la lectura de intenciones.
 3. Rival con un patrón distinto.
-4. Encuentro final contra el Rey Albóndiga, si el ritmo del recorrido lo necesita.
+4. Encuentro final del primer recorrido contra el Rey Albóndiga.
+
+El Rey Albóndiga cierra el primer gran arco, no toda la aventura. A largo plazo existe el concepto de un Spaghetti Monster gigante procedente del espacio y de otra dimensión, destinado a ser el jefe final definitivo. Es una entidad distinta de la criatura jugable Spaghetti y queda fuera del MVP.
 
 Para mantener el primer MVP acotado, el número final de combates debe validarse durante el prototipo. La propuesta actual es un recorrido de tres encuentros, pudiendo incluir al jefe como tercer encuentro.
 
