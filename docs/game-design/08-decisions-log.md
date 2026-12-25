@@ -46,6 +46,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-015 | Ventana de giro | VALIDAR | Empezar probando una ventana compartida de 4 segundos con detención automática al agotarse. |
 | P-016 | Detención integrada | VALIDAR | Cada ventana de rodillo funciona como su propio control, evitando una fila extra de botones DETENER. |
 | P-017 | Temporizador visual | VALIDAR | Una barra fina compartida reemplaza el contador grande durante el giro. |
+| P-018 | Diseño de especies | PROPUESTA | Distinguir especie, personaje y rol; diseñar cada criatura desde su silueta, material, personalidad y verbo de combate. Ver Biblia de especies y criaturas. |
+| P-019 | Presupuesto de sprites | PROPUESTA | Empezar con una pose neutral y una pose de ataque; una tercera pose de daño solo si resulta necesaria. Los demás movimientos se programan. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -112,3 +114,5 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se incorpora el Spaghetti Monster gigante extradimensional como concepto de jefe final futuro.
 - Se simplifica la pantalla de combate y se eliminan paneles y ayudas permanentes.
 - Se establece como dirección que cada rodillo sea también su propio control de detención, pendiente de validación.
+- Se crea la Biblia de especies y criaturas como guía de identidad para el elenco.
+- Se refuerza un presupuesto de dos imágenes base por criatura y una tercera pose de daño opcional.
