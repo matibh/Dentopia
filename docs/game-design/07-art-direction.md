@@ -1,6 +1,6 @@
 # DENTOPIA — Dirección artística
 
-**Versión:** 0.3  
+**Versión:** 0.4  
 **Estado:** dirección visual elegida; parámetros técnicos por validar
 
 ---
@@ -9,7 +9,7 @@
 
 **Pixel art moderno, detallado y colorido.**
 
-La dirección debe combinar la legibilidad y el encanto del pixel art clásico con una presentación más rica: personajes expresivos, escenarios con profundidad, iluminación controlada, efectos de combate y una interfaz de fantasía.
+La dirección debe combinar la legibilidad y el encanto del pixel art clásico con personajes expresivos, escenarios con profundidad e iluminación controlada. La interfaz mantiene una fantasía gastronómica, pero con pocos elementos y aire visual.
 
 No buscamos:
 - Pixel art de muy baja resolución como requisito estético.
@@ -29,7 +29,7 @@ El estilo objetivo es el de un RPG indie moderno:
 - Paletas cuidadas y sombras coherentes.
 - Escenarios con detalle, pero sin movimiento constante.
 - Animaciones muy cortas, reservadas para acciones importantes.
-- Interfaces ornamentadas sin perder legibilidad.
+- Interfaz minimalista con ornamentación moderada y subordinada a la acción.
 
 La calidad debe provenir de la consistencia, la composición y las decisiones de pixel art, no de acumular cuadros de animación.
 
@@ -40,8 +40,8 @@ La calidad debe provenir de la consistencia, la composición y las decisiones de
 La pantalla de combate presenta a las criaturas enfrentadas en posiciones fijas. Los movimientos aparecen solo cuando comunican una acción o dan feedback al jugador.
 
 ### Animaciones que sí necesitamos
-1. **Ataque:** una anticipación breve, una pose de impacto y una recuperación.
-2. **Daño:** una pose de impacto o retroceso muy corta.
+1. **Ataque:** una sola pose de ataque; anticipación, desplazamiento y recuperación por código.
+2. **Daño:** efecto de impacto y retroceso por código; una pose alternativa solo si resulta necesaria.
 3. **Idle:** preferentemente una imagen fija con un pequeño movimiento programado, como subir y bajar unos píxeles.
 
 ### Efectos que se pueden resolver por código
@@ -81,7 +81,7 @@ Cada material debe tener una paleta y un patrón reconocible. Por ejemplo, el qu
 ### Formas
 - Criaturas: siluetas redondeadas y expresivas, con diferencias de especie.
 - Arquitectura: construcciones fantásticas que incorporen formas gastronómicas sin perder lógica arquitectónica.
-- Interfaz: marcos de madera, metal, piedra o cerámica, con ornamentación gastronómica moderada.
+- Interfaz: pocos marcos de madera, metal, piedra o cerámica; la ornamentación gastronómica es un acento, no el foco.
 - Símbolos: formas simples y de alto contraste.
 
 ### Color
@@ -115,9 +115,9 @@ Cada criatura debe tener una hoja de referencia con:
 - Expresiones.
 - Accesorios.
 - Pose neutral.
-- Pose de ataque.
-- Pose de daño.
-- Animaciones aprobadas.
+- Una pose de ataque.
+- Pose de daño opcional.
+- Movimientos programados aprobados.
 
 No producir variantes nuevas sin revisar la hoja maestra.
 
@@ -128,8 +128,8 @@ Los siguientes valores son orientativos para limitar el trabajo artístico. Los 
 | Acción | Arte dibujado | Movimiento adicional |
 |---|---:|---|
 | Idle | 1 imagen neutral | leve rebote o respiración por código |
-| Ataque | 3 poses clave | avance, impacto y regreso por código |
-| Daño | 1–2 poses | sacudida y breve retroceso |
+| Ataque | 1 pose de ataque | anticipación, avance, impacto y regreso por código |
+| Daño | 0–1 pose opcional | sacudida, destello y breve retroceso por código |
 | Defensa | 0 poses nuevas | efecto de escudo y pequeño desplazamiento |
 | Victoria | 0 poses nuevas al inicio | rebote breve usando poses existentes |
 | Derrota | 0 poses nuevas al inicio | inclinación, caída simple o desvanecimiento |
@@ -156,15 +156,16 @@ El MVP necesita una arena principal. Debe tener suficiente detalle para dar cont
 
 ## 8. Interfaz y rodillos
 
-Los rodillos son el elemento visual central del juego.
+Los rodillos son el elemento visual central del juego. La interfaz de combate debe ser limpia y no competir con los personajes.
 
 ### Dirección
-- Marco ornamental inspirado en metal, madera o cerámica.
-- Ventana central muy clara donde se ve el símbolo seleccionado.
+- Marco sencillo inspirado en metal, madera o cerámica.
+- Ventana central clara donde se ve el símbolo seleccionado.
 - Movimiento vertical o de carrete consistente.
 - Detención con un pequeño impacto visual.
 - Estado de cada rodillo claramente visible.
-- Controles separados para detener cada uno.
+- Cada ventana de rodillo funciona como su propio control de detención; no sumar una fila externa de botones si la ventana ya es interactiva.
+- Un solo botón general GIRAR antes de iniciar el turno.
 
 ### Símbolos
 Los cinco símbolos iniciales deben tener:
@@ -178,15 +179,13 @@ Los rodillos se animan principalmente por código; no necesitan spritesheets de 
 
 ## 9. HUD y legibilidad
 
-El HUD debe mostrar primero la información necesaria para decidir:
-- Vida del jugador.
-- Vida del enemigo.
-- Intención del enemigo.
-- Tres símbolos/rodillos.
-- Recursos disponibles.
-- Estados activos.
+El HUD de combate muestra únicamente la información necesaria para decidir:
+- Vida del jugador y del enemigo, en barras compactas.
+- Intención enemiga, con icono y frase breve.
+- Los tres rodillos y sus símbolos.
+- Carga especial, solo como tres marcas pequeñas junto a la vida del jugador.
 
-La información secundaria, como historial detallado o estadísticas, puede aparecer en un panel auxiliar.
+No mostrar paneles laterales, tablas de símbolos, historiales, estadísticas ni recursos que no intervengan en la decisión del turno. Las ayudas aparecen de forma contextual o fuera del combate.
 
 ## 10. Producción de arte para un equipo de una persona
 
@@ -224,8 +223,8 @@ Pendientes:
 
 Antes de producir todo el arte, crear una escena que contenga:
 1. Spaghetti en pose neutral.
-2. Spaghetti con tres poses de ataque.
-3. Spaghetti con una pose de daño.
+2. Spaghetti con una única pose de ataque.
+3. Una pose de daño opcional, solo si hace falta.
 4. Soldado Tomate en pose neutral y ataque.
 5. Arena principal.
 6. HUD de ambas criaturas.
