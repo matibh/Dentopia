@@ -72,8 +72,8 @@ No debe ser la mejor opción para atacar, defenderse y curarse al mismo tiempo. 
 
 ### Arte mínimo
 - Una imagen neutral.
-- Tres poses de ataque como máximo para el primer objetivo.
-- Una pose de daño alternativa si resulta necesaria.
+- Una única pose de ataque.
+- Una pose de daño opcional, solo si el efecto programado no alcanza.
 - Idle, avance, retroceso y rebote realizados por código.
 
 ## 4. Criatura jugable 2 — Ravioli
@@ -106,8 +106,8 @@ Su daño directo debe ser más limitado o depender de una buena oportunidad. No 
 
 ### Arte mínimo
 - Una imagen neutral.
-- Una pose de ataque.
-- Una pose de daño alternativa solo si la neutral no alcanza.
+- Una única pose de ataque.
+- Una pose de daño opcional, solo si es necesaria.
 - Escudo, rebote y movimiento corto realizados por código y efectos.
 
 ## 5. Criatura jugable 3 — Fusilli
@@ -164,8 +164,8 @@ Orgulloso, dominante y amante de los grandes discursos. Puede resultar gracioso,
 
 ### Arte mínimo
 - Imagen neutral de jefe.
-- Una pose de ataque característica.
-- Una pose de daño si es necesaria.
+- Una única pose de ataque característica.
+- Una pose de daño opcional.
 - Cambio de fase, entrada y caída resueltos principalmente con efectos y movimiento programado.
 
 ## 7. Jefe final definitivo futuro — Spaghetti Monster gigante
