@@ -49,7 +49,7 @@ No se debe desarrollar la segunda etapa hasta que el prototipo responda satisfac
 - Ventana de timing con precisión variable.
 - Mostrar una pequeña porción de la secuencia de símbolos antes de detenerse.
 
-Estas opciones deben probarse de a una. No se deben sumar todas antes de saber si la acción básica de detener funciona.
+Estas opciones deben probarse de a una. No se deben sumar todas antes de saber si la acción básica de detener funciona. La especificación inicial utiliza una ventana compartida de cuatro segundos y detención automática de los rodillos restantes al agotarse; ambos parámetros son configurables y deben validarse.
 
 ### Criterio de salida
 Una persona puede completar varios turnos y describir decisiones reales que tomó. Si la mejor estrategia siempre es pulsar los botones al azar o esperar un resultado perfecto, el sistema todavía necesita trabajo.
