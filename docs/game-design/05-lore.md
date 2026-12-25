@@ -1,6 +1,6 @@
 # DENTOPIA — Lore y mundo
 
-**Versión:** 0.5  
+**Versión:** 0.6  
 **Estado:** base narrativa del MVP + concepto de amenaza final futura
 
 ---
@@ -108,7 +108,7 @@ No desarrollar todavía su historia completa ni diseñar su combate. Por ahora d
 
 ## 8. Regiones del reino
 
-La distribución geográfica, los paisajes, recursos y rutas provisionales de las regiones están documentados en [Regiones y geografía del mundo](22-world-regions-and-geography.md). El mapa conceptual propone ubicar la Ciudad del Caldero en un valle central y conectar alrededor las Tierras de Trigo, Aldeas de Pasta, Cuevas de Queso, Volcanes de Salsa y Bosques de Hierbas.
+La distribución geográfica, los paisajes, recursos y rutas provisionales de las regiones están documentados en [Regiones y geografía del mundo](22-world-regions-and-geography.md). Los pueblos, talleres, fortalezas y lugares memorables propuestos aparecen en [Asentamientos y lugares memorables](23-settlements-and-landmarks.md). El mapa conceptual propone ubicar la Ciudad del Caldero en un valle central y conectar alrededor las Tierras de Trigo, Aldeas de Pasta, Cuevas de Queso, Volcanes de Salsa y Bosques de Hierbas.
 
 Estas regiones son material para futuras expansiones. No forman parte del mapa obligatorio del MVP; el primer recorrido utiliza principalmente la arena del campeonato.
 
