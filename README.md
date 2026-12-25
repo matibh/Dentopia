@@ -19,9 +19,9 @@ DENTOPIA es un juego indie de criaturas coleccionables y combates por turnos. Ca
 
 La documentación está en **[docs/game-design](docs/game-design/README.md)**.
 
-Incluye 16 documentos de diseño: visión, MVP, loop principal, combate y rodillos, lore, personajes, dirección artística, registro de decisiones, progresión, enemigos, interfaz, arquitectura, pipeline de assets, plan de pruebas, roadmap 2027 y glosario.
+Incluye 17 documentos de diseño: visión, MVP, loop principal, combate y rodillos, lore, personajes, dirección artística, registro de decisiones, progresión, enemigos, interfaz, arquitectura, pipeline de assets, plan de pruebas, roadmap 2027 y glosario.
 
-[**Abrir índice de documentación**](docs/game-design/README.md)
+[**Abrir índice de documentación**](docs/game-design/README.md)\n\nLa especificación implementable del primer combate está en [Combat Prototype Specification v1.0](docs/game-design/17-combat-prototype-spec-v1.md).
 
 ## Próximo objetivo de producción
 
