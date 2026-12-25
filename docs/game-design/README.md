@@ -34,7 +34,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 13 | [Pipeline de arte](13-art-production-pipeline.md) | Producción, animaciones, spritesheets, archivos y licencias |
 | 14 | [Plan de prototipo y pruebas](14-prototype-test-plan.md) | Experimentos de timing, sesiones, métricas y criterios de validación |
 | 15 | [Roadmap 2027](15-development-roadmap.md) | Etapas, entregables, dependencias y riesgos de producción |
-| 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto |
+| 16 | [Glosario](16-glossary.md) | Vocabulario común del proyecto |\n| 17 | [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md) | Reglas implementables del primer combate: rodillos, timing, símbolos, combos, valores de prueba y aceptación |
 
 ## Documentación histórica
 
