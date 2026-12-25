@@ -200,7 +200,7 @@ Para el prototipo, mantener pocos estados:
 - **Protección:** absorbe o reduce el siguiente daño recibido; luego se consume.
 - **Quemadura:** puede causar daño al final del turno durante un número limitado de rondas; se agrega solo si Fuego necesita una identidad más clara.
 
-Evitar veneno, congelación, venenos, debuffs acumulables y efectos en cadena hasta que el combate básico esté balanceado.
+Evitar veneno, congelación, debuffs acumulables y efectos en cadena hasta que el combate básico esté balanceado.
 
 ## 13. Fórmulas y balance
 
@@ -258,3 +258,20 @@ El sistema funciona cuando el jugador puede explicar:
 - Qué efecto produjo cada símbolo.
 - Qué cambió el combo.
 - Qué hará diferente en el próximo turno.
+
+
+## 18. Especificación del primer prototipo
+
+La versión concreta para implementar la primera batalla está en [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md).
+
+Ese documento establece un punto de partida para:
+- Spaghetti contra Soldado Tomate.
+- Timing híbrido con detención individual.
+- Ventana temporal inicial de prueba de cuatro segundos.
+- Tiras de símbolos configurables.
+- Efectos iniciales y combos triples.
+- Valores de prueba para vida, daño, protección y carga especial.
+- Patrón de ataque del Soldado Tomate.
+- Animación mínima y criterios de aceptación.
+
+Los valores de ese documento sirven para construir y probar. No son balance definitivo.
