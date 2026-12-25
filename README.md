@@ -11,7 +11,8 @@ DENTOPIA es un juego indie de criaturas coleccionables y combates por turnos. Ca
 - **Arte:** pixel art moderno, detallado y colorido.
 - **Mundo:** fantasía gastronómica con criaturas de pasta e ingredientes.
 - **Estructura:** recorrido corto del Campeonato del Caldero.
-- **Jefe propuesto:** Rey Albóndiga.
+- **Jefe del primer recorrido:** Rey Albóndiga.
+- **Jefe final definitivo futuro:** Spaghetti Monster gigante de otra dimensión (fuera del MVP).
 - **Planificación:** preproducción y desarrollo orientados a 2027.
 - **Restricción:** alcance viable para una persona y preferencia por herramientas y recursos gratuitos.
 
@@ -25,7 +26,6 @@ Incluye 18 documentos de diseño: visión, MVP, loop principal, combate y rodill
 
 La especificación del primer combate está en [Combat Prototype Specification v1.0](docs/game-design/17-combat-prototype-spec-v1.md), y el diseño de su interfaz está en [Battle Screen Layout v1.0](docs/game-design/18-battle-screen-layout.md).
 
-La especificación implementable del primer combate está en [Combat Prototype Specification v1.0](docs/game-design/17-combat-prototype-spec-v1.md).
 
 ## Próximo objetivo de producción
 
@@ -37,6 +37,7 @@ Construir y validar un prototipo de combate con:
 - Detención individual de cada rodillo.
 - Efectos individuales y combos.
 - Intención enemiga visible.
+- HUD minimalista, sin paneles laterales ni leyendas permanentes.
 - Victoria y derrota.
 
 El prototipo debe comprobar que detener los rodillos es una decisión real. No se debe avanzar a un roster grande ni al arte completo antes de validar esa mecánica.
@@ -45,7 +46,7 @@ El prototipo debe comprobar que detener los rodillos es una decisión real. No s
 
 Este repositorio ya contenía un prototipo anterior basado en React, TypeScript, Vite y Three.js, con reclutamiento, arena 3D procedural y combate automático 3 contra 3.
 
-Ese prototipo se conserva como antecedente. La nueva documentación define una dirección distinta: combate manual por turnos, rodillos manipulables y pixel art moderno.
+Ese prototipo se conserva como antecedente. La nueva documentación define una dirección distinta: combate manual por turnos, rodillos manipulables, pixel art moderno e interfaz de combate minimalista.
 
 **Importante:** actualizar la documentación no significa que el código del prototipo anterior ya haya sido migrado o adaptado. El resumen histórico está en [docs/history/prototype-0.2.md](docs/history/prototype-0.2.md).
 
