@@ -38,6 +38,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 17 | [Combat Prototype Specification v1.0](17-combat-prototype-spec-v1.md) | Reglas implementables del primer combate: rodillos, timing, símbolos, combos, valores de prueba y aceptación |
 | 18 | [Battle Screen Layout v1.1](18-battle-screen-layout.md) | Pantalla de combate minimalista: vida, intención enemiga, tres rodillos y feedback breve |
 | 19 | [Estructura del primer recorrido](19-first-route-structure.md) | Introducción, encuentros, mejoras, Rey Albóndiga y límites narrativos del primer arco |
+| 20 | [Biblia de especies y criaturas](20-species-and-creature-bible.md) | Reglas del mundo, identidad visual, personalidad y rol de las criaturas del elenco |
 
 ## Documentación histórica
 
