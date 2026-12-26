@@ -256,4 +256,5 @@ Una misión está lista para entrar al juego cuando:
 - [Personajes secundarios y NPCs](24-npc-cast-and-roles.md)
 - [Asentamientos y lugares memorables](23-settlements-and-landmarks.md)
 - [UX e interfaz](11-ux-and-screens.md)
+- [Exploración y estructura del mundo](26-exploration-and-world-traversal.md)
 - [Registro de decisiones](08-decisions-log.md)
