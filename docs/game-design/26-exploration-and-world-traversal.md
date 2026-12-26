@@ -93,7 +93,7 @@ Propuesta inicial para validar:
 - Salidas claramente reconocibles para cambiar de zona.
 - Cámara fija por zona o seguimiento suave del personaje cuando el tamaño del mapa lo justifique.
 
-No hace falta saltar, trepar, nadar ni nadar en múltiples superficies para que la exploración sea interesante. Cada acción adicional agrega animaciones, colisiones, pruebas y posibles bloqueos.
+No hace falta saltar, trepar, nadar ni desplazarse por múltiples superficies para que la exploración sea interesante. Cada acción adicional agrega animaciones, colisiones, pruebas y posibles bloqueos.
 
 Las acciones especiales de movimiento se incorporarán solo si una región necesita una mecánica propia y esa mecánica aporta una decisión real.
 
