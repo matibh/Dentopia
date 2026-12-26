@@ -12,7 +12,7 @@ Dar identidad a las regiones mediante lugares concretos que puedan convertirse e
 
 Una región no debe ser solamente un paisaje. Necesita lugares donde sus habitantes vivan, trabajen, se reúnan, comercien, celebren y tengan problemas propios.
 
-Todos los nombres de este documento son provisionales. Los asentamientos son propuestas y no forman parte automáticamente del MVP.
+Todos los nombres de este documento son provisionales. Los asentamientos son propuestas y no forman parte automáticamente del MVP. La manera de recorrerlos, conectarlos y desbloquear sus rutas está desarrollada en [Exploración y estructura del mundo](26-exploration-and-world-traversal.md).
 
 ## 2. Reglas para crear lugares
 
