@@ -10,7 +10,7 @@
 
 Definir una primera aventura breve que conecte los combates del MVP y termine con una victoria clara: conquistar el Campeonato del Caldero y enfrentarse al Rey Albóndiga.
 
-Este recorrido debe demostrar que el combate funciona y que existe una razón para jugar un encuentro más. No debe convertirse todavía en una campaña extensa ni explicar todos los misterios del universo.
+Este recorrido debe demostrar que el combate funciona y que existe una razón para jugar un encuentro más. No debe convertirse todavía en una campaña extensa ni explicar todos los misterios del universo. El campeonato funciona como objetivo principal de la aventura; no necesita un sistema de encargos o un registro general de misiones. Las misiones opcionales se reservan para etapas posteriores, según [Sistema de misiones y encargos](25-missions-and-errands.md).
 
 ## 2. Límites narrativos
 
