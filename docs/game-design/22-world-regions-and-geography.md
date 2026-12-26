@@ -10,7 +10,7 @@
 
 Definir un mundo que se sienta conectado: regiones con paisajes, recursos, comunidades y rutas que expliquen por qué sus habitantes viajan y comercian.
 
-Este documento no es un mapa definitivo ni obliga a construir todas las regiones. Es una guía de geografía narrativa para mantener coherencia en escenarios, personajes y recorridos. Los asentamientos, edificios y puntos de interés concretos están desarrollados en [Asentamientos y lugares memorables](23-settlements-and-landmarks.md).
+Este documento no es un mapa definitivo ni obliga a construir todas las regiones. Es una guía de geografía narrativa para mantener coherencia en escenarios, personajes y recorridos. Los asentamientos, edificios y puntos de interés concretos están desarrollados en [Asentamientos y lugares memorables](23-settlements-and-landmarks.md). La estructura de movimiento, navegación y descubrimiento está desarrollada en [Exploración y estructura del mundo](26-exploration-and-world-traversal.md).
 
 Todas las ubicaciones, nombres de caminos y relaciones geográficas de esta primera versión son propuestas.
 
