@@ -53,7 +53,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-022 | Geografía general | PROPUESTA | Organizar las regiones alrededor de un Valle del Caldero central con Ciudad del Caldero y cinco zonas exteriores. Ver Regiones y geografía del mundo. |
 | P-023 | Rutas regionales | PROPUESTA | Conectar las regiones mediante caminos de comercio y pasos naturales; nombres y trazados siguen pendientes. |
 | P-024 | Asentamientos | PROPUESTA | Dar a cada región un asentamiento principal, lugares secundarios y puntos de interés con funciones propias. Ver Atlas de asentamientos. |
-| P-025 | Arena del campeonato | PROPUESTA | Usar la Arena del Gran Caldero como escenario reutilizable del primer recorrido en la Ciudad del Caldero. |
+| P-025 | Arena del campeonato | PROPUESTA | Usar la Arena del Gran Caldero como escenario reutilizable del primer recorrido en la Ciudad del Caldero. |\n| P-026 | Elenco de NPCs | PROPUESTA | Mantener un elenco inicial acotado de 6 a 8 NPCs recurrentes para la primera expansión; no más de dos NPCs interactivos en la primera ruta del MVP. El presentador de la Arena es suficiente para introducir el torneo. Ver Personajes secundarios y NPCs. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -131,4 +131,4 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se documentan tres posibles explicaciones del origen de la vida y se recomienda explorar el mito del Primer Caldero sin declararlo canon.
 - Se propone que las comunidades de Dentopia sean mixtas y que la profesión no dependa de la especie.
 - Se crea un mapa geográfico conceptual con un valle central y cinco regiones exteriores conectadas por rutas provisionales.
-- Se propone un atlas de pueblos, talleres, fortalezas y puntos de interés; la Arena del Gran Caldero queda como escenario reutilizable del primer recorrido.
+- Se propone un atlas de pueblos, talleres, fortalezas y puntos de interés; la Arena del Gran Caldero queda como escenario reutilizable del primer recorrido.\n- Se diseña un primer elenco de NPCs con funciones de comercio, oficio, exploración, guardia, conocimiento y presentación del campeonato; se limita su presencia en el MVP para no ampliar el alcance.
