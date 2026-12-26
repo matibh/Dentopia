@@ -24,7 +24,7 @@ La dirección combina:
 
 No buscamos una parodia constante. El mundo debe tomarse en serio sus propias reglas, aunque sus criaturas sean gastronómicas.
 
-Las propuestas para el origen mítico, la convivencia entre especies, los oficios y las comunidades están desarrolladas en [Origen del mundo y sociedades](21-world-origins-and-societies.md). Ninguna explicación sobre el origen de la vida está aprobada como canon todavía.
+Las propuestas para el origen mítico, la convivencia entre especies, los oficios y las comunidades están desarrolladas en [Origen del mundo y sociedades](21-world-origins-and-societies.md). El elenco de personajes secundarios y sus funciones está en [Personajes secundarios y NPCs](24-npc-cast-and-roles.md). Ninguna explicación sobre el origen de la vida está aprobada como canon todavía.
 
 ## 3. El Campeonato del Caldero
 
