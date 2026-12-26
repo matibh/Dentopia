@@ -1,7 +1,7 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 0.3  
-**Última actualización:** 2026-12-24
+**Versión documental:** 0.4  
+**Última actualización:** 2026-12-25
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
 
@@ -10,7 +10,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 - Empezar por la **visión** para entender el producto.
 - Revisar el **MVP** para conocer el alcance y las exclusiones.
 - Leer el **loop principal** y el **sistema de combate** antes de implementar los rodillos.
-- Consultar **personajes**, **enemigos** y **lore** al producir contenido.
+- Consultar **personajes**, **enemigos**, **lore** y **NPCs** al producir contenido.
 - Usar **UX**, **dirección artística** y **pipeline de assets** para producir la presentación.
 - Usar **arquitectura técnica**, **plan de pruebas** y **roadmap** como guías de implementación.
 - Registrar todo cambio importante en el **registro de decisiones**.
@@ -42,6 +42,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 21 | [Origen del mundo y sociedades](21-world-origins-and-societies.md) | Origen mítico, comunidades, oficios, comercio, cultura y convivencia entre especies |
 | 22 | [Regiones y geografía del mundo](22-world-regions-and-geography.md) | Distribución conceptual, paisajes, recursos, comunidades y rutas entre regiones |
 | 23 | [Asentamientos y lugares memorables](23-settlements-and-landmarks.md) | Ciudades, aldeas, talleres, fortalezas, puntos de interés y ganchos para aventuras futuras |
+| 24 | [Personajes secundarios y NPCs](24-npc-cast-and-roles.md) | Elenco recurrente, funciones, ganchos narrativos, uso en el MVP y límites de producción |
 
 ## Documentación histórica
 
