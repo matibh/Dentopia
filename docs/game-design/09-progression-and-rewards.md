@@ -147,7 +147,11 @@ Solo después de validar el MVP:
 - Desafíos alternativos.
 - Variantes de rodillos o habilidades.
 
-## 11. Criterios de aceptación
+## 11. Misiones y encargos futuros
+
+Los encargos locales pueden ofrecer recompensas de progreso, recursos, mejoras o historia, pero no se debe implementar una economía ni un inventario solo para sostener misiones. El marco propuesto está en [Sistema de misiones y encargos](25-missions-and-errands.md). Estas misiones pertenecen a una expansión posterior y no cambian la progresión obligatoria del MVP.
+
+## 12. Criterios de aceptación
 
 La progresión inicial funciona cuando:
 - El jugador entiende la recompensa.
