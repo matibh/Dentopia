@@ -1,7 +1,7 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 0.4  
-**Última actualización:** 2026-12-25
+**Versión documental:** 0.5  
+**Última actualización:** 2026-12-26
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
 
@@ -10,7 +10,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 - Empezar por la **visión** para entender el producto.
 - Revisar el **MVP** para conocer el alcance y las exclusiones.
 - Leer el **loop principal** y el **sistema de combate** antes de implementar los rodillos.
-- Consultar **personajes**, **enemigos**, **lore** y **NPCs** al producir contenido.
+- Consultar **personajes**, **enemigos**, **lore**, **NPCs** y **misiones** al producir contenido.
 - Usar **UX**, **dirección artística** y **pipeline de assets** para producir la presentación.
 - Usar **arquitectura técnica**, **plan de pruebas** y **roadmap** como guías de implementación.
 - Registrar todo cambio importante en el **registro de decisiones**.
@@ -43,6 +43,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 22 | [Regiones y geografía del mundo](22-world-regions-and-geography.md) | Distribución conceptual, paisajes, recursos, comunidades y rutas entre regiones |
 | 23 | [Asentamientos y lugares memorables](23-settlements-and-landmarks.md) | Ciudades, aldeas, talleres, fortalezas, puntos de interés y ganchos para aventuras futuras |
 | 24 | [Personajes secundarios y NPCs](24-npc-cast-and-roles.md) | Elenco recurrente, funciones, ganchos narrativos, uso en el MVP y límites de producción |
+| 25 | [Sistema de misiones y encargos](25-missions-and-errands.md) | Objetivos principales, encargos locales, desafíos, seguimiento, recompensas y límites del MVP |
 
 ## Documentación histórica
 
