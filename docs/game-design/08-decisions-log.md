@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 0.8  
+**Versión:** 0.9  
 **Última actualización:** 2026-12-26
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -56,6 +56,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-025 | Arena del campeonato | PROPUESTA | Usar la Arena del Gran Caldero como escenario reutilizable del primer recorrido en la Ciudad del Caldero. |
 | P-026 | Elenco de NPCs | PROPUESTA | Mantener un elenco inicial acotado de 6 a 8 NPCs recurrentes para la primera expansión; no más de dos NPCs interactivos en la primera ruta del MVP. El presentador de la Arena es suficiente para introducir el torneo. Ver Personajes secundarios y NPCs. |
 | P-027 | Misiones y encargos | PROPUESTA | Separar el objetivo principal de la aventura de los encargos opcionales. Para la primera implementación futura, probar una misión opcional activa a la vez; no incluir misiones, inventario ni economía persistente en el MVP. Ver Sistema de misiones y encargos. |
+| P-028 | Exploración del mundo | PROPUESTA | Organizar Dentopia con Ciudad del Caldero como centro y regiones conectadas por rutas; usar zonas 2D compactas y transiciones en vez de un mundo abierto continuo. Probar primero una única región exterior y mantener la exploración fuera del MVP. Ver Exploración y estructura del mundo. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -99,6 +100,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 14. ¿Qué asentamientos y nombres provisionales se conservan?
 15. ¿La Ciudad del Caldero es neutral, capital o sede de una autoridad regional?
 16. ¿Una misión opcional activa a la vez alcanza para la primera versión del sistema?
+17. ¿La cámara superior y las zonas 2D compactas son la mejor solución para recorrer Dentopia?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -142,3 +144,9 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se proponen misiones breves de combate, recolección, entrega, interacción y descubrimiento.
 - Se propone comenzar con una sola misión opcional activa y sin misiones temporizadas.
 - Se excluye el sistema general de misiones del MVP; el campeonato sigue siendo el objetivo principal directo.
+
+### 2026-12-26 — Exploración y estructura del mundo
+- Se propone una estructura de centro y ramificaciones, con la Ciudad del Caldero como punto de conexión de las regiones.
+- Se propone explorar mediante zonas 2D compactas y transiciones, en vez de construir un mundo abierto continuo.
+- Se separan el mapa general, las zonas explorables y las pantallas de combate.
+- Se recomienda validar primero una sola región exterior antes de producir las cinco.
