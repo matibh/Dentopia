@@ -217,7 +217,11 @@ Para el MVP alcanza con mostrar:
 
 No hace falta mostrar pueblos completos, gremios, mercados ni explicar el origen de la vida en una cinemática.
 
-## 14. Decisiones pendientes
+## 14. Personajes secundarios y NPCs
+
+La propuesta de elenco recurrente, sus funciones y sus límites de producción está en [Personajes secundarios y NPCs](24-npc-cast-and-roles.md). Los NPCs deben cumplir una función narrativa o jugable clara; la especie no determina el oficio ni la personalidad. Para el MVP se propone limitar la interacción al presentador de la Arena, sin implementar todavía tiendas ni cadenas de misiones.
+
+## 15. Decisiones pendientes
 
 | Tema | Estado | Pregunta |
 |---|---|---|
@@ -229,7 +233,7 @@ No hace falta mostrar pueblos completos, gremios, mercados ni explicar el origen
 | Religión y creencias | PENDIENTE | ¿Existen cultos, mitos regionales o no es un tema central? |
 | Spaghetti Monster | PENDIENTE | ¿Qué relación tiene con Dentopia, si es que tiene alguna? |
 
-## 15. Criterio de coherencia
+## 16. Criterio de coherencia
 
 Cada nueva región, personaje o especie debe poder responder:
 - ¿Dónde vive o de dónde viene?
