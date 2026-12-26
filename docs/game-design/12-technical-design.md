@@ -218,6 +218,10 @@ La estructura final dependerá del motor, pero se recomienda separar:
 - Herramientas de administración de contenido.
 - Un editor de criaturas dentro del juego.
 
-## 13. Criterio de decisión técnica
+## 13. Exploración futura
+
+La arquitectura del prototipo de combate no necesita incluir movimiento ni mapas. Si se desarrolla la exploración en una etapa posterior, mantener las zonas recorribles separadas de la lógica de combate y describir sus conexiones mediante datos: identificador de zona, salidas, destino, requisitos y punto de retorno. La propuesta de navegación está en [Exploración y estructura del mundo](26-exploration-and-world-traversal.md).
+
+## 14. Criterio de decisión técnica
 
 La arquitectura es suficiente cuando permite agregar un símbolo, una criatura o un enemigo editando datos y reglas acotadas, sin tener que duplicar la escena completa.
