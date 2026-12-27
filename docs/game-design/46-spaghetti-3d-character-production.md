@@ -1,7 +1,7 @@
 # 46. Spaghetti — Producción del primer personaje 3D
 
 **Estado:** primera construcción procedural disponible; identidad NO aprobada  
-**Versión:** 0.3  
+**Versión:** 0.4  
 **Fecha:** 27 de diciembre de 2026  
 **Herramienta:** [DENTOPIA 3D Model Studio](https://matibh.github.io/Dentopia/model-studio/)
 
@@ -43,6 +43,7 @@ Las variantes A, B, C y D se conservan como estudios independientes. Se suma E c
 | `spg-3d-c-spiral-wrap` | C — Espiral enrollada | Una curva dominante envuelve el cuerpo | Puede confundirse con Fusilli |
 | `spg-3d-d-noodle-nest` | D — Nido de hebras | Hebras individuales, largas, finas, redondas y separadas; rostro caricaturesco con ojos y boca volumétricos | Revisar que las hebras no se monten como cables y que la cara quede integrada, no flotante |
 | `spg-3d-e-fork-twirl` | E — Enroscado en tenedor | Hebras largas enrolladas alrededor de las púas de un tenedor, con la cara integrada en el bocado | Confirmar que se lean claramente las espirales, las cuatro púas y el mango sin ocultar el rostro |
+| `spg-3d-f-upright-fork` | F — Modelo A + tenedor vertical | Reutiliza el constructor y los parámetros de A sin cambios; añade un tenedor vertical al costado, con mango arriba y cuatro púas hacia abajo | Revisar que el utensilio se lea vertical, que las púas apunten al suelo y que el cuerpo A siga siendo idéntico |
 
 ## 4. Orden de iteración
 
@@ -128,4 +129,4 @@ Usar el historial de Model Studio y mantener las convenciones:
 - `spg-3d-d-noodle-nest-v001`
 - `spg-3d-e-fork-twirl-v001`
 
-Cada nueva versión debe registrar qué cambió y qué problema intenta resolver. Las versiones anteriores nunca se sobrescriben. D y E mantienen historiales propios y no alteran las demás variantes.
+Cada nueva versión debe registrar qué cambió y qué problema intenta resolver. Las versiones anteriores nunca se sobrescriben. D, E y F mantienen historiales propios y no alteran las demás variantes. F comparte la geometría base de A, pero guarda sus iteraciones bajo una ficha independiente.
