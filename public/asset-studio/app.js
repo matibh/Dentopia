@@ -1119,6 +1119,7 @@
       const reference=assets.find(a=>a.id===job.referenceAssetId&&a.image);
       if(!reference)throw new Error("La imagen de referencia ya no está en Asset Library.");
       payload.inputs={referenceImages:[await spriteFactoryBlobToDataUri(reference.image)]};
+      delete payload.width;delete payload.height; // Reference mode and explicit dimensions are mutually exclusive for this model.
     }
     tasks.push(payload);
     job.status="running";job.statusText="Runware generando "+remaining+" variaciones en una sola solicitud.";
