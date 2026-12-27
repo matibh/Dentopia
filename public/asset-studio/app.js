@@ -1778,7 +1778,7 @@
       if(!confirm("SpriteAI va a crear 4 candidatos de Spaghetti en pixel art de 32 px. Precio estimado: "+credits+" créditos Fast. ¿Continuar?"))return;
       if(button)button.textContent="Generando 4 candidatos…";
       const payload={...base,dry_run:false,operation_id:uid(),max_credits:credits,wait_seconds:90};
-      const createResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:payload});
+      const createResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:payload,headers:{"Idempotency-Key":payload.operation_id}});
       const created=await createResponse.json();const characterId=created.id||created.character?.id;
       const jobId=created.job?.id||created.id;
       if(!characterId)throw new Error("SpriteAI no devolvió el ID del personaje.");
