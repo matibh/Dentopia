@@ -3,8 +3,8 @@
   "use strict";
 
   const DB_NAME = "dentopia-asset-studio";
-  const DB_VERSION = 1;
-  const STORES = ["assets", "palettes", "maps"];
+  const DB_VERSION = 2;
+  const STORES = ["assets", "palettes", "maps", "characters"];
   const STATUS = {
     brief: "Brief",
     concept: "Concept",
@@ -49,6 +49,9 @@
   let assets = [];
   let palettes = [];
   let maps = [];
+  let characters = [];
+  let selectedCharacterId = null;
+  let pendingCharacterUpload = null;
   let activeView = "home";
   let selectedAssetId = null;
   let libraryQuery = "";
@@ -135,6 +138,7 @@
         if (!database.objectStoreNames.contains("assets")) database.createObjectStore("assets",{keyPath:"id"});
         if (!database.objectStoreNames.contains("palettes")) database.createObjectStore("palettes",{keyPath:"id"});
         if (!database.objectStoreNames.contains("maps")) database.createObjectStore("maps",{keyPath:"id"});
+        if (!database.objectStoreNames.contains("characters")) database.createObjectStore("characters",{keyPath:"id"});
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error("No se pudo abrir el almacenamiento local."));
@@ -150,8 +154,8 @@
     });
   }
   async function refreshData() {
-    [assets,palettes,maps] = await Promise.all([
-      storeRequest("assets","getAll"), storeRequest("palettes","getAll"), storeRequest("maps","getAll")
+    [assets,palettes,maps,characters] = await Promise.all([
+      storeRequest("assets","getAll"), storeRequest("palettes","getAll"), storeRequest("maps","getAll"), storeRequest("characters","getAll")
     ]);
     assets.sort((a,b)=>(b.updatedAt||b.createdAt||"").localeCompare(a.updatedAt||a.createdAt||""));
     if (!palettes.some(p=>p.id===activePaletteId)) activePaletteId = palettes[0] ? palettes[0].id : "wheatlands-v01";
@@ -196,8 +200,10 @@
   function updateNavCounters() {
     const count = $("#nav-asset-count");
     const review = $("#nav-review-count");
+    const characterCount = $("#nav-character-count");
     if (count) count.textContent = String(assets.length);
     if (review) review.textContent = String(assets.filter(a=>["concept","revision"].includes(a.status)).length);
+    if (characterCount) characterCount.textContent = String(characters.length);
   }
   function statusPill(status) {
     return '<span class="asset-status '+esc(status)+'">'+esc(STATUS[status]||status)+'</span>';
@@ -686,7 +692,7 @@
   async function makeBackupObject() {
     const portableAssets=[];
     for(const a of assets){const copy={...a,imageData:await blobBase64(a.image)};delete copy.image;portableAssets.push(copy);}
-    return {format:"dentopia-asset-studio-backup",version:1,exportedAt:now(),assets:portableAssets,palettes,maps};
+    return {format:"dentopia-asset-studio-backup",version:2,exportedAt:now(),assets:portableAssets,palettes,maps,characters};
   }
   async function exportBackup() {
     const data=await makeBackupObject();downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"dentopia-asset-studio-backup.json");
@@ -701,6 +707,7 @@
     }
     for(const palette of data.palettes||[])await storeRequest("palettes","put",palette);
     for(const map of data.maps||[])await storeRequest("maps","put",map);
+    for(const character of data.characters||[])await storeRequest("characters","put",character);
     await refreshData();toast("Backup restaurado en este navegador.");navigate("home");
   }
   async function exportProductionZip() {
@@ -717,6 +724,7 @@
     files.push({name:"manifest/asset-index.json",data:new TextEncoder().encode(JSON.stringify({project:"DENTOPIA",exportedAt:now(),assets:manifest},null,2))});
     files.push({name:"manifest/palettes.json",data:new TextEncoder().encode(JSON.stringify(palettes,null,2))});
     files.push({name:"manifest/maps.json",data:new TextEncoder().encode(JSON.stringify(maps,null,2))});
+    files.push({name:"manifest/characters.json",data:new TextEncoder().encode(JSON.stringify(characters,null,2))});
     const credits=["DENTOPIA ASSET STUDIO — SOURCE & LICENSE REGISTER","","Generated: "+now(),"","Only approved assets with image files are included in this package.",""];
     approved.forEach(a=>credits.push(a.id+" | "+(a.source&&a.source.kind||"unknown")+" | "+(a.source&&a.source.tool||"unspecified")+" | "+(a.source&&a.source.license||"license pending")));
     files.push({name:"SOURCES-AND-LICENSES.txt",data:new TextEncoder().encode(credits.join("\n"))});
