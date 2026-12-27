@@ -1146,8 +1146,9 @@
     }
   }
 
-  async function importImageFile(file,targetId) {
+  async function importImageFile(file,targetId,characterAttachment) {
     if(!file||!file.type.startsWith("image/"))throw new Error("Seleccioná un PNG, JPG o WebP válido.");
+    if(characterAttachment){await attachCharacterUpload(file,targetId,characterAttachment);return;}
     if(file.size>15*1024*1024)throw new Error("El archivo supera el límite de 15 MB del importador.");
     const bitmap=await createImageBitmap(file);
     const blob=file.type==="image/png"?file:await new Promise(resolve=>{
@@ -1198,6 +1199,56 @@
       else if(action==="download-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}downloadBlob(new Blob([currentPrompt],{type:"text/plain"}),"dentopia-asset-prompt.txt");}
       else if(action==="generate-free-concept")await generateFreeConcept();
       else if(action==="view-generated-asset"){selectedAssetId=id;navigate("library");}
+
+      else if(action==="new-character"){selectedCharacterId=null;navigate("characters");}
+      else if(action==="select-character"){selectedCharacterId=id;render();}
+      else if(action==="import-character-master"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        if(!character){toast("Guardá primero la ficha maestra.",true);return;}
+        pendingCharacterUpload={characterId:character.id,kind:"master"};
+        window.pendingImportAsset=character.masterAssetId||null;
+        $("#image-import").click();
+      }
+      else if(action==="open-character-master"){
+        if(id){selectedAssetId=id;navigate("library");}
+      }
+      else if(action==="create-character-pose")await createCharacterPose(el.dataset.pose);
+      else if(action==="open-character-pose"){
+        const asset=assets.find(a=>a.id===id);
+        if(asset&&asset.image){await loadAssetIntoEditor(id);navigate("editor");}
+        else{selectedAssetId=id;navigate("library");}
+      }
+      else if(action==="import-character-pose"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        if(!character){toast("Guardá primero la ficha maestra.",true);return;}
+        pendingCharacterUpload={characterId:character.id,kind:"pose",poseKey:el.dataset.pose};
+        window.pendingImportAsset=id||null;
+        $("#image-import").click();
+      }
+      else if(action==="copy-character-pose-prompt"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        const pose=character&&(character.poses||[]).find(p=>p.key===el.dataset.pose);
+        if(!character||!pose)return;
+        await navigator.clipboard.writeText(characterPrompt(character,pose));
+        toast("Prompt de pose copiado con las reglas de identidad.");
+      }
+      else if(action==="add-character-pose"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        if(!character)return;
+        const title=prompt("Nombre de la nueva pose o variante:","Pose especial");
+        if(!title)return;
+        const description=prompt("Descripción breve de la pose:","Mantener exactamente la identidad y las proporciones maestras.")||"Pose adicional con identidad maestra bloqueada.";
+        const key=slug(title);
+        if((character.poses||[]).some(p=>p.key===key)){toast("Ya existe una pose con ese nombre.",true);return;}
+        character.poses.push({key,title:title.trim(),description,assetId:null,createdAt:now()});
+        character.updatedAt=now();
+        await storeRequest("characters","put",character);await refreshData();render();
+      }
+      else if(action==="save-character-review"||action==="review-character"||action==="approve-character")await saveCharacterReview(action);
+      else if(action==="export-character-json")await exportCharacterJson();
+      else if(action==="export-character-pack")await exportCharacterPack();
+      else if(action==="export-character-sheet")await exportCharacterSheet();
+
       else if(action==="editor-tool"){editorTool=el.dataset.tool;render();}
       else if(action==="editor-new"){newEditorDocument(32,32);render();}
       else if(action==="resize-canvas"){const w=Math.max(8,Math.min(1024,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(1024,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
@@ -1267,6 +1318,7 @@
   document.addEventListener("click",handleClick);
   document.addEventListener("submit",event=>{
     if(event.target.id==="asset-form"){event.preventDefault();createBrief(event.target).catch(e=>toast(e.message,true));}
+    if(event.target.id==="character-form"){event.preventDefault();saveCharacter(event.target).catch(e=>toast(e.message,true));}
   });
   document.addEventListener("input",event=>{
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
@@ -1287,7 +1339,8 @@
     if(event.target.id==="editor-color-hex"&&/^#[0-9a-fA-F]{6}$/.test(event.target.value)){editorColor=event.target.value;syncEditorColor();}
     if(event.target.id==="image-import"){
       const file=event.target.files&&event.target.files[0];
-      if(file)importImageFile(file,window.pendingImportAsset).catch(e=>toast(e.message,true));
+      if(file)importImageFile(file,window.pendingImportAsset,pendingCharacterUpload).catch(e=>toast(e.message,true));
+      pendingCharacterUpload=null;window.pendingImportAsset=null;
       event.target.value="";
     }
     if(event.target.id==="editor-file"){
