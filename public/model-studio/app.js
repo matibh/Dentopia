@@ -54,7 +54,10 @@ function createInitialState() {
   const checklists = {};
   Object.entries(VARIANTS).forEach(([key, variant]) => {
     const entry = {
-      version: 1, status: "concept", notes: "Primera construcción paramétrica. Aún no aprobada.",
+      version: 1, status: "concept",
+      notes: key === "noodle-nest"
+        ? "D — Nueva construcción: hebras largas, finas y separadas; cara caricaturesca 3D."
+        : "Primera construcción paramétrica. Aún no aprobada.",
       createdAt: new Date().toISOString(), params: clone(variant.params)
     };
     history[key] = [entry];
