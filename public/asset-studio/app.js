@@ -1928,6 +1928,7 @@
     if(!pending.length){toast("El roster ya tiene cuatro candidatos SpriteAI por personaje.");return;}
     const originalCharacterId=spriteFactoryCharacterId;
     const originalPaletteId=spriteFactoryPaletteId;
+    let keepFinalSelection=false;
     const button=$('[data-action="factory-spriteai-roster"]');
     spriteFactoryBusy=true;
     if(button){button.disabled=true;button.textContent="Consultando costos del roster…";}
@@ -1997,9 +1998,18 @@
       const summary="Roster SpriteAI: "+totalSaved+" candidatos guardados; "+failed.length+" personaje(s) con errores.";
       toast(summary,failed.length>0);
       setSpriteFactoryStatus(summary+(failed.length?" "+failed.join(" | "):""));
-    }finally{
+      keepFinalSelection=true;
+    }catch(error){
       spriteFactoryCharacterId=originalCharacterId;
       spriteFactoryPaletteId=originalPaletteId;
+      setSpriteFactoryStatus(error.message||"Falló la generación del roster.");
+      toast(error.message||"Falló la generación del roster.",true);
+      console.error(error);
+    }finally{
+      if(!keepFinalSelection){
+        spriteFactoryCharacterId=originalCharacterId;
+        spriteFactoryPaletteId=originalPaletteId;
+      }
       spriteFactoryBusy=false;
       const b=$('[data-action="factory-spriteai-roster"]');
       if(b){b.disabled=false;b.textContent="✦ Generar candidatos de todo el roster";}
