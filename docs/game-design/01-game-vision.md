@@ -13,7 +13,7 @@ DENTOPIA es un juego indie de criaturas coleccionables y combates por turnos amb
 
 El jugador no se limita a elegir un comando de una lista ni observa una batalla automática. Lee la intención del rival, hace girar los rodillos, decide cuándo detenerlos y adapta su estrategia a los símbolos obtenidos.
 
-La dirección visual elegida es **pixel art moderno, detallado y colorido**. La prioridad de producción es mantener un alcance viable para un desarrollo individual y aprovechar recursos 2D, sin exigir modelos 3D, archivos GLB ni una cadena de producción basada en Blender.
+La dirección visual elegida es **3D estilizado, colorido y de aspecto artesanal**. La prioridad de producción es mantener un alcance viable para un desarrollo individual, producir modelos reutilizables y revisar cada personaje mediante variantes antes de aprobarlo.
 
 ## 2. Elevator pitch
 
@@ -79,7 +79,7 @@ El universo es absurdo y gastronómico, pero no infantil ni aleatorio. Cada espe
 **Prueba:** los nombres, diseños y escenarios parecen pertenecer al mismo reino.
 
 ### Pilar 6 — Producción sostenible
-El MVP debe usar sistemas reutilizables, recursos 2D y contenido acotado. El objetivo es terminar una experiencia pequeña y pulida antes de ampliar la cantidad de criaturas o escenarios.
+El MVP debe usar sistemas reutilizables, modelos 3D moderados y contenido acotado. El objetivo es terminar una experiencia pequeña y pulida antes de ampliar la cantidad de criaturas o escenarios.
 
 ## 6. Público y experiencia buscada
 
@@ -88,7 +88,7 @@ La dirección apunta a jugadores que disfrutan:
 - Juegos de criaturas, colección y progresión.
 - Mecánicas de azar con decisiones y riesgo controlable.
 - Roguelites o recorridos por encuentros.
-- Estéticas pixel art modernas y mundos de fantasía con humor.
+- Mundos 3D estilizados de fantasía con humor.
 
 La dificultad debe poder aprenderse en pocas batallas, pero permitir que el dominio de los rodillos produzca mejores resultados. No se busca exigir reflejos de arcade de alta precisión.
 
@@ -107,10 +107,11 @@ Para mantener el primer MVP acotado, el número final de combates debe validarse
 ## 8. Dirección visual y sonora
 
 ### Visual
-- Pixel art moderno, detallado y colorido.
-- Personajes expresivos y legibles.
-- Escenarios con profundidad por capas.
-- Interfaz de fantasía gastronómica.
+- Modelos 3D estilizados, coloridos y reconocibles.
+- Personajes con siluetas y materiales diferenciados.
+- Escenarios tridimensionales construidos con módulos reutilizables.
+- Cámara fija de tres cuartos para el combate; cámara de exploración a validar.
+- Interfaz minimalista integrada con el mundo.
 - Efectos de combate claros y breves.
 
 ### Sonido
@@ -123,9 +124,7 @@ La producción sonora exacta queda para una etapa posterior; el primer prototipo
 
 ## 9. Plataforma y tecnología
 
-**Pendiente de decisión.** La primera versión puede apuntar a escritorio web, con una interfaz adaptable a pantallas táctiles si la tecnología elegida lo permite.
-
-Phaser 3 es un candidato para una implementación 2D web; Godot también puede evaluarse si el objetivo cambia hacia una distribución más tradicional de juego. No se elige motor solamente por popularidad: se comparará la facilidad de implementar rodillos, animaciones, escalado, audio y exportación.
+**Dirección técnica elegida para el prototipo:** aplicación web con React, TypeScript, Vite y Three.js, publicada como sitio estático en GitHub Pages. Los modelos se exportan preferentemente como GLB. La interfaz se adaptará a escritorio y se probará en pantallas táctiles, sin requerir backend ni API paga.
 
 ## 10. Definición de éxito
 
