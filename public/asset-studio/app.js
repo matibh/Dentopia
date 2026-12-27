@@ -1008,6 +1008,7 @@
     const rows=batch.jobs.map(job=>{
       const statusLabels={queued:"Pendiente",waiting:"En cola externa",running:"Procesando",done:"Completado",failed:"Falló",blocked:"Falta configurar",cancelled:"Cancelado"};
       const statusText=job.statusText||statusLabels[job.status]||job.status;
+      const poseName=(SPRITE_FACTORY_POSES[job.poseKey]||{}).name||job.poseKey;
       const progress=job.count?Math.min(100,Math.round(Math.max(job.completed||0,job.remoteFinished||0)/job.count*100)):0;
       const queue=job.queuePosition!=null?" · posición #"+job.queuePosition:"";
       const eta=job.waitSeconds!=null?" · ETA aprox. "+spriteFactoryFormatSeconds(job.waitSeconds):"";
