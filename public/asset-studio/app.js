@@ -1460,14 +1460,16 @@
     const referenceOptions=['<option value="">Sin referencia visual</option>'].concat(referenceAssets.map(a=>'<option value="'+esc(a.id)+'" '+(spriteFactoryReferenceAssetId===a.id?"selected":"")+'>'+esc(a.title)+' · '+esc(a.dimensions?a.dimensions.width+"×"+a.dimensions.height:"imagen")+'</option>')).join("");
     const hordeOptions=['<option value="">Automático · cualquier modelo activo</option>'].concat(spriteFactoryHordeModels.map(m=>'<option value="'+esc(m.name)+'" '+(spriteFactoryHordeModel===m.name?"selected":"")+'>'+esc(m.name)+' · '+Number(m.count||0)+' workers · cola '+Number(m.queued||0)+'</option>')).join("");
     const providerCards=[
-      ["aihorde","AI Horde","Gratis, sin cuenta","Puede tardar; cola voluntaria."],
-      ["pollinations","Pollinations Classic","Sin clave · Experimental","Endpoint legado; puede fallar o limitar."],
+      ["aihorde","AI Horde","Gratis, sin cuenta","Cola de voluntarios; 20 min de vida normal por solicitud."],
+      ["pollinations","Pollinations Classic","Sin clave · Experimental","Límite compartido; endpoint legado."],
       ["cloudflare","Cloudflare Workers AI","Cuota gratuita diaria","10.000 Neurons/día; requiere token."],
-      ["runware","Runware · FLUX 3 Klein","Crédito inicial limitado","Referencia visual y lotes de hasta 20."]
+      ["runware","Runware · FLUX 3 Klein","Crédito inicial limitado","Referencia visual; hasta 20 resultados por llamada."],
+      ["nvidia","NVIDIA NIM · FLUX 3 Klein","Prototipo sin costo sujeto a acceso","Requiere API key; habilitación del endpoint puede variar."]
     ].map(([id,name,tag,desc])=>'<label class="provider-option"><input type="checkbox" data-factory-provider="'+id+'" '+(spriteFactoryBatchProviders.includes(id)?"checked":"")+'><span><strong>'+name+'</strong><small>'+tag+' · '+desc+'</small></span></label>').join("");
     const styleCards=SPRITE_FACTORY_STYLES.map(s=>'<button type="button" class="factory-style-card '+(spriteFactoryBatchStyles.includes(s.key)?"active":"")+'" data-action="factory-style" data-style="'+esc(s.key)+'"><span class="factory-style-label">'+(spriteFactoryBatchStyles.includes(s.key)?"✓ ":"")+esc(s.label)+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.desc)+'</small></button>').join("");
     const cloudflareFields='<div class="form-grid provider-credentials"><div class="form-group"><label class="field-label">Cloudflare Account ID</label><input class="field" id="factory-cf-account" autocomplete="off" spellcheck="false" value="'+esc(spriteFactoryCloudflareAccount)+'" placeholder="Account ID"></div><div class="form-group"><label class="field-label">Cloudflare API token</label><input class="field" type="password" id="factory-cf-token" autocomplete="off" value="'+esc(spriteFactoryCloudflareToken)+'" placeholder="Token Workers AI"></div><div class="form-group full"><small class="small-text">Token solo en memoria de esta pestaña; no se guarda en IndexedDB, backups ni GitHub. FLUX Schnell usa la cuota diaria gratuita antes de requerir un plan pago.</small></div></div>';
     const runwareFields='<div class="form-grid provider-credentials"><div class="form-group full"><label class="field-label">Runware API key</label><input class="field" type="password" id="factory-runware-key" autocomplete="off" value="'+esc(spriteFactoryRunwareApiKey)+'" placeholder="API key de Runware"></div><div class="form-group full"><small class="small-text">Es un servicio pago por uso, no gratuito permanente. El crédito promocional de bienvenida depende de la cuenta (por ejemplo, oferta inicial para correo empresarial). FLUX 3 Klein cuesta aproximadamente USD 0,0012 por imagen 512×512 en los ejemplos medidos; el proveedor devuelve el costo real de cada tarea. No lo selecciones sin aceptar ese consumo.</small></div></div>';
+    const nvidiaFields='<div class="form-grid provider-credentials"><div class="form-group full"><label class="field-label">NVIDIA API key</label><input class="field" type="password" id="factory-nvidia-key" autocomplete="off" value="'+esc(spriteFactoryNvidiaApiKey)+'" placeholder="API key de NVIDIA Developer"></div><div class="form-group full"><small class="small-text">Endpoint Preview para desarrollo. La página del modelo indica prototipo gratuito, pero su disponibilidad pública puede variar por cuenta y modelo; si devuelve 403/404, no se cobrará un plan automáticamente. Esta ruta de Preview solo admite imágenes de ejemplo predefinidas como entrada, no tu imagen maestra.</small></div></div>';
     const cloudflareApprox=Math.floor(10000/(4.8+9.6*4));
     return pageHeading("SPRITE PRODUCTION / MULTI-STYLE LAB","Sprite Factory","Generá lotes grandes con varios motores, estilos y variantes. Cada proveedor trabaja en su propia cola; los resultados se guardan automáticamente para comparar.",'<span class="pill blue">BATCH · LIVE QUEUE · REFERENCE</span>')+
       '<div class="factory-layout"><section class="factory-controls">'+
@@ -1489,6 +1491,7 @@
           '<div class="heading-actions" style="margin-top:12px">'+btn("factory-select-all-providers","Marcar todos los proveedores","small ghost")+btn("factory-refresh-models","Consultar modelos de AI Horde","small ghost")+'</div>'+
           '<div class="provider-credential-section"><strong>Cloudflare Workers AI</strong>'+cloudflareFields+'</div>'+
           '<div class="provider-credential-section"><strong>Runware · FLUX 3 Image Klein</strong>'+runwareFields+'</div>'+
+          '<div class="provider-credential-section"><strong>NVIDIA NIM · FLUX 3 Image Klein Preview</strong>'+nvidiaFields+'</div>'+
           '<div class="provider-credential-section"><strong>AI Horde · modelos disponibles</strong><div class="heading-actions"><select class="select" id="factory-horde-model">'+hordeOptions+'</select><small class="small-text">'+esc(spriteFactoryHordeStatus)+'</small></div></div>'+
           '<div class="notice" style="margin-top:12px">Los proveedores no tienen la misma política de gratuidad: AI Horde es gratuito pero puede tener una cola enorme; Cloudflare tiene cuota gratuita diaria; Runware puede consumir créditos; Pollinations Classic es un fallback legado no garantizado.</div>'+
         '</div></section>'+
@@ -2164,7 +2167,7 @@
       else if(action==="factory-start-batch"||action==="factory-generate")await startSpriteFactoryBatch();
       else if(action==="factory-select-all-styles"){spriteFactoryBatchStyles=SPRITE_FACTORY_STYLES.map(s=>s.key);render();}
       else if(action==="factory-select-all-providers"){
-        spriteFactoryBatchProviders=["aihorde","pollinations","cloudflare","runware"];
+        spriteFactoryBatchProviders=["aihorde","pollinations","cloudflare","runware","nvidia"];
         $("[data-factory-provider]").forEach(input=>input.checked=true);
         updateSpriteFactoryBatchEstimate();
       }
@@ -2306,6 +2309,7 @@
     if(event.target.id==="factory-cf-account")spriteFactoryCloudflareAccount=event.target.value;
     if(event.target.id==="factory-cf-token")spriteFactoryCloudflareToken=event.target.value;
     if(event.target.id==="factory-runware-key")spriteFactoryRunwareApiKey=event.target.value;
+    if(event.target.id==="factory-nvidia-key")spriteFactoryNvidiaApiKey=event.target.value;
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
     if(event.target.id==="library-search"){
       libraryQuery=event.target.value;
