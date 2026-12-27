@@ -219,13 +219,16 @@ La hoja horizontal es un atlas de poses seleccionadas; no equivale a una secuenc
 
 ## 13. Política de proveedores y presupuesto
 
-- **AI Horde:** generación comunitaria gratuita sin cuenta, basada en workers voluntarios. La prioridad anónima y la cola pueden ser lentas; una solicitud puede expirar.
+- **AI Horde:** generación comunitaria gratuita sin cuenta, basada en workers voluntarios. El Studio permite agregar una API key opcional de cuenta gratuita para mejorar prioridad; la clave queda en memoria. La prioridad anónima y la cola pueden ser lentas; una solicitud puede expirar.
 - **Pollinations Classic:** endpoint legado sin clave en modo best effort; no debe tratarse como una API con disponibilidad garantizada.
 - **Cloudflare Workers AI:** cuota gratuita compartida de 10.000 Neurons por día en el plan Free. Al agotarla, las nuevas solicitudes Free fallan; el Studio no fuerza un upgrade ni habilita cobros.
 - **NVIDIA NIM Preview:** el modelo anuncia un endpoint gratuito de prototipo, pero el acceso y los cupos pueden variar por cuenta/modelo. Su endpoint integrado no acepta el archivo de referencia del usuario.
 - **Runware:** la opción más directa para reference-to-image y lotes de hasta veinte imágenes, pero es de pago por uso una vez agotada cualquier promoción. El Studio solicita confirmación explícita antes de incluirlo en un lote.
 
-Para mantener presupuesto USD 0, usar primero los motores gratuitos/preview y dejar Runware desmarcado. No existe garantía de producir cantidades grandes con buena velocidad y calidad usando únicamente APIs gratuitas; las colas comunitarias y cuotas tienen límites reales.
+Para mantener presupuesto USD 0, usar primero AI Horde con key gratuita, Cloudflare dentro de su cuota Free y NVIDIA NIM Preview si la cuenta tiene acceso; dejar Runware desmarcado. No existe garantía de producir cantidades grandes con buena velocidad y calidad usando únicamente APIs gratuitas; las colas comunitarias y cuotas tienen límites reales.
+
+### Seguridad y CORS desde GitHub Pages
+La versión actual envía solicitudes directamente desde el navegador. Aunque las claves personales no se escriben en archivos ni en localStorage, quien controla esa pestaña puede verlas en DevTools y en el tráfico de red. Esta arquitectura es solo para uso personal/BYOK; Runware recomienda realizar llamadas desde un servidor. Además, algunos proveedores pueden bloquear solicitudes de origen cruzado o preflight CORS desde GitHub Pages. Si eso ocurre, el trabajo se marcará como fallido y deberá integrarse un gateway propio (por ejemplo, un Cloudflare Worker con secretos) para hacer la llamada server-side y devolver CORS limitado al origen del Studio.
 
 ## 14. Referencias técnicas oficiales
 
