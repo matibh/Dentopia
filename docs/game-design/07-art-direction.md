@@ -233,3 +233,19 @@ Antes de producir todo el arte, crear una escena que contenga:
 9. Un combo triple con efecto programado.
 
 Esta escena debe servir para aprobar la dirección visual y descubrir problemas de escala y legibilidad.
+
+
+## 13. Escenarios modulares y tilesets
+
+Para producir regiones explorables sin dibujar cada pantalla como una ilustración única, utilizar kits modulares de suelo, caminos, vegetación, arquitectura y objetos. Los tilesets deben conservar la dirección de pixel art moderno y priorizar la lectura del personaje y de las rutas.
+
+La primera aplicación está definida en [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). El documento separa piezas repetibles, prefabs de edificios, objetos interactivos y elementos con colisión.
+
+El tamaño de tile en píxeles, la resolución interna y el formato de exportación permanecen pendientes hasta probar una escena con la escala del personaje. La grilla lógica de blockout no debe confundirse con una resolución de arte final.
+
+Reglas para los escenarios regionales:
+- Repetir materiales y piezas de forma controlada, con variantes suficientes para evitar patrones obvios.
+- Usar prefabs para edificios grandes y mantener su colisión ajustada a la base.
+- Separar suelo, decoración, obstáculos, interacciones y primer plano.
+- Mantener los objetos interactivos visualmente distinguibles.
+- Resolver pequeños movimientos ambientales con código o muy pocas variantes de imagen.
