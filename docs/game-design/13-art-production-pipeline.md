@@ -264,3 +264,20 @@ Mantener dos capas de fuente cuando sea posible:
 - Exportaciones optimizadas que utiliza el juego.
 
 El formato final depende del motor elegido y permanece pendiente.
+
+
+## 16. DENTOPIA Asset Studio
+
+La propuesta de herramienta central para producir y administrar todos los recursos está en [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md).
+
+El pipeline recomendado es:
+1. Crear un brief con ID estable.
+2. Seleccionar guía visual, paleta y referencias aprobadas.
+3. Preparar el prompt o dibujar dentro de la herramienta.
+4. Importar o crear el recurso.
+5. Corregir y revisar.
+6. Aprobar, registrar procedencia/licencia y exportar.
+
+El Studio será una aplicación estática y local-first. Las APIs externas de generación son opcionales y no deben ser una dependencia para dibujar, editar, revisar o exportar.
+
+La primera prueba regional usa [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md) y [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). No se generan assets finales hasta validar una escena a escala real.
