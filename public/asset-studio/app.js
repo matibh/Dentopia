@@ -857,7 +857,10 @@
     return character.name==="Spaghetti"||character.species===SPAGHETTI_DOC_PRESET.species;
   }
   function spriteFactoryPalette(character) {
-    return palettes.find(p=>p.id===spriteFactoryPaletteId)||palettes.find(p=>p.id===character.paletteId)||palettes.find(p=>p.id==="spaghetti-golden-study-v01")||palettes[0];
+    return palettes.find(p=>p.id===spriteFactoryPaletteId)
+      ||palettes.find(p=>p.id===character.paletteId)
+      ||(isSpaghettiFactoryCharacter(character)?palettes.find(p=>p.id==="spaghetti-golden-study-v01"):palettes.find(p=>p.id===activePaletteId))
+      ||palettes[0];
   }
   function spriteFactoryPrompt() {
     const character=spriteFactoryCharacter();
@@ -1082,6 +1085,8 @@
     const character=spriteFactoryCharacter();
     const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
     const pose=SPRITE_FACTORY_POSES[spriteFactoryPose]||SPRITE_FACTORY_POSES.neutral;
+    const selectedPalette=spriteFactoryPalette(character);
+    const spaghetti=isSpaghettiFactoryCharacter(character);
     const size=spriteFactorySize.split("x").map(Number);
     const width=size[0]||512,height=size[1]||512;
     const promptText=spriteFactoryPrompt();
@@ -1103,11 +1108,15 @@
         id,title:character.name+" · "+pose.name+" · "+style.name,category:characterCategory(character),
         region:character.region||"global",status:"concept",
         description:"Sprite Factory · "+style.name+" · "+pose.name+". Variante visual experimental; no representa una decisión aprobada del diseño.",
-        prompt:promptText,paletteId:character.paletteId||"spaghetti-golden-study-v01",
+        prompt:promptText,paletteId:selectedPalette?selectedPalette.id:(character.paletteId||""),
         tags:["sprite-factory","ai-generated","concept","style-"+style.key,"provider-"+spriteFactoryProvider,"pose-"+spriteFactoryPose,"character-"+slug(character.name)],
         characterId,poseKey:spriteFactoryPose,styleKey:style.key,providerKey:spriteFactoryProvider,
+        silhouetteKey:spaghetti?spriteFactorySilhouette:"",
+        faceKey:spaghetti?spriteFactoryFace:"",
+        materialKey:spaghetti?spriteFactoryMaterial:"",
+        paletteKey:selectedPalette?selectedPalette.id:"",
         image:result.blob,dimensions,
-        source:{kind:"ai-generated",tool:result.provider,model:result.model,seed:result.seed,worker:result.worker||"",requestId:result.requestId||"",endpoint:result.endpoint,license:"Revisar la licencia del modelo y las condiciones del proveedor antes de cualquier uso comercial.",prompt:promptText,generatedAt:now()},
+        source:{kind:"ai-generated",tool:result.provider,model:result.model,seed:result.seed,worker:result.worker||"",requestId:result.requestId||"",endpoint:result.endpoint,style:style.key,silhouette:spaghetti?spriteFactorySilhouette:"",face:spaghetti?spriteFactoryFace:"",material:spaghetti?spriteFactoryMaterial:"",paletteId:selectedPalette?selectedPalette.id:"",license:"Revisar la licencia del modelo y las condiciones del proveedor antes de cualquier uso comercial.",prompt:promptText,generatedAt:now()},
         checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
         reviewNotes:"Concepto generado por Sprite Factory. Revisar identidad, silueta, fondo/transparencia, píxeles, licencia y contraste antes de uso.",
         createdAt:now(),updatedAt:now(),version:1
@@ -1758,7 +1767,16 @@
     }
   });
   document.addEventListener("change",event=>{
-    if(event.target.id==="factory-character"){spriteFactoryCharacterId=event.target.value;render();}
+    if(event.target.id==="factory-character"){
+      spriteFactoryCharacterId=event.target.value;
+      const nextCharacter=spriteFactoryCharacter();
+      spriteFactoryPaletteId=isSpaghettiFactoryCharacter(nextCharacter)?"spaghetti-golden-study-v01":(nextCharacter.paletteId||activePaletteId);
+      render();
+    }
+    if(event.target.id==="factory-silhouette"){spriteFactorySilhouette=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-face"){spriteFactoryFace=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-material"){spriteFactoryMaterial=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-palette"){spriteFactoryPaletteId=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-provider"){spriteFactoryProvider=event.target.value;render();}
     if(event.target.id==="factory-pose"){spriteFactoryPose=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-size"){spriteFactorySize=event.target.value;}
