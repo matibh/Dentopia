@@ -1541,6 +1541,13 @@
           '<div class="factory-generation-bar"><div><strong>¿Todo listo?</strong><small>Los motores seleccionados trabajan en paralelo. Mantené esta pestaña abierta para ver el avance.</small></div><button class="btn primary" data-action="factory-start-batch">✦ Generar lote</button></div>'+
         '</div></section></section>'+
         '<section class="panel factory-batch-panel"><div class="panel-head"><div><h3>06 · Lotes en marcha</h3><p>Acá vas a ver qué motor está trabajando, cuánto lleva, qué falta y cuántas imágenes se guardaron.</p></div><span class="pill blue">LIVE MONITOR</span></div><div class="panel-body"><div id="factory-batch-monitor">'+renderSpriteFactoryBatchMonitor()+'</div></div></section></div>'+
+      '<section class="panel factory-specialist-panel"><div class="panel-head"><div><h3>08 · Motores especializados de pixel art</h3><p>SpriteAI crea la identidad del personaje; Sprite Fusion explora y edita sprites usando una referencia visual.</p></div><span class="pill blue">PIXEL ART 32×32</span></div><div class="panel-body">'+
+          '<div class="notice">Las claves se guardan como Secrets en Cloudflare Worker. El navegador solo conoce la URL del Worker; nunca recibe las API keys de los proveedores.</div>'+
+          '<div class="form-grid"><div class="form-group full"><label class="field-label">URL del Worker seguro de DENTOPIA</label><input class="field" id="factory-proxy-url" value="'+esc(spriteFactoryProxyUrl)+'" placeholder="https://dentopia-sprite-proxy.tu-cuenta.workers.dev"><small class="small-text">Desplegá el Worker incluido en el repositorio y cargá allí SPRITEAI_API_KEY y SPRITE_FUSION_API_KEY como Secrets.</small></div></div>'+
+          '<div class="heading-actions" style="margin:12px 0"><button class="btn small" data-action="factory-check-proxy">Verificar conexión</button><span class="small-text" id="factory-specialist-status">'+esc(spriteFactoryProxyStatus)+'</span></div>'+
+          '<div class="specialist-actions"><div class="specialist-action-card"><strong>SpriteAI · identidad del personaje</strong><p>Genera cuatro alternativas de Spaghetti con pixel art real de 32 px. Consulta el precio antes de generar.</p><button class="btn primary" data-action="factory-spriteai-generate">✦ Generar 4 candidatos con SpriteAI</button></div>'+
+          '<div class="specialist-action-card"><strong>Sprite Fusion · exploración y poses</strong><p>Genera doce candidatos Neutral o edita la referencia seleccionada para crear una pose Attack conservando el diseño.</p><div class="heading-actions"><button class="btn primary" data-action="factory-spritefusion-generate">✦ Generar 12 candidatos</button><button class="btn" data-action="factory-spritefusion-attack">↗ Crear Attack desde referencia</button></div></div></div>'+
+        '</div></section>'+
       '<section class="panel factory-history"><div class="panel-head"><div><h3>07 · Candidatos generados</h3><p>Revisá las imágenes, elegí tus favoritas y enviá las seleccionadas al Character Workshop o al Sprite Lab.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section>';
   }
   function setSpriteFactoryStatus(message) {
@@ -2432,6 +2439,10 @@
       else if(action==="factory-cancel-batch")await cancelSpriteFactoryBatch();
       else if(action==="factory-retry-batch")retrySpriteFactoryBatch();
       else if(action==="factory-refresh-models")await loadSpriteFactoryModels();
+      else if(action==="factory-check-proxy")await checkSpriteFactoryProxy();
+      else if(action==="factory-spriteai-generate")await runSpriteAiCandidates();
+      else if(action==="factory-spritefusion-generate")await runSpriteFusionGeneration("generate");
+      else if(action==="factory-spritefusion-attack")await runSpriteFusionGeneration("edit");
       else if(action==="factory-create-spaghetti")await createSpaghettiDraft();
       else if(action==="factory-copy-prompt"){await navigator.clipboard.writeText(spriteFactoryPrompt());toast("Prompt completo copiado.");}
       else if(action==="factory-download-prompt"){downloadBlob(new Blob([spriteFactoryPrompt()],{type:"text/plain"}),"dentopia-"+slug(spriteFactoryCharacter().name)+"-"+spriteFactoryStyleId+"-prompt.txt");toast("Prompt descargado.");}
@@ -2564,6 +2575,7 @@
   });
   document.addEventListener("input",event=>{
     if(event.target.id==="factory-extra"){spriteFactoryExtra=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-proxy-url"){spriteFactoryProxyUrl=event.target.value.trim();try{localStorage.setItem("dentopia-sprite-proxy-url",spriteFactoryProxyUrl);}catch(_){}}
     if(event.target.id==="factory-cf-account")spriteFactoryCloudflareAccount=event.target.value;
     if(event.target.id==="factory-cf-token")spriteFactoryCloudflareToken=event.target.value;
     if(event.target.id==="factory-runware-key")spriteFactoryRunwareApiKey=event.target.value;
