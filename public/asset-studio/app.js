@@ -1,4 +1,4 @@
-/* DENTOPIA Asset Studio — local-first MVP 0.2 */
+/* DENTOPIA Asset Studio — local-first MVP 0.3 */
 (() => {
   "use strict";
 
@@ -991,7 +991,7 @@
     spriteFactoryHordeStatus="Consultando modelos con workers activos…";
     const status=$("#factory-status");if(status)status.textContent=spriteFactoryHordeStatus;
     try{
-      const response=await fetch("https://aihorde.net/api/v2/status/models",{method:"GET",headers:{"Client-Agent":"DENTOPIA-Asset-Studio:0.2:https://github.com/matibh/Dentopia"},cache:"no-store"});
+      const response=await fetch("https://aihorde.net/api/v2/status/models",{method:"GET",headers:{"Client-Agent":"DENTOPIA-Asset-Studio:0.3:https://github.com/matibh/Dentopia"},cache:"no-store"});
       if(!response.ok)throw new Error("AI Horde respondió "+response.status);
       const data=await response.json();
       spriteFactoryHordeModels=Array.isArray(data)?data.filter(m=>Number(m.count)>0).sort((a,b)=>Number(b.count)-Number(a.count)).slice(0,80):[];
@@ -1017,7 +1017,7 @@
       nsfw:false,censor_nsfw:true,r2:true,replacement_filter:true
     };
     if(spriteFactoryHordeModel)body.models=[spriteFactoryHordeModel];
-    const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.2:https://github.com/matibh/Dentopia"};
+    const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.3:https://github.com/matibh/Dentopia"};
     const submit=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers,body:JSON.stringify(body)});
     if(!submit.ok){
       let message="AI Horde respondió "+submit.status;
