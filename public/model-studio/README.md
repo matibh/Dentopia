@@ -2,7 +2,7 @@
 
 **Aplicación:** https://matibh.github.io/Dentopia/model-studio/  
 **Ubicación:** `public/model-studio/`  
-**Versión:** 0.4.0
+**Versión:** 0.5.0
 
 ## Para qué sirve
 
@@ -12,7 +12,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 
 - Visor 3D interactivo con rotación, zoom, grilla y vista de silueta.
 - Seis variantes comparables: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada y D — Nido de hebras (conservadas); E — Enroscado en tenedor; F — Modelo A + tenedor vertical (reutiliza el cuerpo A y añade un tenedor con mango arriba y púas abajo).
-- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, separación, tamaño de boca (D/E), rugosidad y colores. F conserva la geometría y proporciones base de A; su único elemento nuevo es el tenedor vertical.
+- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, separación, tamaño de boca (D/E), rugosidad y colores. F conserva la geometría y proporciones base de A; su único elemento nuevo es un tenedor vertical más grande, insertado dentro de la silueta de pasta y acabado en acero cromado pulido con reflejos de entorno.
 - Guardado local de las variantes y sus versiones.
 - Historial que conserva cada iteración y permite volver a una versión anterior.
 - Comparación lado a lado con cámara e iluminación equivalentes.
@@ -50,7 +50,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 
 ## Próximas mejoras
 
-1. Revisar visualmente D, E y F: calidad de hebras, rostro, posición del tenedor y lectura de las púas hacia abajo.
+1. Revisar visualmente D, E y F: calidad de hebras, rostro, integración del tenedor cromado y lectura de las púas hacia abajo.
 2. Incorporar importación de GLB para revisar o continuar modelos externos.
 3. Construir el modelo del Soldado Tomate con la misma guía visual.
 4. Agregar componentes reutilizables, materiales y presets para las demás criaturas.
