@@ -236,3 +236,17 @@
 .specialist-action-card .heading-actions { margin-top:auto; flex-wrap:wrap; }
 #factory-specialist-status { min-width:0; }
 @media (max-width: 760px) { .specialist-actions { grid-template-columns:1fr; } .specialist-action-card .btn { width:100%; } }
+
+.specialist-roster-action {
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  margin-top:14px; padding:18px; border:1px solid var(--accent, #c48b39);
+  border-radius:14px; background:var(--panel-soft, rgba(127,127,127,.06));
+}
+.specialist-roster-action>div { min-width:0; }
+.specialist-roster-action strong { display:block; font-size:14px; }
+.specialist-roster-action p { margin:6px 0 0; color:var(--muted, #77808d); font-size:13px; line-height:1.55; }
+.specialist-roster-action .btn { flex:0 0 auto; }
+@media (max-width:760px) {
+  .specialist-roster-action { align-items:stretch; flex-direction:column; }
+  .specialist-roster-action .btn { width:100%; }
+}
