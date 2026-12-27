@@ -1384,6 +1384,7 @@
           spriteFactoryStyleId=previousStyle;spriteFactoryPose=previousPose;
           jobs.push({
             id:uid(),provider,styleKey,count,width:Number(spriteFactorySize.split("x")[0])||512,height:Number(spriteFactorySize.split("x")[1])||512,
+            model:provider==="aihorde"?(spriteFactoryHordeModel||"Automático"):provider==="runware"?"bfl:flux@3-image-klein":provider==="cloudflare"?"@cf/black-forest-labs/flux-1-schnell":provider==="nvidia"?"black-forest-labs/flux-3-image-klein":"sana (Classic)",
             poseKey,silhouetteKey:isSpaghettiFactoryCharacter(character)?spriteFactorySilhouette:"",
             faceKey:isSpaghettiFactoryCharacter(character)?spriteFactoryFace:"",
             materialKey:isSpaghettiFactoryCharacter(character)?spriteFactoryMaterial:"",
