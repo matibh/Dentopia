@@ -1372,7 +1372,7 @@
     if(!poses.length){toast("Seleccioná al menos una pose.",true);return;}
     const total=providers.length*styles.length*poses.length*count;
     if(total>120&&!confirm("Vas a encolar "+total+" imágenes. Algunas APIs pueden consumir créditos o tardar bastante. ¿Querés continuar?"))return;
-    if(providers.includes("runware")&&!confirm("Runware no es gratuito de forma permanente. Las solicitudes consumirán el saldo de la cuenta asociada a tu API key. El costo depende del modelo y tamaño. ¿Querés incluir Runware en este lote?"))return;
+    if(providers.includes("runware")&&spriteFactoryRunwareApiKey.trim()&&!confirm("Runware no es gratuito de forma permanente. Las solicitudes consumirán el saldo de la cuenta asociada a tu API key. El costo depende del modelo y tamaño. ¿Querés incluir Runware en este lote?"))return;
     const character=spriteFactoryCharacter();
     const referenceId=spriteFactoryReferenceAssetId||character.masterAssetId||"";
     const palette=spriteFactoryPalette(character);
