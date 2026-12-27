@@ -90,6 +90,7 @@
   let spriteFactoryBatchClock = null;
 
   let spriteFactoryHordeModel = "";
+  let spriteFactoryHordeApiKey = ""; // Optional free AI Horde key; memory only.
   let spriteFactoryCloudflareAccount = "";
   let spriteFactoryCloudflareToken = ""; // Solo memoria de esta pestaña; nunca se persiste.
 
@@ -1172,7 +1173,7 @@
         nsfw:false,censor_nsfw:true,r2:true,replacement_filter:true
       };
       if(spriteFactoryHordeModel)body.models=[spriteFactoryHordeModel];
-      const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"};
+      const headers={"Content-Type":"application/json","apikey":spriteFactoryHordeApiKey.trim()||"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"};
       const submit=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers,body:JSON.stringify(body)});
       if(!submit.ok){
         let detail="";try{const payload=await submit.json();detail=payload.message||payload.errors?.[0]?.message||"";}catch(_){}
@@ -1185,7 +1186,7 @@
       job.hasBeenAssigned=false;job.statusText="Solicitud aceptada. AI Horde dispone normalmente de 20 minutos de vida en cola; la consulta periódica no renueva ese plazo.";
       persistBatchAndRefresh();
     }
-    const headers={"apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"};
+    const headers={"apikey":spriteFactoryHordeApiKey.trim()||"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"};
     let check=null;
     while(!spriteFactoryBatchCancelled){
       const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(job.requestId),{headers,cache:"no-store"});
@@ -1420,7 +1421,7 @@
     spriteFactoryBatchCancelled=true;spriteFactoryBatch.cancelled=true;spriteFactoryBatchPaused=false;
     for(const job of spriteFactoryBatch.jobs){
       if(job.provider==="aihorde"&&job.requestId&&["running","waiting"].includes(job.status)){
-        try{await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(job.requestId),{method:"DELETE",headers:{"apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"}});}catch(_){}
+        try{await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(job.requestId),{method:"DELETE",headers:{"apikey":spriteFactoryHordeApiKey.trim()||"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"}});}catch(_){}
       }
       if(job.status==="queued")job.status="cancelled";
     }
