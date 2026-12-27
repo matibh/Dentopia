@@ -17,6 +17,7 @@ También puede abrirse localmente sirviendo esta carpeta con cualquier servidor 
 - Brief Builder y generación de prompts de referencia.
 - Importación PNG/JPG/WebP con límite de 15 MB por archivo.
 - Pixel Editor con lápiz, borrador, relleno, línea, rectángulo, cuentagotas, undo/redo y exportación PNG.
+- Pixel Art Processor para reducir dimensiones con vecino más cercano y cuantizar colores a una paleta del proyecto, conservando transparencia y permitiendo deshacer.
 - Palette Manager con paletas iniciales de Dentopia y Tierras de Trigo.
 - Sprite Lab para secuencias cortas y spritesheets horizontales.
 - Tileset & Maps con blockout lógico de 24×14.
