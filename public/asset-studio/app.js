@@ -1100,12 +1100,14 @@
     return asset;
   }
   async function requestSpriteFactoryRunwareBatch(job) {
+    const remaining=Math.max(0,job.count-(job.completed||0));
+    if(!remaining)return;
     const tasks=[];
     const taskUUID=uid();
     const payload={
       taskType:"imageInference",taskUUID,model:"bfl:flux@3-image-klein",
       positivePrompt:job.prompt,width:job.width,height:job.height,
-      numberResults:job.count,outputFormat:"PNG",outputType:"URL",
+      numberResults:remaining,outputFormat:"PNG",outputType:"URL",
       deliveryMethod:"sync",includeCost:true,ttl:86400
     };
     if(job.referenceAssetId){
@@ -1114,6 +1116,8 @@
       payload.inputs={referenceImages:[await spriteFactoryBlobToDataUri(reference.image)]};
     }
     tasks.push(payload);
+    job.status="running";job.statusText="Runware generando "+remaining+" variaciones en una sola solicitud.";
+    job.processing=remaining;persistBatchAndRefresh();
     const response=await fetch("https://api.runware.ai/v1",{
       method:"POST",headers:{"Authorization":"Bearer "+spriteFactoryRunwareApiKey.trim(),"Content-Type":"application/json"},
       body:JSON.stringify(tasks)
@@ -1125,8 +1129,8 @@
     }
     const outputs=Array.isArray(data.data)?data.data.filter(x=>x.taskType==="imageInference"||x.imageURL||x.imageBase64):[];
     if(!outputs.length)throw new Error("Runware no devolvió resultados de imagen.");
-    let saved=0;
     for(const output of outputs){
+      if(spriteFactoryBatchCancelled)break;
       let blob;
       if(output.imageURL){
         const img=await fetch(output.imageURL,{mode:"cors",credentials:"omit",cache:"no-store"});
@@ -1137,17 +1141,19 @@
       }else if(output.imageData){
         blob=spriteFactoryBlobFromBase64(output.imageData,"image/png");
       }else continue;
-      await storeSpriteFactoryBatchImage(job,{blob,provider:"Runware",model:"bfl:flux@3-image-klein",requestId:output.taskUUID||taskUUID,cost:output.cost,endpoint:"https://api.runware.ai/v1"},saved++);
+      await storeSpriteFactoryBatchImage(job,{blob,provider:"Runware",model:"bfl:flux@3-image-klein",requestId:output.taskUUID||taskUUID,cost:output.cost,endpoint:"https://api.runware.ai/v1"},job.completed||0);
+      job.processing=Math.max(0,remaining-(job.completed||0));persistBatchAndRefresh();
     }
-    if(!saved)throw new Error("Runware devolvió tareas pero ninguna imagen descargable.");
-    return saved;
+    if(!job.completed)throw new Error("Runware devolvió tareas pero ninguna imagen descargable.");
   }
   async function requestSpriteFactoryHordeBatch(job) {
+    const remaining=Math.max(0,job.count-(job.completed||0));
+    if(!remaining)return;
     const seed=Math.floor(Math.random()*2147483647);
     if(!job.requestId){
       const body={
         prompt:job.prompt+" ### photorealistic, 3d render, blurry, text, letters, watermark, signature, multiple characters, sprite sheet, antialiased pixels",
-        params:{width:job.width,height:job.height,steps:25,cfg_scale:7,seed:String(seed),sampler_name:"k_euler",karras:true,n:job.count},
+        params:{width:job.width,height:job.height,steps:25,cfg_scale:7,seed:String(seed),sampler_name:"k_euler",karras:true,n:remaining},
         nsfw:false,censor_nsfw:true,r2:true,replacement_filter:true
       };
       if(spriteFactoryHordeModel)body.models=[spriteFactoryHordeModel];
@@ -1160,14 +1166,15 @@
       const accepted=await submit.json();
       if(!accepted.id)throw new Error("AI Horde no devolvió un ID de solicitud.");
       job.requestId=accepted.id;job.requestSeed=seed;job.endpoint="https://aihorde.net/api/v2/generate/async";
-      job.status="waiting";job.startedAt=Date.now();job.statusText="Solicitud aceptada; esperando worker voluntario.";
+      job.status="waiting";job.startedAt=Date.now();job.requestCreatedAt=Date.now();job.ttlDeadline=Date.now()+20*60*1000;
+      job.hasBeenAssigned=false;job.statusText="Solicitud aceptada. AI Horde dispone normalmente de 20 minutos de vida en cola; la consulta periódica no renueva ese plazo.";
       persistBatchAndRefresh();
     }
     const headers={"apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"};
     let check=null;
     while(!spriteFactoryBatchCancelled){
       const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(job.requestId),{headers,cache:"no-store"});
-      if(!poll.ok)throw new Error("AI Horde no pudo consultar el trabajo ("+poll.status+").");
+      if(!poll.ok)throw new Error("AI Horde no pudo consultar el trabajo ("+poll.status+"). Es posible que la solicitud haya caducado o haya sido eliminada.");
       check=await poll.json();
       job.queuePosition=check.queue_position??null;
       job.waitSeconds=check.wait_time??null;
@@ -1177,13 +1184,23 @@
       job.eligibleWorkers=check.eligible_workers??null;
       job.isPossible=check.is_possible??null;
       job.mightStall=!!check.might_stall;
+      job.hasBeenAssigned=!!job.hasBeenAssigned||job.processing>0||job.remoteFinished>0;
+      job.ttlRemainingSeconds=job.hasBeenAssigned?null:Math.max(0,Math.ceil(((job.ttlDeadline||((job.requestCreatedAt||Date.now())+20*60*1000))-Date.now())/1000));
       job.status=job.processing>0?"running":"waiting";
       if(job.processing>0)job.statusText="Un worker ya aceptó parte del lote.";
-      else if(check.is_possible===false)job.statusText="No hay worker compatible ahora; seguimos esperando disponibilidad.";
-      else if(check.might_stall)job.statusText="Hay presión sostenida en la cola; ETA no confiable.";
+      else if(check.is_possible===false)job.statusText="No hay worker compatible ahora; la solicitud sigue sujeta a caducidad.";
+      else if(check.might_stall)job.statusText="La cola puede estancarse; ETA no confiable.";
       else job.statusText="Esperando worker disponible.";
       persistBatchAndRefresh();
       if(check.done||check.faulted)break;
+      if(!job.hasBeenAssigned){
+        const eta=Number(check.wait_time);
+        const remainingLife=Number(job.ttlRemainingSeconds)||0;
+        if((Number.isFinite(eta)&&eta>=remainingLife-30)||remainingLife<=30){
+          try{await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(job.requestId),{method:"DELETE",headers});}catch(_){}
+          throw new Error("AI Horde estima "+(Number.isFinite(eta)?spriteFactoryFormatSeconds(eta):"una espera desconocida")+", pero la solicitud tiene "+spriteFactoryFormatSeconds(remainingLife)+" de vigencia restante. Se canceló para evitar que expire sin generar. Probá un modelo con más workers o priorizá Cloudflare / Runware.");
+        }
+      }
       await sleepSpriteFactory(2200);
     }
     if(spriteFactoryBatchCancelled){
@@ -1194,8 +1211,8 @@
     if(!resultResponse.ok)throw new Error("AI Horde terminó sin poder recuperar el resultado ("+resultResponse.status+").");
     const result=await resultResponse.json();
     const generations=Array.isArray(result.generations)?result.generations:[];
-    let saved=0;
     for(const generation of generations){
+      if(spriteFactoryBatchCancelled)break;
       if(!generation.img)continue;
       let blob;
       if(String(generation.img).startsWith("data:")){
@@ -1207,34 +1224,61 @@
         if(!img.ok)throw new Error("No se pudo descargar un resultado de AI Horde.");
         blob=await img.blob();
       }
-      await storeSpriteFactoryBatchImage(job,{blob,provider:"AI Horde",model:generation.model||spriteFactoryHordeModel||"Automático",seed:generation.seed||job.requestSeed,worker:generation.worker_name||"",requestId:job.requestId,endpoint:job.endpoint},saved++);
+      await storeSpriteFactoryBatchImage(job,{blob,provider:"AI Horde",model:generation.model||spriteFactoryHordeModel||"Automático",seed:generation.seed||job.requestSeed,worker:generation.worker_name||"",requestId:job.requestId,endpoint:job.endpoint},job.completed||0);
     }
     if(check?.faulted||result.faulted)throw new Error(generations.length?"AI Horde entregó resultados parciales y luego marcó el lote como fallido.":"AI Horde marcó el lote como fallido.");
-    if(!saved)throw new Error("AI Horde terminó sin imágenes descargables.");
+    if(!job.completed)throw new Error("AI Horde terminó sin imágenes descargables.");
   }
   async function requestSpriteFactoryCloudflareBatch(job) {
-    for(let i=0;i<job.count&&!spriteFactoryBatchCancelled;i++){
+    for(let i=job.completed||0;i<job.count&&!spriteFactoryBatchCancelled;i++){
       job.status="running";job.statusText="Imagen "+(i+1)+" de "+job.count+" · Cloudflare Workers AI.";
       job.processing=1;persistBatchAndRefresh();
       const result=await requestSpriteFromCloudflare(job.prompt);
+      if(spriteFactoryBatchCancelled)break;
       await storeSpriteFactoryBatchImage(job,{...result,provider:"Cloudflare Workers AI"},i);
       job.processing=0;
     }
   }
   async function requestSpriteFactoryPollinationsBatch(job) {
-    for(let i=0;i<job.count&&!spriteFactoryBatchCancelled;i++){
-      if(i>0){
-        for(let seconds=45;seconds>0&&!spriteFactoryBatchCancelled;seconds--){
-          job.status="waiting";job.waitSeconds=seconds;job.statusText="Límite clásico: esperando "+seconds+" s antes de la siguiente imagen.";
-          if(seconds%5===0)persistBatchAndRefresh();
-          await sleepSpriteFactory(1000);
-        }
+    for(let i=job.completed||0;i<job.count&&!spriteFactoryBatchCancelled;i++){
+      let waitMs=Math.max(0,45000-(Date.now()-spriteFactoryPollinationsLastRequestAt));
+      while(waitMs>0&&!spriteFactoryBatchCancelled){
+        const seconds=Math.ceil(waitMs/1000);
+        job.status="waiting";job.waitSeconds=seconds;job.statusText="Límite compartido: esperando "+seconds+" s para la siguiente llamada a Pollinations Classic.";
+        persistBatchAndRefresh();await sleepSpriteFactory(Math.min(1000,waitMs));
+        waitMs=Math.max(0,45000-(Date.now()-spriteFactoryPollinationsLastRequestAt));
       }
       if(spriteFactoryBatchCancelled)break;
       job.status="running";job.statusText="Generando imagen "+(i+1)+" de "+job.count+" en Pollinations Classic.";
       job.waitSeconds=null;persistBatchAndRefresh();
+      spriteFactoryPollinationsLastRequestAt=Date.now();
       const result=await requestSpriteFromPollinations(job.prompt,job.width,job.height);
+      if(spriteFactoryBatchCancelled)break;
       await storeSpriteFactoryBatchImage(job,{...result,provider:"Pollinations Classic"},i);
+    }
+  }
+  async function requestSpriteFactoryNvidiaBatch(job) {
+    for(let i=job.completed||0;i<job.count&&!spriteFactoryBatchCancelled;i++){
+      job.status="running";job.statusText="NVIDIA NIM Preview generando imagen "+(i+1)+" de "+job.count+".";
+      job.processing=1;persistBatchAndRefresh();
+      const response=await fetch("https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein",{
+        method:"POST",
+        headers:{"Authorization":"Bearer "+spriteFactoryNvidiaApiKey.trim(),"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({prompt:job.prompt,width:job.width,height:job.height,steps:28,samples:1})
+      });
+      const data=await response.json().catch(()=>null);
+      if(!response.ok||!data){
+        const detail=data?.detail?.[0]?.msg||data?.error||data?.message||"La API de prototipo puede no estar habilitada para esta cuenta/modelo.";
+        throw new Error("NVIDIA NIM respondió "+response.status+": "+detail);
+      }
+      const artifact=data.artifacts?.[0];
+      if(!artifact?.base64||artifact.finishReason==="ERROR"||artifact.finishReason==="CONTENT_FILTERED"){
+        throw new Error("NVIDIA NIM no generó imagen ("+(artifact?.finishReason||"sin resultado")+").");
+      }
+      const blob=spriteFactoryBlobFromBase64(artifact.base64,"image/jpeg");
+      if(spriteFactoryBatchCancelled)break;
+      await storeSpriteFactoryBatchImage(job,{blob,provider:"NVIDIA NIM Preview",model:"black-forest-labs/flux-3-image-klein",endpoint:"https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein"},i);
+      job.processing=0;
     }
   }
   async function processSpriteFactoryBatchJob(job) {
