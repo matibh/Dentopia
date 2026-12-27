@@ -322,11 +322,11 @@ function setupRenderer() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color("#172438");
+  scene.background = null;
+  renderer.setClearColor("#172438", 0);
   scene.fog = new THREE.Fog("#172438", 8, 19);
   camera = new THREE.PerspectiveCamera(33, 1, 0.1, 60);
   resetCamera();
