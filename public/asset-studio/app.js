@@ -920,6 +920,449 @@
     return base.join("\n\n");
   }
 
+  const SPRITE_FACTORY_PROVIDER_META = {
+    aihorde:{name:"AI Horde",note:"Gratis y sin cuenta. Workers voluntarios; puede tener colas muy largas.",kind:"free"},
+    pollinations:{name:"Pollinations Classic",note:"Endpoint antiguo sin clave, experimental y sujeto a límites/caídas.",kind:"legacy"},
+    cloudflare:{name:"Cloudflare Workers AI",note:"10.000 Neurons diarios en el plan Free; requiere cuenta, Account ID y token.",kind:"daily"},
+    runware:{name:"Runware · FLUX 3 Image Klein",note:"Referencia visual y hasta 20 resultados por llamada. Crédito promocional inicial limitado; después es pago.",kind:"trial"}
+  };
+  function spriteFactoryProviderConfigured(provider) {
+    if(provider==="aihorde"||provider==="pollinations")return true;
+    if(provider==="cloudflare")return !!(spriteFactoryCloudflareAccount.trim()&&spriteFactoryCloudflareToken.trim());
+    if(provider==="runware")return !!spriteFactoryRunwareApiKey.trim();
+    return false;
+  }
+  function spriteFactoryProviderLabel(provider) {
+    return (SPRITE_FACTORY_PROVIDER_META[provider]||{}).name||provider;
+  }
+  function saveSpriteFactoryBatchState() {
+    if(!spriteFactoryBatch)return;
+    try{
+      const safe={
+        ...spriteFactoryBatch,
+        jobs:spriteFactoryBatch.jobs.map(job=>({...job,referenceDataUri:undefined}))
+      };
+      localStorage.setItem("dentopia-asset-studio-sprite-batch",JSON.stringify(safe));
+    }catch(error){console.warn("No se pudo guardar el estado del lote localmente.",error);}
+  }
+  function loadSpriteFactoryBatchState() {
+    try{
+      const raw=localStorage.getItem("dentopia-asset-studio-sprite-batch");
+      if(!raw)return;
+      const batch=JSON.parse(raw);
+      if(!batch||!Array.isArray(batch.jobs))return;
+      spriteFactoryBatch=batch;
+      spriteFactoryBatchPaused=!!batch.paused;
+      spriteFactoryBatchCancelled=!!batch.cancelled;
+      for(const job of batch.jobs){
+        if(job.status==="running"||job.status==="waiting"){
+          if(job.provider==="aihorde"&&job.requestId){
+            job.status="queued";
+            job.statusText="Retomando una solicitud existente de AI Horde…";
+          }else{
+            job.status="failed";
+            job.error="La pestaña se cerró durante esta solicitud. Podés reintentarla.";
+          }
+        }
+      }
+      saveSpriteFactoryBatchState();
+    }catch(error){console.warn("No se pudo recuperar el lote anterior.",error);}
+  }
+  function spriteFactoryFormatSeconds(value) {
+    const n=Math.max(0,Math.floor(Number(value)||0));
+    const h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=n%60;
+    if(h)return h+" h "+String(m).padStart(2,"0")+" min";
+    if(m)return m+" min "+String(s).padStart(2,"0")+" s";
+    return s+" s";
+  }
+  function spriteFactoryJobElapsed(job) {
+    if(!job.startedAt)return "—";
+    const end=job.finishedAt||Date.now();
+    return spriteFactoryFormatSeconds((end-job.startedAt)/1000);
+  }
+  function renderSpriteFactoryBatchMonitor() {
+    const batch=spriteFactoryBatch;
+    if(!batch)return '<div class="batch-empty"><strong>No hay ningún lote iniciado.</strong><small>Elegí proveedores, estilos y cantidad. El Studio mantendrá cada motor en su propia cola.</small></div>';
+    const expected=batch.jobs.reduce((sum,j)=>sum+(j.count||0),0);
+    const saved=batch.jobs.reduce((sum,j)=>sum+(j.completed||0),0);
+    const remote=batch.jobs.reduce((sum,j)=>sum+(j.remoteFinished||0),0);
+    const inQueue=batch.jobs.filter(j=>["queued","waiting"].includes(j.status)).length;
+    const running=batch.jobs.filter(j=>j.status==="running").length;
+    const failed=batch.jobs.filter(j=>["failed","blocked"].includes(j.status)).length;
+    const done=batch.jobs.filter(j=>j.status==="done").length;
+    const percent=expected?Math.min(100,Math.round(saved/expected*100)):0;
+    const state=batch.cancelled?"Cancelado":spriteFactoryBatchPaused?"Pausado (terminan los trabajos activos)":failed&&!running&&!inQueue?"Terminado con errores":done===batch.jobs.length?"Completado":running?"En producción":"En cola";
+    const buttons='<div class="heading-actions">'+
+      (spriteFactoryBatchPaused&&!batch.cancelled?btn("factory-resume-batch","▶ Reanudar","small primary"):btn("factory-pause-batch","Ⅱ Pausar nuevos trabajos","small"))+
+      (!batch.cancelled&&state!=="Completado"?btn("factory-cancel-batch","Cancelar lote","small danger"):"")+
+      (failed?btn("factory-retry-batch","↻ Reintentar fallidos","small"):"")+
+      '</div>';
+    const rows=batch.jobs.map(job=>{
+      const statusLabels={queued:"Pendiente",waiting:"En cola externa",running:"Procesando",done:"Completado",failed:"Falló",blocked:"Falta configurar",cancelled:"Cancelado"};
+      const statusText=job.statusText||statusLabels[job.status]||job.status;
+      const progress=job.count?Math.min(100,Math.round(Math.max(job.completed||0,job.remoteFinished||0)/job.count*100)):0;
+      const queue=job.queuePosition!=null?" · posición #"+job.queuePosition:"";
+      const eta=job.waitSeconds!=null?" · ETA aprox. "+spriteFactoryFormatSeconds(job.waitSeconds):"";
+      const workers=job.eligibleWorkers!=null?" · "+job.eligibleWorkers+" workers compatibles":"";
+      const phase=job.processing?" · "+job.processing+" procesando":"";
+      const waiting=job.waiting?" · "+job.waiting+" esperando":"";
+      const error=job.error?'<small class="batch-error">'+esc(job.error)+'</small>':"";
+      const ref=job.referenceAssetId?" · referencia visual":"";
+      return '<article class="batch-job '+esc(job.status)+'"><div class="batch-job-top"><div><strong>'+esc(spriteFactoryProviderLabel(job.provider))+'</strong><small>'+esc((SPRITE_FACTORY_STYLES.find(s=>s.key===job.styleKey)||{}).name||job.styleKey)+' · '+job.count+' imágenes'+ref+'</small></div><span class="batch-status '+esc(job.status)+'">'+esc(statusLabels[job.status]||job.status)+'</span></div><div class="batch-progress-track"><span style="width:'+progress+'%"></span></div><div class="batch-job-bottom"><small>'+esc(statusText)+esc(queue)+esc(eta)+esc(workers)+esc(phase)+esc(waiting)+'</small><small>'+Math.max(job.completed||0,job.remoteFinished||0)+'/'+job.count+' · '+esc(spriteFactoryJobElapsed(job))+'</small></div>'+error+'</article>';
+    }).join("");
+    return '<div class="batch-monitor-summary"><div><strong>'+saved+' / '+expected+'</strong><small>imágenes guardadas</small></div><div><strong>'+inQueue+'</strong><small>lotes en espera</small></div><div><strong>'+running+'</strong><small>motores procesando</small></div><div><strong>'+failed+'</strong><small>lotes con error</small></div></div>'+
+      '<div class="batch-main-progress"><div><strong>'+esc(state)+'</strong><span>'+percent+'% · '+remote+' resultados reportados por proveedores</span></div><div class="batch-progress-track"><span style="width:'+percent+'%"></span></div></div>'+
+      '<div class="batch-controls-row">'+buttons+'<small>Inicio: '+esc(new Date(batch.createdAt).toLocaleString("es-AR"))+' · '+esc(spriteFactoryFormatSeconds((Date.now()-batch.createdAt)/1000))+' transcurridos</small></div>'+
+      '<div class="batch-job-list">'+rows+'</div>';
+  }
+  function updateSpriteFactoryBatchMonitor() {
+    const host=$("#factory-batch-monitor");
+    if(host)host.innerHTML=renderSpriteFactoryBatchMonitor();
+    updateSpriteFactoryBatchEstimate();
+  }
+  function updateSpriteFactoryBatchEstimate() {
+    const host=$("#factory-batch-estimate");
+    if(!host)return;
+    const providers=$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
+    const count=Math.max(1,Math.min(20,Number($("#factory-batch-count")?.value)||spriteFactoryBatchCount||4));
+    const styles=spriteFactoryBatchStyles.length?spriteFactoryBatchStyles.length:1;
+    const total=providers.length*styles*count;
+    const cloudflare=providers.includes("cloudflare")?Math.ceil(total*(10000/(4.8+9.6*4))):0;
+    host.textContent=total+" candidatos planeados · "+providers.length+" proveedores · "+styles+" estilos · "+count+" variantes por combinación."+
+      (providers.includes("runware")?" Runware: crédito promocional o saldo propio.":"")+
+      (providers.includes("cloudflare")?" Cloudflare: cuota Free diaria, estimación orientativa.":"");
+  }
+  function persistBatchAndRefresh() {
+    if(!spriteFactoryBatch)return;
+    spriteFactoryBatch.updatedAt=Date.now();
+    spriteFactoryBatch.paused=spriteFactoryBatchPaused;
+    spriteFactoryBatch.cancelled=spriteFactoryBatchCancelled;
+    saveSpriteFactoryBatchState();
+    updateSpriteFactoryBatchMonitor();
+  }
+  function sleepSpriteFactory(ms) {return new Promise(resolve=>setTimeout(resolve,ms));}
+  async function spriteFactoryBlobToDataUri(blob) {
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(String(reader.result));
+      reader.onerror=()=>reject(reader.error||new Error("No se pudo leer la referencia visual."));
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function storeSpriteFactoryBatchImage(job,result,index) {
+    const blob=result.blob;
+    if(!blob||!blob.size)throw new Error("El proveedor devolvió una imagen vacía.");
+    if(blob.size>15*1024*1024)throw new Error("La imagen supera el límite de 15 MB.");
+    const bitmap=await createImageBitmap(blob);
+    const dimensions={width:bitmap.width,height:bitmap.height};
+    bitmap.close&&bitmap.close();
+    const character=job.character;
+    const style=SPRITE_FACTORY_STYLES.find(s=>s.key===job.styleKey)||SPRITE_FACTORY_STYLES[0];
+    const pose=SPRITE_FACTORY_POSES[job.poseKey]||SPRITE_FACTORY_POSES.neutral;
+    const id=await uniqueAssetId(character.name+"-"+job.poseKey+"-"+job.styleKey+"-"+job.provider+"-"+(index+1));
+    const asset={
+      id,title:character.name+" · "+pose.name+" · "+style.name+" · "+spriteFactoryProviderLabel(job.provider)+" #"+String(index+1).padStart(2,"0"),
+      category:characterCategory(character),region:character.region||"global",status:"concept",
+      description:"Sprite Factory Batch · "+style.name+" · "+pose.name+". Candidato visual; no aprobado ni canónico.",
+      prompt:job.prompt,paletteId:job.paletteId||character.paletteId||"",
+      tags:["sprite-factory","sprite-batch","ai-generated","concept","style-"+job.styleKey,"provider-"+job.provider,"pose-"+job.poseKey,"character-"+slug(character.name)],
+      characterId:character.id&&characters.some(c=>c.id===character.id)?character.id:null,
+      poseKey:job.poseKey,styleKey:job.styleKey,providerKey:job.provider,
+      silhouetteKey:job.silhouetteKey||"",faceKey:job.faceKey||"",materialKey:job.materialKey||"",paletteKey:job.paletteId||"",
+      referenceAssetId:job.referenceAssetId||null,
+      batchId:spriteFactoryBatch.id,image:blob,dimensions,
+      source:{
+        kind:"ai-generated",tool:result.provider||spriteFactoryProviderLabel(job.provider),model:result.model||"",
+        seed:result.seed||null,worker:result.worker||"",requestId:result.requestId||job.requestId||"",
+        endpoint:result.endpoint||"",cost:result.cost??null,style:job.styleKey,
+        silhouette:job.silhouetteKey||"",face:job.faceKey||"",material:job.materialKey||"",
+        paletteId:job.paletteId||"",referenceAssetId:job.referenceAssetId||null,
+        license:result.license||"Revisar las condiciones y licencia del proveedor/modelo antes de uso comercial.",
+        prompt:job.prompt,generatedAt:now()
+      },
+      checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
+      reviewNotes:"Candidato recibido en lote. Comparar identidad, silueta, transparencia, escala, pixelado y licencia. No aprobar automáticamente.",
+      createdAt:now(),updatedAt:now(),version:1
+    };
+    await storeRequest("assets","put",asset);
+    await refreshData();
+    job.completed=(job.completed||0)+1;
+    job.assetIds=job.assetIds||[];job.assetIds.push(asset.id);
+    persistBatchAndRefresh();
+    return asset;
+  }
+  async function requestSpriteFactoryRunwareBatch(job) {
+    const tasks=[];
+    const taskUUID=uid();
+    const payload={
+      taskType:"imageInference",taskUUID,model:"bfl:flux@3-image-klein",
+      positivePrompt:job.prompt,width:job.width,height:job.height,
+      numberResults:job.count,outputFormat:"PNG",outputType:"URL",
+      deliveryMethod:"sync",includeCost:true,ttl:86400
+    };
+    if(job.referenceAssetId){
+      const reference=assets.find(a=>a.id===job.referenceAssetId&&a.image);
+      if(!reference)throw new Error("La imagen de referencia ya no está en Asset Library.");
+      payload.inputs={referenceImages:[await spriteFactoryBlobToDataUri(reference.image)]};
+    }
+    tasks.push(payload);
+    const response=await fetch("https://api.runware.ai/v1",{
+      method:"POST",headers:{"Authorization":"Bearer "+spriteFactoryRunwareApiKey.trim(),"Content-Type":"application/json"},
+      body:JSON.stringify(tasks)
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data||data.errors?.length){
+      const errorText=data?.errors?.map(e=>e.message).join("; ")||"Comprobá la API key y los créditos disponibles.";
+      throw new Error("Runware respondió "+response.status+": "+errorText);
+    }
+    const outputs=Array.isArray(data.data)?data.data.filter(x=>x.taskType==="imageInference"||x.imageURL||x.imageBase64):[];
+    if(!outputs.length)throw new Error("Runware no devolvió resultados de imagen.");
+    let saved=0;
+    for(const output of outputs){
+      let blob;
+      if(output.imageURL){
+        const img=await fetch(output.imageURL,{mode:"cors",credentials:"omit",cache:"no-store"});
+        if(!img.ok)throw new Error("Runware generó una imagen, pero no se pudo descargar.");
+        blob=await img.blob();
+      }else if(output.imageBase64){
+        blob=spriteFactoryBlobFromBase64(output.imageBase64,"image/png");
+      }else if(output.imageData){
+        blob=spriteFactoryBlobFromBase64(output.imageData,"image/png");
+      }else continue;
+      await storeSpriteFactoryBatchImage(job,{blob,provider:"Runware",model:"bfl:flux@3-image-klein",requestId:output.taskUUID||taskUUID,cost:output.cost,endpoint:"https://api.runware.ai/v1"},saved++);
+    }
+    if(!saved)throw new Error("Runware devolvió tareas pero ninguna imagen descargable.");
+    return saved;
+  }
+  async function requestSpriteFactoryHordeBatch(job) {
+    const seed=Math.floor(Math.random()*2147483647);
+    if(!job.requestId){
+      const body={
+        prompt:job.prompt+" ### photorealistic, 3d render, blurry, text, letters, watermark, signature, multiple characters, sprite sheet, antialiased pixels",
+        params:{width:job.width,height:job.height,steps:25,cfg_scale:7,seed:String(seed),sampler_name:"k_euler",karras:true,n:job.count},
+        nsfw:false,censor_nsfw:true,r2:true,replacement_filter:true
+      };
+      if(spriteFactoryHordeModel)body.models=[spriteFactoryHordeModel];
+      const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"};
+      const submit=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers,body:JSON.stringify(body)});
+      if(!submit.ok){
+        let detail="";try{const payload=await submit.json();detail=payload.message||payload.errors?.[0]?.message||"";}catch(_){}
+        throw new Error("AI Horde respondió "+submit.status+". "+detail);
+      }
+      const accepted=await submit.json();
+      if(!accepted.id)throw new Error("AI Horde no devolvió un ID de solicitud.");
+      job.requestId=accepted.id;job.requestSeed=seed;job.endpoint="https://aihorde.net/api/v2/generate/async";
+      job.status="waiting";job.startedAt=Date.now();job.statusText="Solicitud aceptada; esperando worker voluntario.";
+      persistBatchAndRefresh();
+    }
+    const headers={"apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"};
+    let check=null;
+    while(!spriteFactoryBatchCancelled){
+      const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(job.requestId),{headers,cache:"no-store"});
+      if(!poll.ok)throw new Error("AI Horde no pudo consultar el trabajo ("+poll.status+").");
+      check=await poll.json();
+      job.queuePosition=check.queue_position??null;
+      job.waitSeconds=check.wait_time??null;
+      job.waiting=Number(check.waiting)||0;
+      job.processing=Number(check.processing)||0;
+      job.remoteFinished=Number(check.finished)||0;
+      job.eligibleWorkers=check.eligible_workers??null;
+      job.isPossible=check.is_possible??null;
+      job.mightStall=!!check.might_stall;
+      job.status=job.processing>0?"running":"waiting";
+      if(job.processing>0)job.statusText="Un worker ya aceptó parte del lote.";
+      else if(check.is_possible===false)job.statusText="No hay worker compatible ahora; seguimos esperando disponibilidad.";
+      else if(check.might_stall)job.statusText="Hay presión sostenida en la cola; ETA no confiable.";
+      else job.statusText="Esperando worker disponible.";
+      persistBatchAndRefresh();
+      if(check.done)break;
+      if(check.faulted)break;
+      await sleepSpriteFactory(2200);
+    }
+    if(spriteFactoryBatchCancelled){
+      try{await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(job.requestId),{method:"DELETE",headers});}catch(_){}
+      job.status="cancelled";job.statusText="Solicitud cancelada.";return;
+    }
+    const resultResponse=await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(job.requestId),{headers,cache:"no-store"});
+    if(!resultResponse.ok)throw new Error("AI Horde terminó sin poder recuperar el resultado ("+resultResponse.status+").");
+    const result=await resultResponse.json();
+    const generations=Array.isArray(result.generations)?result.generations:[];
+    let saved=0;
+    for(const generation of generations){
+      if(!generation.img)continue;
+      let blob;
+      if(String(generation.img).startsWith("data:")){
+        const parts=generation.img.split(",");
+        const mime=(parts[0].match(/data:([^;]+)/)||[])[1]||"image/png";
+        blob=spriteFactoryBlobFromBase64(parts[1],mime);
+      }else{
+        const img=await fetch(generation.img,{mode:"cors",credentials:"omit",cache:"no-store"});
+        if(!img.ok)throw new Error("No se pudo descargar un resultado de AI Horde.");
+        blob=await img.blob();
+      }
+      await storeSpriteFactoryBatchImage(job,{blob,provider:"AI Horde",model:generation.model||spriteFactoryHordeModel||"Automático",seed:generation.seed||job.requestSeed,worker:generation.worker_name||"",requestId:job.requestId,endpoint:job.endpoint},saved++);
+    }
+    if(check?.faulted||result.faulted)throw new Error(generations.length?"AI Horde entregó resultados parciales y luego marcó el lote como fallido.":"AI Horde marcó el lote como fallido.");
+    if(!saved)throw new Error("AI Horde terminó sin imágenes descargables.");
+  }
+  async function requestSpriteFactoryCloudflareBatch(job) {
+    for(let i=0;i<job.count&&!spriteFactoryBatchCancelled;i++){
+      job.status="running";job.statusText="Imagen "+(i+1)+" de "+job.count+" · Cloudflare Workers AI.";
+      job.processing=1;persistBatchAndRefresh();
+      const result=await requestSpriteFromCloudflare(job.prompt);
+      await storeSpriteFactoryBatchImage(job,{...result,provider:"Cloudflare Workers AI"},i);
+      job.processing=0;
+    }
+  }
+  async function requestSpriteFactoryPollinationsBatch(job) {
+    for(let i=0;i<job.count&&!spriteFactoryBatchCancelled;i++){
+      if(i>0){
+        for(let seconds=45;seconds>0&&!spriteFactoryBatchCancelled;seconds--){
+          job.status="waiting";job.waitSeconds=seconds;job.statusText="Límite clásico: esperando "+seconds+" s antes de la siguiente imagen.";
+          if(seconds%5===0)persistBatchAndRefresh();
+          await sleepSpriteFactory(1000);
+        }
+      }
+      if(spriteFactoryBatchCancelled)break;
+      job.status="running";job.statusText="Generando imagen "+(i+1)+" de "+job.count+" en Pollinations Classic.";
+      job.waitSeconds=null;persistBatchAndRefresh();
+      const result=await requestSpriteFromPollinations(job.prompt,job.width,job.height);
+      await storeSpriteFactoryBatchImage(job,{...result,provider:"Pollinations Classic"},i);
+    }
+  }
+  async function processSpriteFactoryBatchJob(job) {
+    if(job.status==="done"||job.status==="cancelled")return;
+    if(spriteFactoryBatchCancelled){job.status="cancelled";job.statusText="Cancelado antes de iniciar.";persistBatchAndRefresh();return;}
+    if(!spriteFactoryProviderConfigured(job.provider)){
+      job.status="blocked";
+      job.error=job.provider==="cloudflare"?"Ingresá Account ID y token de Cloudflare en la configuración.":"Ingresá una API key de Runware en la configuración.";
+      job.statusText="Falta configuración del proveedor.";
+      persistBatchAndRefresh();return;
+    }
+    job.status="running";job.startedAt=job.startedAt||Date.now();job.error="";
+    job.statusText="Conectando con "+spriteFactoryProviderLabel(job.provider)+"…";persistBatchAndRefresh();
+    try{
+      if(job.provider==="aihorde")await requestSpriteFactoryHordeBatch(job);
+      else if(job.provider==="cloudflare")await requestSpriteFactoryCloudflareBatch(job);
+      else if(job.provider==="pollinations")await requestSpriteFactoryPollinationsBatch(job);
+      else if(job.provider==="runware")await requestSpriteFactoryRunwareBatch(job);
+      if(job.status!=="cancelled"){
+        job.status="done";job.statusText="Lote finalizado: "+job.completed+" imágenes guardadas.";
+      }
+    }catch(error){
+      job.status=spriteFactoryBatchCancelled?"cancelled":"failed";
+      job.error=error.message||"Error de proveedor.";
+      job.statusText=job.status==="cancelled"?"Cancelado.":"El proveedor no pudo completar este lote.";
+    }finally{
+      job.processing=0;job.finishedAt=Date.now();persistBatchAndRefresh();
+    }
+  }
+  async function runSpriteFactoryBatchWorkers() {
+    if(spriteFactoryBatchRunner||!spriteFactoryBatch)return;
+    spriteFactoryBatchRunner=true;
+    if(spriteFactoryBatchClock)clearInterval(spriteFactoryBatchClock);
+    spriteFactoryBatchClock=setInterval(updateSpriteFactoryBatchMonitor,1000);
+    const providers=[...new Set(spriteFactoryBatch.jobs.filter(j=>["queued","waiting","running"].includes(j.status)).map(j=>j.provider))];
+    await Promise.all(providers.map(async provider=>{
+      const jobs=spriteFactoryBatch.jobs.filter(j=>j.provider===provider);
+      for(const job of jobs){
+        while(spriteFactoryBatchPaused&&!spriteFactoryBatchCancelled)await sleepSpriteFactory(1000);
+        if(spriteFactoryBatchCancelled)break;
+        if(["done","cancelled"].includes(job.status))continue;
+        if(job.status==="failed"||job.status==="blocked")continue;
+        await processSpriteFactoryBatchJob(job);
+      }
+    }));
+    spriteFactoryBatchRunner=false;
+    const allTerminal=spriteFactoryBatch.jobs.every(j=>["done","failed","blocked","cancelled"].includes(j.status));
+    if(allTerminal&&!spriteFactoryBatchPaused){
+      if(spriteFactoryBatchClock){clearInterval(spriteFactoryBatchClock);spriteFactoryBatchClock=null;}
+      spriteFactoryBatch.status=spriteFactoryBatchCancelled?"cancelled":"completed";
+    }else if(spriteFactoryBatchPaused)spriteFactoryBatch.status="paused";
+    else spriteFactoryBatch.status="running";
+    persistBatchAndRefresh();
+  }
+  async function startSpriteFactoryBatch() {
+    if(spriteFactoryBatchRunner){toast("Ya hay un lote en ejecución.",true);return;}
+    const providers=$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
+    const styles=spriteFactoryBatchStyles.length?spriteFactoryBatchStyles:[spriteFactoryStyleId];
+    const count=Math.max(1,Math.min(20,Number($("#factory-batch-count")?.value)||4));
+    if(!providers.length){toast("Seleccioná al menos un proveedor.",true);return;}
+    if(!styles.length){toast("Seleccioná al menos un estilo.",true);return;}
+    const total=providers.length*styles.length*count;
+    if(total>120&&!confirm("Vas a encolar "+total+" imágenes. Algunas APIs pueden consumir créditos o tardar bastante. ¿Querés continuar?"))return;
+    if(providers.includes("runware")&&!confirm("Runware no es gratuito de forma permanente. Las solicitudes consumirán el saldo de la cuenta asociada a tu API key. El costo depende del modelo y tamaño. ¿Querés incluir Runware en este lote?"))return;
+    const character=spriteFactoryCharacter();
+    const referenceId=spriteFactoryReferenceAssetId||character.masterAssetId||"";
+    const palette=spriteFactoryPalette(character);
+    const jobs=[];
+    for(const provider of providers){
+      for(const styleKey of styles){
+        const previousStyle=spriteFactoryStyleId;
+        spriteFactoryStyleId=styleKey;
+        const prompt=spriteFactoryPrompt();
+        spriteFactoryStyleId=previousStyle;
+        jobs.push({
+          id:uid(),provider,styleKey,count,width:Number(spriteFactorySize.split("x")[0])||512,height:Number(spriteFactorySize.split("x")[1])||512,
+          poseKey:spriteFactoryPose,silhouetteKey:isSpaghettiFactoryCharacter(character)?spriteFactorySilhouette:"",
+          faceKey:isSpaghettiFactoryCharacter(character)?spriteFactoryFace:"",
+          materialKey:isSpaghettiFactoryCharacter(character)?spriteFactoryMaterial:"",
+          paletteId:palette?palette.id:"",referenceAssetId:referenceId||null,
+          prompt,character:{id:characters.some(c=>c.id===spriteFactoryCharacterId)?spriteFactoryCharacterId:null,name:character.name,species:character.species,kind:character.kind,region:character.region,role:character.role,paletteId:character.paletteId},
+          status:"queued",statusText:"Pendiente en la cola local.",completed:0,remoteFinished:0,assetIds:[],requestId:null,
+          queuePosition:null,waitSeconds:null,createdAt:Date.now()
+        });
+      }
+    }
+    spriteFactoryBatch={id:uid(),createdAt:Date.now(),updatedAt:Date.now(),status:"queued",paused:false,cancelled:false,requestedImages:total,jobs};
+    spriteFactoryBatchPaused=false;spriteFactoryBatchCancelled=false;
+    saveSpriteFactoryBatchState();updateSpriteFactoryBatchMonitor();
+    toast("Lote creado: "+total+" imágenes en "+jobs.length+" trabajos de proveedor/estilo.");
+    runSpriteFactoryBatchWorkers();
+  }
+  function pauseSpriteFactoryBatch() {
+    if(!spriteFactoryBatch)return;
+    spriteFactoryBatchPaused=true;spriteFactoryBatch.paused=true;spriteFactoryBatch.status="paused";
+    persistBatchAndRefresh();toast("Pausados los nuevos trabajos. Los trabajos ya enviados siguen su curso.");
+  }
+  function resumeSpriteFactoryBatch() {
+    if(!spriteFactoryBatch)return;
+    spriteFactoryBatchPaused=false;spriteFactoryBatch.paused=false;spriteFactoryBatchCancelled=false;spriteFactoryBatch.cancelled=false;
+    for(const job of spriteFactoryBatch.jobs){
+      if(job.status==="blocked"&&spriteFactoryProviderConfigured(job.provider)){job.status="queued";job.error="";job.statusText="Configuración disponible; listo para reintentar.";}
+    }
+    persistBatchAndRefresh();runSpriteFactoryBatchWorkers();toast("Lote reanudado.");
+  }
+  async function cancelSpriteFactoryBatch() {
+    if(!spriteFactoryBatch)return;
+    spriteFactoryBatchCancelled=true;spriteFactoryBatch.cancelled=true;spriteFactoryBatchPaused=false;
+    for(const job of spriteFactoryBatch.jobs){
+      if(job.provider==="aihorde"&&job.requestId&&["running","waiting"].includes(job.status)){
+        try{await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(job.requestId),{method:"DELETE",headers:{"apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"}});}catch(_){}
+      }
+      if(job.status==="queued")job.status="cancelled";
+    }
+    persistBatchAndRefresh();toast("Cancelación solicitada. Las llamadas síncronas que ya están en curso pueden terminar.");
+  }
+  function retrySpriteFactoryBatch() {
+    if(!spriteFactoryBatch)return;
+    spriteFactoryBatchCancelled=false;spriteFactoryBatch.cancelled=false;spriteFactoryBatchPaused=false;spriteFactoryBatch.paused=false;
+    for(const job of spriteFactoryBatch.jobs){
+      if(["failed","blocked"].includes(job.status)){
+        job.status="queued";job.error="";job.statusText="Pendiente de reintento.";job.requestId=null;job.completed=0;job.remoteFinished=0;
+      }
+    }
+    persistBatchAndRefresh();runSpriteFactoryBatchWorkers();toast("Se reintentará cada trabajo fallido/configurado.");
+  }
+  function restoreSpriteFactoryBatch() {
+    loadSpriteFactoryBatchState();
+    if(!spriteFactoryBatch)return;
+    updateSpriteFactoryBatchMonitor();
+    if(spriteFactoryBatch.jobs.some(j=>["queued","waiting"].includes(j.status))&&!spriteFactoryBatchPaused&&!spriteFactoryBatchCancelled){
+      runSpriteFactoryBatchWorkers();
+    }
+  }
+
   function renderSpriteFactory() {
     if(spriteFactoryCharacterId==="__spaghetti_docs__"){
       const existingSpaghetti=characters.find(c=>c.name.toLowerCase()==="spaghetti");
