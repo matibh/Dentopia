@@ -1,283 +1,163 @@
-# DENTOPIA — Producción de arte y pipeline de assets
+# DENTOPIA — Producción de modelos y pipeline de assets 3D
 
-**Versión:** 0.3  
-**Estado:** pipeline mínimo propuesto para desarrollo individual
+**Versión:** 1.0  
+**Estado:** pipeline 3D inicial decidido; reglas a validar con los primeros modelos  
+**Fecha:** 27 de diciembre de 2026
 
 ---
 
 ## 1. Objetivo
 
-Crear una producción visual consistente, económica y manejable por una sola persona. DENTOPIA no necesita decenas de cuadros por personaje: el combate utiliza posiciones fijas y movimientos puntuales.
+Crear una producción 3D consistente, económica y manejable por una sola persona. Cada personaje se trabaja individualmente, con varias hipótesis visuales, versiones comparables y aprobación humana.
 
-El objetivo es producir pocas imágenes de calidad y aprovechar el motor para animar desplazamientos, impactos, rebotes y efectos.
+La producción no se considera terminada al generar la primera malla. Primero se define la identidad, después se construye, revisa, exporta y prueba en el juego.
 
 ## 2. Principio de producción
 
-**Dos imágenes base como máximo + movimiento programado.** Cada personaje comienza con una pose neutral y una pose de ataque. Una pose de daño adicional es opcional y solo se crea si un efecto programado no comunica bien el impacto.
+**Un personaje a la vez; varias variantes; ninguna versión se sobrescribe.**
 
-No generar una imagen distinta para cada pequeño movimiento. Primero se aprueba la imagen neutral; después se produce una sola pose de ataque. El motor crea anticipación, desplazamiento, impacto y recuperación mediante código.
+Cada identidad sigue este flujo:
+1. Brief y reglas de identidad.
+2. Variantes de silueta.
+3. Anatomía y proporciones.
+4. Rostro y expresiones.
+5. Materiales y paleta.
+6. Escala en cámara de combate.
+7. Aprobación de la versión maestra.
+8. Exportación GLB y datos fuente.
+9. Pose/acción de ataque y efectos programados.
 
-### Lo que se dibuja
-- Pose neutral.
-- Pose(s) de ataque.
-- Pose de daño si la neutral no alcanza.
-- Símbolos y efectos específicos que no puedan reutilizarse.
+## 3. Qué se modela
 
-### Lo que se mueve por código
-- Respiración o rebote mínimo.
-- Avance y retroceso durante el ataque.
-- Sacudida al recibir daño.
-- Destello de impacto.
-- Leve inclinación o giro.
-- Efectos de escudo, fuego y curación.
-- Animación de los rodillos.
-- Rebote de victoria y transición de derrota.
+Cada criatura debe tener:
+- Geometría 3D con una silueta reconocible.
+- Materiales separados cuando aporten valor.
+- Pivote y punto de apoyo coherentes.
+- Escala relativa documentada.
+- Identificador estable.
+- Versión y estado de aprobación.
+- Metadatos de procedencia y licencia.
 
-## 3. Alcance mínimo de animación
+No se obliga a usar el mismo número de polígonos, materiales ni piezas para todas las especies.
 
-| Recurso | Arte necesario | Solución de movimiento |
-|---|---|---|
-| Idle | 1 imagen neutral | pequeño rebote opcional por código |
-| Ataque | 1 pose de ataque | anticipación, desplazamiento, impacto y retorno programados |
-| Daño | 1 imagen alternativa opcional | sacudida, retroceso y destello |
-| Defensa | sin pose nueva obligatoria | efecto de escudo |
-| Victoria | sin pose nueva obligatoria | rebote breve |
-| Derrota | sin pose nueva obligatoria | inclinación, caída simple o fade |
-| Salto | sin spritesheet dedicado | movimiento vertical por código |
+## 4. Qué se mueve por código
 
-El objetivo es evitar spritesheets grandes. Un personaje debe funcionar inicialmente con dos imágenes: neutral y ataque. Se admite una tercera imagen de daño solo si realmente mejora la lectura.
+Priorizar transformaciones y efectos cortos:
+- Rebote o respiración mínima.
+- Inclinación y anticipación.
+- Desplazamiento hacia delante.
+- Giro o deformación breve.
+- Impacto, retroceso y sacudida.
+- Squash/stretch moderado.
+- Recuperación a la posición neutral.
 
-## 4. Orden de producción
+No construir ciclos de locomoción para el combate si los personajes permanecen en posiciones fijas. La exploración 3D tendrá necesidades de animación propias que se validarán más adelante.
 
-### Etapa 1 — Prueba visual y jugable
-- Spaghetti: una imagen neutral y una pose de ataque.
-- Spaghetti: una pose de daño solo si hace falta.
-- Soldado Tomate: una imagen neutral y una pose de ataque.
-- Una arena provisional estática.
-- Los cinco símbolos.
-- Un marco de rodillos.
+## 5. Model Studio
 
-### Etapa 2 — Roster MVP
-- Crear imagen neutral de Ravioli y Fusilli.
-- Producir solo sus poses de ataque.
-- Reutilizar el mismo lenguaje de impacto y efectos.
-- Crear imágenes neutrales de enemigos restantes.
-- Agregar poses especiales solo si la mecánica lo exige.
-- Rey Albóndiga comienza con una imagen neutral y una pose de ataque distintiva; una pose de daño es opcional.
+El primer taller está en [DENTOPIA 3D Model Studio](https://matibh.github.io/Dentopia/model-studio/). Su MVP utiliza Three.js y geometría procedural editable.
 
-### Etapa 3 — Pulido
-- Corregir consistencia de sprites.
-- Mejorar timing y transiciones.
-- Agregar efectos puntuales de combos.
-- Ajustar la interfaz.
-- Incorporar detalles ambientales mínimos.
+Funciones del pipeline:
+- Biblioteca de personajes.
+- Variantes de silueta.
+- Parámetros editables.
+- Historial de versiones.
+- Notas de iteración.
+- Comparación en condiciones equivalentes.
+- Revisión y aprobación.
+- Exportación GLB.
+- Backup JSON.
 
-## 5. Ficha maestra por personaje
+La versión inicial no es un escultor libre ni un generador de texto-a-3D. Se podrán integrar herramientas externas de modelado o IA en el futuro, pero no serán una dependencia para usar el taller.
 
-Cada criatura debe tener una referencia con:
-- Nombre y especie.
-- Silueta aprobada.
-- Paleta principal y de sombras.
-- Proporciones.
-- Rasgos faciales.
-- Accesorios.
-- Pose neutral.
-- Pose de ataque.
-- Pose de daño, si existe.
-- Escala relativa frente a otras criaturas.
-- Lista de cambios aprobados.
+## 6. Revisión de calidad
 
-Las nuevas poses deben compararse con esta referencia. No se aceptan cuadros que cambien accidentalmente ojos, proporciones, accesorios o colores.
+Antes de aprobar un modelo:
+- Silueta reconocible desde frente, perfil y tres cuartos.
+- Lectura correcta desde la cámara real del combate.
+- Anatomía coherente con la especie.
+- Rostro integrado en el volumen.
+- Material y color reconocibles.
+- Escala comparada con el roster.
+- Pivote y base correctos.
+- Geometría razonable para navegador.
+- GLB reimportable y revisado.
+- Fuente y licencia registradas.
 
-## 6. Diseño de ataques con pocos cuadros
+Una versión puede estar marcada como Concept, Revision o Candidate sin convertirse en identidad maestra. Approved requiere revisión humana explícita.
 
-Un ataque debe sentirse completo sin necesitar tres dibujos distintos. Se utiliza una única pose de ataque y el motor completa la secuencia:
-1. **Anticipación:** pausa o pequeña inclinación programada.
-2. **Impacto:** se muestra la pose de ataque y se desplaza el sprite.
-3. **Recuperación:** vuelve a la pose neutral.
+## 7. Producción de escenarios 3D
 
-El motor puede completar el movimiento:
-- Desplazar la imagen unos píxeles hacia adelante.
-- Aplicar un pequeño squash al momento del impacto.
-- Hacer una pausa breve en la pose de golpe.
-- Regresar a la posición inicial.
-- Reproducir un efecto reutilizable sobre el enemigo.
+Los mapas y regiones pasan a utilizar módulos tridimensionales:
+- Terreno, caminos y bordes.
+- Cultivos, vegetación y rocas.
+- Cercos, puentes y props.
+- Edificios y prefabs.
+- Interactivos y puntos de acceso.
+- Colisiones y límites.
+- Capas y composición de escena.
 
-No necesitamos generar imágenes independientes para anticipación, posiciones intermedias ni recuperación.
+Los layouts 2D anteriores pueden servir para conservar las rutas, las conexiones, los puntos de interés y el ritmo del recorrido. La geometría, la cámara y las dimensiones físicas se vuelven a validar en el blockout 3D.
 
-## 7. Cómo resolver acciones sin nuevas poses
+## 8. Formatos y organización
 
-### Defensa
-Mantener la imagen neutral. Mostrar un escudo, destello o marco protector por encima del personaje.
-
-### Curación
-Mantener la imagen neutral. Mostrar partículas o un icono de corazón que sube y desaparece.
-
-### Fuego
-Utilizar el mismo efecto de fuego reutilizable. No diseñar una animación nueva de cuerpo para cada criatura.
-
-### Crítico o combo
-Cambiar el efecto, el texto y el sonido. La criatura puede usar su pose de ataque habitual.
-
-### Salto
-Si una habilidad requiere un salto, utilizar la pose de ataque o neutral y mover el sprite verticalmente con una curva de desplazamiento. Solo crear poses adicionales si la acción queda visualmente pobre.
-
-### Victoria y derrota
-En la primera versión se resuelven mediante movimientos programados y efectos. No necesitan secuencias exclusivas por personaje.
-
-## 8. Producción de símbolos
-
-Los cinco símbolos deben diseñarse como una familia:
-- Espada.
-- Escudo.
-- Fuego.
-- Corazón.
-- Estrella.
-
-Cada símbolo requiere:
-- Una imagen base.
-- Una variante resaltada si mejora la lectura.
-- Efecto de activación reutilizable, cuando corresponda.
-
-No crear una spritesheet de movimiento para cada símbolo. La animación de los rodillos y el feedback se realiza por código.
-
-## 9. Escenario modular
-
-Para el MVP, la arena puede componerse de capas mayormente estáticas:
-- Cielo o fondo lejano.
-- Arquitectura o paisaje intermedio.
-- Elementos laterales.
-- Piso de combate.
-- Uno o dos detalles animados discretos, solo si aportan vida.
-
-El fondo no debe tener más contraste que los personajes ni competir con el HUD.
-
-## 10. Organización de archivos
+Formato de entrega preferido: GLB para geometría, materiales y futuras animaciones empaquetadas. Guardar además JSON de metadatos y backup de parámetros cuando el modelo provenga del Model Studio.
 
 Estructura orientativa:
 
 ```
 assets/
   characters/
-    spaghetti/
-      reference/
-      neutral/
-      attack/
-      hurt/
-    ravioli/
-    fusilli/
-  enemies/
-    tomato-soldier/
-    cheese-slug/
-    pepper-goblin/
-    king-meatball/
-  reels/
-    frames/
-    symbols/
-    effects/
-  backgrounds/
-    arena/
+    playable/
+      spaghetti/
+        spaghetti-master.glb
+        metadata.json
+        source/
+    enemies/
+      tomato-soldier/
+    bosses/
+      king-meatball/
+  world/
+    regions/
+    buildings/
+    props/
+  materials/
+  effects/
   ui/
-    buttons/
-    panels/
-    icons/
-  audio/
-    music/
-    sfx/
 ```
 
-Nombres recomendados:
-- Minúsculas.
-- Guiones para separar palabras.
-- Identificadores estables.
-- Sufijos claros para estado o pose.
+Separar:
+- Fuente/parametrización editable.
+- Modelo exportado para el juego.
+- Capturas de revisión.
+- Registro de versiones y aprobación.
 
-Ejemplo:
-- `spaghetti-neutral`
-- `spaghetti-attack-anticipation`
-- `spaghetti-attack-impact`
-- `spaghetti-hurt`
-- `tomato-soldier-neutral`
-- `symbol-sword`
-- `reel-frame-main`
+## 9. Poses y acción
 
-## 11. Herramientas y recursos
+La identidad neutral se aprueba antes de producir acciones. La pose de ataque debe conservar silueta, rostro, material y proporciones. Si el primer prototipo necesita una pose modelada distinta, se deriva de la referencia maestra.
 
-Se pueden evaluar editores 2D gratuitos o de código abierto para dibujar y ajustar píxeles. La herramienta debe facilitar:
-- Transparencia.
-- Control de paleta.
-- Ajuste de pocos cuadros.
-- Exportación PNG.
-- Spritesheets cuando hagan falta.
+No producir animaciones complejas antes de validar el primer combate.
 
-La generación de imágenes puede ayudar a crear referencias o poses iniciales. Sin embargo, cada pose debe compararse con la imagen maestra, y los bordes y píxeles deben corregirse antes de utilizarla.
+## 10. Procedencia y licencias
 
-No se necesita un generador automático de esqueletos, rigging 2D ni modelos 3D para el pipeline mínimo.
-
-## 12. Licencias y procedencia
-
-Mantener un archivo de créditos o registro de assets:
-- Nombre del recurso.
-- Autor o fuente.
+Registrar:
+- Nombre y versión del recurso.
+- Autor o proveedor.
 - URL de origen.
-- Licencia.
+- Herramienta de creación.
 - Cambios realizados.
-- Uso dentro del juego.
+- Licencia o condiciones de uso.
+- Uso en el juego.
 
-No incluir recursos con licencias incompatibles ni copiar sprites, personajes o interfaces de otros títulos.
+No incluir modelos descargados o generados si no se puede verificar una licencia compatible con el uso previsto.
 
-## 13. Revisión de calidad
+## 11. Orden inicial de producción
 
-Antes de aprobar un recurso:
-- ¿Se reconoce a tamaño real?
-- ¿Mantiene la imagen maestra?
-- ¿Conserva proporciones y paleta?
-- ¿Se distingue del fondo?
-- ¿La pose comunica una acción clara?
-- ¿El movimiento programado se ve natural?
-- ¿Se sabe de dónde proviene y qué licencia tiene?
+1. Spaghetti: protagonista jugable.
+2. Soldado Tomate: primer enemigo, comparación de escala y silueta.
+3. Rey Albóndiga: jefe del primer recorrido.
+4. Babosa de Queso y enemigos restantes del MVP.
+5. NPCs y props necesarios para las primeras escenas.
+6. Entornos modulares de la primera región.
 
-## 14. Regla de producción
-
-No producir animaciones completas para cada estado. Primero crear Spaghetti y Soldado Tomate con pocas poses, probarlos dentro del combate y utilizar el mismo sistema para el resto del elenco.
-
-
-## 15. Pipeline de escenarios regionales
-
-Los mapas explorables se construyen con tilesets reutilizables y prefabs, separados de los sprites de criaturas y del arte de combate.
-
-Orden de trabajo:
-1. Construir el blockout con grilla lógica y formas provisionales.
-2. Confirmar caminos, salidas, puntos de interacción y colisiones.
-3. Producir únicamente el paquete mínimo de tiles para ese recorrido.
-4. Montar las pantallas con el kit modular.
-5. Revisar la lectura a tamaño real y corregir repeticiones evidentes.
-6. Agregar variantes decorativas solo si mejoran el resultado.
-7. Registrar procedencia y licencia de los recursos.
-
-Para la primera región, seguir [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md) y [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md).
-
-Los assets de escenario se guardan en una carpeta por región. Personajes y enemigos mantienen sus carpetas propias. No hornear NPCs o criaturas dentro de una imagen de fondo si deben moverse, interactuar o cambiar de estado.
-
-Mantener dos capas de fuente cuando sea posible:
-- Proyecto editable o archivos fuente.
-- Exportaciones optimizadas que utiliza el juego.
-
-El formato final depende del motor elegido y permanece pendiente.
-
-
-## 16. DENTOPIA Asset Studio
-
-La propuesta de herramienta central para producir y administrar todos los recursos está en [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md).
-
-El pipeline recomendado es:
-1. Crear un brief con ID estable.
-2. Seleccionar guía visual, paleta y referencias aprobadas.
-3. Preparar el prompt o dibujar dentro de la herramienta.
-4. Importar o crear el recurso.
-5. Corregir y revisar.
-6. Aprobar, registrar procedencia/licencia y exportar.
-
-El Studio será una aplicación estática y local-first. Las APIs externas de generación son opcionales y no deben ser una dependencia para dibujar, editar, revisar o exportar.
-
-La primera prueba regional usa [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md) y [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). No se generan assets finales hasta validar una escena a escala real.
+No iniciar muchos modelos en paralelo. El objetivo es aprender del primer personaje y reutilizar lo que funcione en el siguiente.
