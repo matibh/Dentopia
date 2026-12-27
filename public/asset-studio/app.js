@@ -51,6 +51,9 @@
   let maps = [];
   let activeView = "home";
   let selectedAssetId = null;
+  let libraryQuery = "";
+  let libraryStatus = "all";
+  let libraryCategory = "all";
   let activePaletteId = "wheatlands-v01";
   let currentPrompt = "";
   let objectUrls = [];
@@ -236,9 +239,9 @@
     '<div class="notice" style="margin-top:16px"><strong>Local-first.</strong> Tus proyectos y archivos se guardan en este navegador mediante IndexedDB. Exportá un backup JSON regularmente para conservar una copia transferible. El Studio no envía tus assets a ningún servidor.</div>';
   }
   function renderLibrary() {
-    const query = ($("#library-search")||{}).value||"";
-    const filterStatus = ($("#library-status")||{}).value||"all";
-    const filterCategory = ($("#library-category")||{}).value||"all";
+    const query = libraryQuery;
+    const filterStatus = libraryStatus;
+    const filterCategory = libraryCategory;
     const filtered=assets.filter(a=>{
       const matches=(a.title+" "+a.id+" "+(a.description||"")).toLowerCase().includes(query.toLowerCase());
       return matches&&(filterStatus==="all"||a.status===filterStatus)&&(filterCategory==="all"||a.category===filterCategory);
@@ -425,6 +428,7 @@
     if(activeView==="editor")initEditorCanvas();
     if(activeView==="maps")drawMap();
     if(activeView==="sprites")drawSpritePreview();
+    if(activeView==="create")updatePromptPreview();
   }
   function navigate(view) {
     activeView=view;$("#sidebar").classList.remove("open");$("#sidebar-backdrop").classList.remove("show");
@@ -788,10 +792,17 @@
   });
   document.addEventListener("input",event=>{
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
-    if(event.target.id==="library-search")render();
+    if(event.target.id==="library-search"){
+      libraryQuery=event.target.value;
+      const caret=event.target.selectionStart;
+      render();
+      const next=$("#library-search");
+      if(next){next.focus();next.setSelectionRange(caret,caret);}
+    }
   });
   document.addEventListener("change",event=>{
-    if(event.target.id==="library-status"||event.target.id==="library-category")render();
+    if(event.target.id==="library-status"){libraryStatus=event.target.value;render();}
+    if(event.target.id==="library-category"){libraryCategory=event.target.value;render();}
     if(event.target.id==="editor-grid"){editorGrid=event.target.checked;drawEditorToCanvas();}
     if(event.target.id==="editor-color"){editorColor=event.target.value;syncEditorColor();}
     if(event.target.id==="editor-color-hex"&&/^#[0-9a-fA-F]{6}$/.test(event.target.value)){editorColor=event.target.value;syncEditorColor();}
