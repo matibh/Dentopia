@@ -77,6 +77,7 @@
   let spriteFactoryHordeStatus = "Modelos no consultados.";
   let spriteFactoryBatchProviders = ["aihorde","pollinations"];
   let spriteFactoryBatchStyles = ["modern-pixel"];
+  let spriteFactoryBatchPoses = ["neutral"];
   let spriteFactoryBatchCount = 4;
   let spriteFactoryReferenceAssetId = "";
   let spriteFactoryRunwareApiKey = ""; // Solo memoria de esta pestaña.
@@ -1034,14 +1035,15 @@
     const providers=$$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
     const count=Math.max(1,Math.min(20,Number($("#factory-batch-count")?.value)||spriteFactoryBatchCount||4));
     const styles=spriteFactoryBatchStyles.length?spriteFactoryBatchStyles.length:1;
-    const total=providers.length*styles*count;
+    const poses=spriteFactoryBatchPoses.length?spriteFactoryBatchPoses.length:1;
+    const total=providers.length*styles*poses*count;
     const notes=[];
     if(providers.includes("aihorde"))notes.push("AI Horde: cada solicitud en cola tiene normalmente 20 min de vigencia; el monitor cancelará cuando la ETA supere la vigencia restante.");
     if(providers.includes("pollinations"))notes.push("Pollinations: 45 s mínimo entre llamadas por IP.");
     if(providers.includes("cloudflare"))notes.push("Cloudflare: 10.000 Neurons/día compartidos; el máximo real depende del tamaño y pasos.");
     if(providers.includes("runware"))notes.push("Runware: opcional y de pago por uso tras el crédito promocional; confirmarás el lote antes de consumir saldo.");
     if(providers.includes("nvidia"))notes.push("NVIDIA NIM: Preview sin costo para prototipos sujeto a habilitación, cupos y rate limits de la cuenta.");
-    host.textContent=total+" imágenes planeadas · "+providers.length+" proveedores · "+styles+" estilos · "+count+" por combinación. "+notes.join(" ");
+    host.textContent=total+" imágenes planeadas · "+providers.length+" proveedores · "+styles+" estilos · "+poses+" poses · "+count+" por combinación. "+notes.join(" ");
   }
   function persistBatchAndRefresh() {
     if(!spriteFactoryBatch)return;
@@ -1439,7 +1441,7 @@
     const palette=spriteFactoryPalette(character);
     const spaghettiExists=characters.some(c=>c.name.toLowerCase()==="spaghetti");
     if(!spriteFactoryReferenceAssetId&&character.masterAssetId)spriteFactoryReferenceAssetId=character.masterAssetId;
-    const history=assets.filter(a=>(a.tags||[]).includes("sprite-factory")).slice(0,18);
+    const history=assets.filter(a=>(a.tags||[]).includes("sprite-factory"));
     const historyHtml=history.length?'<div class="factory-results-grid">'+history.map(a=>{
       const styleName=(SPRITE_FACTORY_STYLES.find(s=>s.key===a.styleKey)||{}).name||a.styleKey||"Estilo";
       const poseName=(SPRITE_FACTORY_POSES[a.poseKey]||{}).name||a.poseKey||"Pose";
