@@ -34,7 +34,7 @@ Borrar los datos del sitio o cambiar de navegador/perfil puede eliminar el works
 
 ## Generación asistida
 
-El Prompt Builder prepara prompts para distintos generadores. También hay una integración experimental opcional con Pollinations Free API Classic: no requiere cuenta ni clave, permite una imagen nueva cada 45 segundos por IP y limita la salida a un área de 768×768. El servicio usa el modelo Sana y puede incrustar una marca de agua. Los resultados quedan guardados como Concept, nunca como Approved. Revisá la licencia específica del modelo antes de uso comercial. El endpoint puede cambiar o dejar de estar disponible; la importación manual sigue funcionando.
+El Prompt Builder prepara prompts para distintos generadores. También hay un botón experimental para Pollinations Free API Classic. La documentación oficial todavía describe una ruta sin clave, pero la disponibilidad del hostname es contradictoria: un comentario de un mantenedor señaló que la ruta antigua pudo haber sido retirada, mientras el endpoint nuevo necesita clave para generar imágenes nuevas. Por eso el botón es best effort y puede fallar. Cuando la ruta Classic responda, el límite documentado es una imagen cada 45 segundos por IP, dentro de un área 768×768, con modelo Sana y marca de agua. Los resultados quedan como Concept, nunca Approved. Revisá la licencia del modelo antes de uso comercial. Prompt Builder e importación manual siempre están disponibles.
 
 La generación envía el prompt a Pollinations. No incluyas información privada o confidencial.
 
