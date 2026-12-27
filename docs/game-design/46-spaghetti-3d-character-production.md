@@ -1,7 +1,7 @@
 # 46. Spaghetti — Producción del primer personaje 3D
 
 **Estado:** primera construcción procedural disponible; identidad NO aprobada  
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Fecha:** 27 de diciembre de 2026  
 **Herramienta:** [DENTOPIA 3D Model Studio](https://matibh.github.io/Dentopia/model-studio/)
 
@@ -32,9 +32,9 @@ Principios:
 
 El modelo debe parecer pasta cocida satinada, no plástico brillante, cabello ni metal.
 
-## 3. Variantes iniciales y nueva iteración D
+## 3. Variantes iniciales y construcciones nuevas D/E
 
-Las variantes A, B y C se conservan exactamente como estudios anteriores. Se suma D como constructor independiente: no reemplaza ni reescribe las otras tres. Las cuatro alternativas son conceptos para comparar, no diseños aprobados.
+Las variantes A, B, C y D se conservan como estudios independientes. Se suma E como un quinto constructor: no reemplaza ni reescribe las anteriores. Las cinco alternativas son conceptos para comparar, no diseños aprobados.
 
 | ID | Nombre | Hipótesis visual | Riesgo a revisar |
 |---|---|---|---|
@@ -42,6 +42,7 @@ Las variantes A, B y C se conservan exactamente como estudios anteriores. Se sum
 | `spg-3d-b-loose-bundle` | B — Haz suelto | Masa más ancha, asimétrica y con algunas puntas abiertas | Puede parecer cabello o perder lectura a distancia |
 | `spg-3d-c-spiral-wrap` | C — Espiral enrollada | Una curva dominante envuelve el cuerpo | Puede confundirse con Fusilli |
 | `spg-3d-d-noodle-nest` | D — Nido de hebras | Hebras individuales, largas, finas, redondas y separadas; rostro caricaturesco con ojos y boca volumétricos | Revisar que las hebras no se monten como cables y que la cara quede integrada, no flotante |
+| `spg-3d-e-fork-twirl` | E — Enroscado en tenedor | Hebras largas enrolladas alrededor de las púas de un tenedor, con la cara integrada en el bocado | Confirmar que se lean claramente las espirales, las cuatro púas y el mango sin ocultar el rostro |
 
 ## 4. Orden de iteración
 
@@ -66,7 +67,7 @@ Una vez elegida una candidata:
 - Evitar piezas que parezcan ropa o extremidades humanas.
 
 ### C. Rostro
-La nueva variante D introduce un tratamiento de caricatura 3D más expresivo:
+Las variantes D y E introducen un tratamiento de caricatura 3D más expresivo. En E, el rostro pertenece al propio nido de pasta y el tenedor es un soporte/utensilio reconocible, no parte de la anatomía de Spaghetti:
 - Escleróticas claras con iris, anillo de iris, pupilas y reflejos.
 - Párpados superiores redondeados para integrar los ojos a la pasta.
 - Boca abierta con cavidad, borde suave, dientes frontales y lengua.
@@ -125,5 +126,6 @@ Usar el historial de Model Studio y mantener las convenciones:
 - `spg-3d-b-loose-bundle-v001`
 - `spg-3d-c-spiral-wrap-v001`
 - `spg-3d-d-noodle-nest-v001`
+- `spg-3d-e-fork-twirl-v001`
 
-Cada nueva versión debe registrar qué cambió y qué problema intenta resolver. Las versiones anteriores nunca se sobrescriben. La nueva D mantiene su propio historial y no altera A, B ni C.
+Cada nueva versión debe registrar qué cambió y qué problema intenta resolver. Las versiones anteriores nunca se sobrescriben. D y E mantienen historiales propios y no alteran las demás variantes.
