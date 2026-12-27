@@ -62,7 +62,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-031 | Tileset de Tierras de Trigo | PROPUESTA | Producir un kit modular de suelo, caminos, cultivos, cercos, vegetación, props, edificios y objetos interactivos, con colisiones y estados visuales separados. Reutilizar piezas y prefabs; mantener pendientes resolución, tamaño de tile y formato de exportación. Ver [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). |
 | P-032 | Guía visual de Tierras de Trigo | PROPUESTA | Usar una paleta regional HEX, perspectiva superior 3/4, luz desde arriba a la izquierda y escala relativa consistente. Validar los colores dentro de una escena antes de declararlos definitivos. Ver [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md). |
 | P-033 | DENTOPIA Asset Studio | PROPUESTA | Diseñar una herramienta web estática y local-first para crear, importar, corregir, catalogar, aprobar y exportar todos los assets. Presupuesto objetivo USD 0; generación externa mediante prompts/importación inicialmente, sin depender de APIs pagas ni guardar claves en frontend público. Ver [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md). |
-| P-034 | Implementación Asset Studio MVP 0.1 | IMPLEMENTADO EN CÓDIGO / PENDIENTE DE PUBLICACIÓN | Alojar el Studio en `public/asset-studio/` dentro del repositorio DENTOPIA para que el workflow de GitHub Pages lo sirva en `/Dentopia/asset-studio/`. Usar HTML/CSS/JS local, IndexedDB, editor Canvas, biblioteca, prompts, paletas, sprite lab, blockout 24×14, checklist, backup y ZIP. La IA sigue siendo opcional y manual. Ver [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md). |
+| P-034 | Implementación Asset Studio MVP 0.1 | IMPLEMENTADO Y PUBLICADO | Alojar el Studio en `public/asset-studio/` dentro del repositorio DENTOPIA para que el workflow de GitHub Pages lo sirva en `/Dentopia/asset-studio/`. Usar HTML/CSS/JS local, IndexedDB, editor Canvas, biblioteca, prompts, paletas, sprite lab, blockout 24×14, checklist, backup y ZIP. La IA sigue siendo opcional y manual. Ver [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md). |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -182,4 +182,5 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se construye una aplicación web estática dentro de `public/asset-studio/`, servida por el workflow de GitHub Pages existente.
 - Se implementan biblioteca, briefs/prompts, importación de imágenes, Pixel Editor, paletas, Sprite Lab, compositor de mapas, revisión y exportación.
 - Se incorpora persistencia IndexedDB, backup/restauración JSON y caché offline mediante service worker.
-- Se valida sintaxis del JavaScript principal y del service worker; la prueba visual final queda pendiente de la publicación.
+- Se valida sintaxis del JavaScript principal y del service worker, y la estructura del ZIP generado.
+- El workflow de GitHub Pages termina con build y deploy exitosos; el sitio base reporta éxito. Run: [GitHub Actions #52119906430](https://github.com/matibh/Dentopia/actions/runs/52119906430).
