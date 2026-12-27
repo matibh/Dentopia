@@ -990,14 +990,14 @@
     const remote=batch.jobs.reduce((sum,j)=>sum+(j.remoteFinished||0),0);
     const inQueue=batch.jobs.filter(j=>["queued","waiting"].includes(j.status)).length;
     const running=batch.jobs.filter(j=>j.status==="running").length;
-    const failed=batch.jobs.filter(j=>["failed","blocked"].includes(j.status)).length;
+    const failed=batch.jobs.filter(j=>["failed","blocked","cancelled"].includes(j.status)).length;
     const done=batch.jobs.filter(j=>j.status==="done").length;
     const percent=expected?Math.min(100,Math.round(saved/expected*100)):0;
     const state=batch.cancelled?"Cancelado":spriteFactoryBatchPaused?"Pausado (terminan los trabajos activos)":failed&&!running&&!inQueue?"Terminado con errores":done===batch.jobs.length?"Completado":running?"En producción":"En cola";
     const buttons='<div class="heading-actions">'+
       (spriteFactoryBatchPaused&&!batch.cancelled?btn("factory-resume-batch","▶ Reanudar","small primary"):btn("factory-pause-batch","Ⅱ Pausar nuevos trabajos","small"))+
       (!batch.cancelled&&state!=="Completado"?btn("factory-cancel-batch","Cancelar lote","small danger"):"")+
-      (failed?btn("factory-retry-batch","↻ Reintentar fallidos","small"):"")+
+      (failed?btn("factory-retry-batch","↻ Reintentar fallidos / cancelados","small"):"")+
       '</div>';
     const rows=batch.jobs.map(job=>{
       const statusLabels={queued:"Pendiente",waiting:"En cola externa",running:"Procesando",done:"Completado",failed:"Falló",blocked:"Falta configurar",cancelled:"Cancelado"};
@@ -1354,8 +1354,9 @@
     if(!spriteFactoryBatch)return;
     spriteFactoryBatchCancelled=false;spriteFactoryBatch.cancelled=false;spriteFactoryBatchPaused=false;spriteFactoryBatch.paused=false;
     for(const job of spriteFactoryBatch.jobs){
-      if(["failed","blocked"].includes(job.status)){
-        job.status="queued";job.error="";job.statusText="Pendiente de reintento.";job.requestId=null;job.completed=0;job.remoteFinished=0;
+      if(["failed","blocked","cancelled"].includes(job.status)&&job.completed<job.count){
+        job.status="queued";job.error="";job.statusText="Pendiente de reintento.";job.requestId=null;job.remoteFinished=0;
+        job.startedAt=null;job.finishedAt=null;job.queuePosition=null;job.waitSeconds=null;
       }
     }
     persistBatchAndRefresh();runSpriteFactoryBatchWorkers();toast("Se reintentará cada trabajo fallido/configurado.");
