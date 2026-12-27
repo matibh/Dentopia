@@ -1353,10 +1353,12 @@
     if(spriteFactoryBatchRunner){toast("Ya hay un lote en ejecución.",true);return;}
     const providers=$$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
     const styles=spriteFactoryBatchStyles.length?spriteFactoryBatchStyles:[spriteFactoryStyleId];
+    const poses=spriteFactoryBatchPoses.length?spriteFactoryBatchPoses:[spriteFactoryPose];
     const count=Math.max(1,Math.min(20,Number($("#factory-batch-count")?.value)||4));
     if(!providers.length){toast("Seleccioná al menos un proveedor.",true);return;}
     if(!styles.length){toast("Seleccioná al menos un estilo.",true);return;}
-    const total=providers.length*styles.length*count;
+    if(!poses.length){toast("Seleccioná al menos una pose.",true);return;}
+    const total=providers.length*styles.length*poses.length*count;
     if(total>120&&!confirm("Vas a encolar "+total+" imágenes. Algunas APIs pueden consumir créditos o tardar bastante. ¿Querés continuar?"))return;
     if(providers.includes("runware")&&!confirm("Runware no es gratuito de forma permanente. Las solicitudes consumirán el saldo de la cuenta asociada a tu API key. El costo depende del modelo y tamaño. ¿Querés incluir Runware en este lote?"))return;
     const character=spriteFactoryCharacter();
@@ -1365,26 +1367,28 @@
     const jobs=[];
     for(const provider of providers){
       for(const styleKey of styles){
-        const previousStyle=spriteFactoryStyleId;
-        spriteFactoryStyleId=styleKey;
-        const prompt=spriteFactoryPrompt();
-        spriteFactoryStyleId=previousStyle;
-        jobs.push({
-          id:uid(),provider,styleKey,count,width:Number(spriteFactorySize.split("x")[0])||512,height:Number(spriteFactorySize.split("x")[1])||512,
-          poseKey:spriteFactoryPose,silhouetteKey:isSpaghettiFactoryCharacter(character)?spriteFactorySilhouette:"",
-          faceKey:isSpaghettiFactoryCharacter(character)?spriteFactoryFace:"",
-          materialKey:isSpaghettiFactoryCharacter(character)?spriteFactoryMaterial:"",
-          paletteId:palette?palette.id:"",referenceAssetId:referenceId||null,
-          prompt,character:{id:characters.some(c=>c.id===spriteFactoryCharacterId)?spriteFactoryCharacterId:null,name:character.name,species:character.species,kind:character.kind,region:character.region,role:character.role,paletteId:character.paletteId},
-          status:"queued",statusText:"Pendiente en la cola local.",completed:0,remoteFinished:0,assetIds:[],requestId:null,
-          queuePosition:null,waitSeconds:null,createdAt:Date.now()
-        });
+        for(const poseKey of poses){
+          const previousStyle=spriteFactoryStyleId,previousPose=spriteFactoryPose;
+          spriteFactoryStyleId=styleKey;spriteFactoryPose=poseKey;
+          const prompt=spriteFactoryPrompt();
+          spriteFactoryStyleId=previousStyle;spriteFactoryPose=previousPose;
+          jobs.push({
+            id:uid(),provider,styleKey,count,width:Number(spriteFactorySize.split("x")[0])||512,height:Number(spriteFactorySize.split("x")[1])||512,
+            poseKey,silhouetteKey:isSpaghettiFactoryCharacter(character)?spriteFactorySilhouette:"",
+            faceKey:isSpaghettiFactoryCharacter(character)?spriteFactoryFace:"",
+            materialKey:isSpaghettiFactoryCharacter(character)?spriteFactoryMaterial:"",
+            paletteId:palette?palette.id:"",referenceAssetId:referenceId||null,
+            prompt,character:{id:characters.some(c=>c.id===spriteFactoryCharacterId)?spriteFactoryCharacterId:null,name:character.name,species:character.species,kind:character.kind,region:character.region,role:character.role,paletteId:character.paletteId},
+            status:"queued",statusText:"Pendiente en la cola local.",completed:0,remoteFinished:0,assetIds:[],requestId:null,
+            queuePosition:null,waitSeconds:null,createdAt:Date.now()
+          });
+        }
       }
     }
     spriteFactoryBatch={id:uid(),createdAt:Date.now(),updatedAt:Date.now(),status:"queued",paused:false,cancelled:false,requestedImages:total,jobs};
     spriteFactoryBatchPaused=false;spriteFactoryBatchCancelled=false;
     saveSpriteFactoryBatchState();updateSpriteFactoryBatchMonitor();
-    toast("Lote creado: "+total+" imágenes en "+jobs.length+" trabajos de proveedor/estilo.");
+    toast("Lote creado: "+total+" imágenes en "+jobs.length+" combinaciones de proveedor, estilo y pose.");
     runSpriteFactoryBatchWorkers();
   }
   function pauseSpriteFactoryBatch() {
