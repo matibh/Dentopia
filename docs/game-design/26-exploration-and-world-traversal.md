@@ -252,6 +252,12 @@ La exploración funciona cuando:
 - Diseñar el mapa general cuando estén validadas las conexiones.
 - Determinar qué destinos habilitan viaje rápido.
 
+## 16.1. Primera prueba de blockout
+
+Para la excursión por las Tierras de Trigo se propone probar cuatro pantallas de cámara fija, cada una con una grilla lógica provisional de 24×14 unidades. Las conexiones, coordenadas y condiciones del atajo están descritas en [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md).
+
+Esta propuesta se limita a esa primera prueba. No determina que todos los mapas futuros deban usar el mismo tamaño ni resuelve la decisión global entre pantallas independientes y zonas con desplazamiento.
+
 ## 16. Relación con otros documentos
 
 - [Regiones y geografía del mundo](22-world-regions-and-geography.md)
