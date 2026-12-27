@@ -1651,7 +1651,7 @@
           '<div class="heading-actions" style="margin:12px 0"><button class="btn small" data-action="factory-check-proxy">Verificar conexión</button><span class="small-text" id="factory-specialist-status">'+esc(spriteFactoryProxyStatus)+'</span></div>'+
           '<div class="specialist-actions"><div class="specialist-action-card"><strong>SpriteAI · identidad del personaje</strong><p>Genera cuatro alternativas del personaje seleccionado, en pixel art de 32 px. Consulta el precio antes de generar.</p><button class="btn primary" data-action="factory-spriteai-generate">✦ Generar 4 candidatos con SpriteAI</button></div>'+
           '<div class="specialist-action-card"><strong>Sprite Fusion · exploración y poses</strong><p>Genera doce candidatos del personaje seleccionado o edita su referencia para crear una pose Attack conservando su identidad.</p><div class="heading-actions"><button class="btn primary" data-action="factory-spritefusion-generate">✦ Generar 12 candidatos</button><button class="btn" data-action="factory-spritefusion-attack">↗ Crear Attack desde referencia</button></div></div></div>'+
-          '<div class="specialist-roster-action"><div><strong>Producción inicial · roster MVP completo</strong><p>Prepara cuatro candidatos de Spaghetti, Ravioli, Fusilli, Soldado Tomate, Babosa de Queso, Duende de Pimienta y Rey Albóndiga. Primero cotiza todos los packs y muestra el costo total; después genera uno por uno y guarda los resultados como Concept.</p></div><button class="btn primary" data-action="factory-spriteai-roster">✦ Generar candidatos de todo el roster</button></div>'+
+          '<div class="specialist-roster-action"><div><strong>Producción inicial · roster MVP completo</strong><p>Usa AI Horde gratuito, sin Cloudflare ni claves: 4 candidatos por personaje para Spaghetti, Ravioli, Fusilli, Soldado Tomate, Babosa de Queso, Duende de Pimienta y Rey Albóndiga. Las imágenes se guardan como Concept sin aprobar automáticamente. La cola comunitaria puede demorar.</p></div><button class="btn primary" data-action="factory-spriteai-roster">✦ Generar 28 candidatos con AI Horde</button></div>'+
         '</div></section>'+
       '<section class="panel factory-history"><div class="panel-head"><div><h3>07 · Candidatos generados</h3><p>Revisá las imágenes, elegí tus favoritas y enviá las seleccionadas al Character Workshop o al Sprite Lab.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section>';
   }
@@ -1915,105 +1915,47 @@
   }
 
   async function runSpriteAiRosterBatch() {
-    if(spriteFactoryBusy)return;
-    const roster=characters.filter(character=>character.status!=="archived").sort((a,b)=>{
-      const order=["spaghetti","ravioli","fusilli","soldado-tomate","babosa-de-queso","duende-de-pimienta","rey-albondiga"];
-      return order.indexOf(slug(a.name))-order.indexOf(slug(b.name));
-    });
-    if(!roster.length)throw new Error("No hay personajes en el Character Workshop.");
-    const pending=roster.filter(character=>{
-      const saved=assets.filter(asset=>asset.characterId===character.id&&asset.providerKey==="spriteai"&&asset.poseKey==="neutral").length;
-      return saved<4;
-    });
-    if(!pending.length){toast("El roster ya tiene cuatro candidatos SpriteAI por personaje.");return;}
-    const originalCharacterId=spriteFactoryCharacterId;
-    const originalPaletteId=spriteFactoryPaletteId;
-    let keepFinalSelection=false;
-    const button=$('[data-action="factory-spriteai-roster"]');
-    spriteFactoryBusy=true;
-    if(button){button.disabled=true;button.textContent="Consultando costos del roster…";}
-    try{
-      const health=await checkSpriteFactoryProxy();
-      if(!health.providers?.spriteai)throw new Error("SpriteAI no está configurado como Secret en el Worker.");
-      const quotes=[];
-      for(let i=0;i<pending.length;i++){
-        const character=pending[i];
-        spriteFactoryCharacterId=character.id;
-        spriteFactoryPaletteId=character.paletteId||"dentopia-core-v01";
-        const prompt=spriteFactoryShortSpecialistPrompt("neutral");
-        const base={name:character.name,words:prompt,style:"pixel",pixel_size:32,camera_angle:"auto",candidates:4,quality:"fast",dry_run:true};
-        const response=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:base});
-        const quote=await response.json();
-        const credits=Number(quote.credits??quote.price?.credits??quote.estimate?.credits??quote.cost??6);
-        quotes.push({character,credits,prompt});
-        setSpriteFactoryStatus("Cotizando roster · "+(i+1)+"/"+pending.length+" · "+character.name);
-      }
-      const totalCredits=quotes.reduce((sum,item)=>sum+item.credits,0);
-      const imageCount=quotes.length*4;
-      const names=quotes.map(item=>item.character.name).join(", ");
-      if(!confirm("Se generarán "+imageCount+" candidatos ("+quotes.length+" personajes × 4) con SpriteAI: "+names+". Costo estimado total: "+totalCredits+" créditos Fast. Los resultados se guardarán como Concept y NO serán aprobados automáticamente. ¿Continuar?"))return;
-      let totalSaved=0,failed=[];
-      for(let i=0;i<quotes.length;i++){
-        const item=quotes[i],character=item.character;
-        spriteFactoryCharacterId=character.id;
-        spriteFactoryPaletteId=character.paletteId||"dentopia-core-v01";
-        const payload={name:character.name,words:item.prompt,style:"pixel",pixel_size:32,camera_angle:"auto",candidates:4,quality:"fast",dry_run:false,operation_id:uid(),max_credits:item.credits,wait_seconds:90};
-        setSpriteFactoryStatus("Generando roster · "+(i+1)+"/"+quotes.length+" · "+character.name+" · hasta 4 candidatos");
-        try{
-          const createResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:payload,headers:{"Idempotency-Key":payload.operation_id}});
-          const created=await createResponse.json();
-          const characterId=created.id||created.character?.id;
-          const jobId=created.job?.id||created.id;
-          if(!characterId)throw new Error("SpriteAI no devolvió el ID del personaje.");
-          let job=created.job||{};
-          for(let attempt=0;attempt<30&&jobId&&["queued","submitting","running","saving","processing"].includes(job.status);attempt++){
-            await new Promise(resolve=>setTimeout(resolve,3000));
-            const poll=await spriteFactoryProxyFetch("spriteai","/api/v1/jobs/"+encodeURIComponent(jobId));
-            job=await poll.json();
-            setSpriteFactoryStatus("Roster · "+character.name+" · "+(job.status||"procesando")+" · consulta "+(attempt+1)+"/30");
-          }
-          if(job.status==="failed"||job.status==="cancelled"||job.status==="canceled")throw new Error(job.message||job.error?.message||"SpriteAI no pudo completar la generación.");
-          const detailResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters/"+encodeURIComponent(characterId)+"?detail=full");
-          const detail=await detailResponse.json();
-          let entries=spriteFactoryCollectImageEntries(detail);
-          if(!entries.length)entries=spriteFactoryCollectImageEntries(job);
-          entries=[...new Map(entries.map(item=>[item.url,item])).values()].slice(0,4);
-          if(!entries.length)throw new Error("La ficha de SpriteAI no devolvió URLs de imagen.");
-          for(let j=0;j<entries.length;j++){
-            const imageBlob=await spriteFactoryFetchMedia(entries[j].url);
-            await spriteFactorySaveExternalAsset(imageBlob,{provider:"spriteai",providerLabel:"SpriteAI.io",title:"Candidato "+(j+1),prompt:item.prompt,poseKey:"neutral",spriteAiCharacterId:characterId,lookId:entries[j].lookId,candidateIndex:j+1,endpoint:"https://spriteai.io/api/v1/characters/"+characterId});
-            totalSaved++;
-          }
-          setSpriteFactoryStatus("Roster · "+character.name+" completado · "+entries.length+"/4 candidatos.");
-        }catch(error){
-          failed.push(character.name+": "+(error.message||"error desconocido"));
-          setSpriteFactoryStatus("Roster · "+character.name+" falló: "+(error.message||"error"));
-        }
-      }
-      await refreshData();
-      const finalCharacter=characters.find(character=>character.name==="Spaghetti")||pending[0];
-      spriteFactoryCharacterId=finalCharacter.id;
-      spriteFactoryPaletteId=finalCharacter.paletteId||"spaghetti-golden-study-v01";
-      render();
-      const summary="Roster SpriteAI: "+totalSaved+" candidatos guardados; "+failed.length+" personaje(s) con errores.";
-      toast(summary,failed.length>0);
-      setSpriteFactoryStatus(summary+(failed.length?" "+failed.join(" | "):""));
-      keepFinalSelection=true;
-    }catch(error){
-      spriteFactoryCharacterId=originalCharacterId;
-      spriteFactoryPaletteId=originalPaletteId;
-      setSpriteFactoryStatus(error.message||"Falló la generación del roster.");
-      toast(error.message||"Falló la generación del roster.",true);
-      console.error(error);
-    }finally{
-      if(!keepFinalSelection){
-        spriteFactoryCharacterId=originalCharacterId;
-        spriteFactoryPaletteId=originalPaletteId;
-      }
-      spriteFactoryBusy=false;
-      const b=$('[data-action="factory-spriteai-roster"]');
-      if(b){b.disabled=false;b.textContent="✦ Generar candidatos de todo el roster";}
+    if(spriteFactoryBatchRunner||spriteFactoryBusy)return;
+    const order=["spaghetti","ravioli","fusilli","soldado-tomate","babosa-de-queso","duende-de-pimienta","rey-albondiga"];
+    const roster=order.map(key=>characters.find(character=>slug(character.name)===key)).filter(Boolean);
+    if(!roster.length)throw new Error("No hay personajes del roster MVP en Character Workshop.");
+    const existing=spriteFactoryBatch?.jobs||[];
+    if(existing.some(job=>["queued","waiting","running"].includes(job.status))){
+      toast("Ya hay un lote activo. Terminá o cancelá el actual antes de iniciar otro.",true);return;
     }
+    if(!confirm("Se generarán 28 candidatos gratuitos con AI Horde (4 por personaje), sin Cloudflare, SpriteAI ni Sprite Fusion. AI Horde usa GPUs comunitarias y puede tener cola/espera. Los resultados se guardarán como Concept sin aprobarse automáticamente. ¿Iniciar el lote?"))return;
+    const previous={characterId:spriteFactoryCharacterId,styleId:spriteFactoryStyleId,pose:spriteFactoryPose,size:spriteFactorySize,paletteId:spriteFactoryPaletteId};
+    const jobs=[];
+    for(const character of roster){
+      spriteFactoryCharacterId=character.id;
+      spriteFactoryStyleId="modern-pixel";
+      spriteFactoryPose="neutral";
+      spriteFactorySize="512x512";
+      spriteFactoryPaletteId=character.paletteId||"dentopia-core-v01";
+      const palette=spriteFactoryPalette(character);
+      jobs.push({
+        id:uid(),provider:"aihorde",styleKey:"modern-pixel",count:4,width:512,height:512,
+        model:spriteFactoryHordeModel||"Automático",poseKey:"neutral",
+        silhouetteKey:isSpaghettiFactoryCharacter(character)?spriteFactorySilhouette:"",
+        faceKey:isSpaghettiFactoryCharacter(character)?spriteFactoryFace:"",
+        materialKey:isSpaghettiFactoryCharacter(character)?spriteFactoryMaterial:"",
+        paletteId:palette?palette.id:(character.paletteId||"dentopia-core-v01"),
+        referenceAssetId:null,prompt:spriteFactoryPrompt(),
+        character:{id:character.id,name:character.name,species:character.species,kind:character.kind,region:character.region,role:character.role,paletteId:character.paletteId},
+        status:"queued",statusText:"Esperando GPU comunitaria de AI Horde.",completed:0,remoteFinished:0,
+        assetIds:[],requestId:null,queuePosition:null,waitSeconds:null,createdAt:Date.now()
+      });
+    }
+    spriteFactoryCharacterId=previous.characterId;
+    spriteFactoryStyleId=previous.styleId;
+    spriteFactoryPose=previous.pose;
+    spriteFactorySize=previous.size;
+    spriteFactoryPaletteId=previous.paletteId;
+    spriteFactoryBatch={id:uid(),createdAt:Date.now(),updatedAt:Date.now(),status:"queued",paused:false,cancelled:false,requestedImages:28,jobs};
+    spriteFactoryBatchPaused=false;spriteFactoryBatchCancelled=false;
+    saveSpriteFactoryBatchState();updateSpriteFactoryBatchMonitor();
+    toast("Lote AI Horde creado: 28 candidatos · 7 personajes · 4 por personaje.");
+    runSpriteFactoryBatchWorkers();
   }
 
   async function runSpriteFusionGeneration(mode) {
