@@ -331,7 +331,7 @@ El resto se produce con código:
 - Partículas.
 - Efecto de escudo, fuego o curación.
 
-No crear ciclos de caminar, correr o saltar. No producir spritesheets extensos antes de comprobar que el combate los necesita.
+No producir ciclos largos de locomoción ni rigging complejo antes de comprobar que el combate o la exploración lo necesitan. Priorizar movimientos cortos programados y reutilizables.
 
 ## 9. Plantilla para futuras criaturas
 
