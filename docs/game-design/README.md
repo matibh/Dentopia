@@ -1,6 +1,6 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 1.1  
+**Versión documental:** 1.2  
 **Última actualización:** 2026-12-27
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
@@ -51,6 +51,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 30 | [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md) | Paleta HEX, perspectiva, iluminación, materiales, escala, composición y checklist visual regional |
 | 31 | [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md) | Herramienta web para crear, importar, editar, organizar, revisar, aprobar y exportar los assets del juego |
 | 32 | [DENTOPIA Asset Studio — Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md) | Funciones implementadas, arquitectura local-first, ubicación, exportación, pruebas y limitaciones del primer corte |
+| 33 | [Generación de imágenes experimental — Pollinations Free Classic](33-free-image-generation-pollinations-classic.md) | Integración sin clave para conceptos, límite de uso, marca de agua, manejo de errores y verificación de licencias |
 
 ## Documentación histórica
 
