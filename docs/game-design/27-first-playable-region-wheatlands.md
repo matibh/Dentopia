@@ -295,6 +295,7 @@ La primera región funciona como prueba cuando:
 - [Dirección artística](07-art-direction.md)
 - [Plan de prototipo y pruebas](14-prototype-test-plan.md)
 - [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md)
+- [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md)
 
 
 Los planos de pantalla y coordenadas provisionales para construir el blockout están en [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md).
