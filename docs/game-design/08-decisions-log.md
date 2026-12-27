@@ -241,3 +241,10 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se recomienda probar dos ojos ovalados y una boca pequeña, integrados en la masa corporal y sin nariz ni cabeza separada.
 - Se limita el set inicial a neutral e instante de ataque; daño se resolverá primero mediante efectos programados.
 - La forma definitiva de ojos, pupilas, boca, cejas y colores permanece pendiente de una comparación visual.
+
+
+### 2026-12-27 — Estudio de paleta cromática de Spaghetti
+- Se proponen tres direcciones cromáticas: pasta dorada cocida, pasta crema y pasta ámbar.
+- Se recomienda probar primero la paleta dorada de seis colores, con valores HEX provisionales.
+- Se establecen pruebas de contraste junto al Soldado Tomate, en escala de grises y a tamaño real de combate.
+- Ningún color queda aprobado; la paleta debe validarse sobre el sprite y el escenario antes de vincularla en Character Workshop.
