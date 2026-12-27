@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Check Model Studio JavaScript
+        run: node --check --input-type=module < public/model-studio/app.js
       - name: Build
         run: npm run build
       - name: Configure Pages
