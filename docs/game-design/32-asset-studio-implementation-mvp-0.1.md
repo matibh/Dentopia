@@ -1,6 +1,6 @@
 # 32. DENTOPIA Asset Studio — Implementación MVP 0.1
 
-**Estado:** implementación funcional en el repositorio; pendiente de publicación en Pages  
+**Estado:** implementado en `main` y publicado en GitHub Pages  
 **Versión:** 0.1.0  
 **Fecha:** 27 de diciembre de 2026  
 **Ubicación:** `public/asset-studio/`
@@ -115,7 +115,8 @@ Estas funciones pueden añadirse en iteraciones futuras, manteniendo el principi
 - Service worker analizado con el parser de V8: sintaxis correcta.
 - Manifest JSON parseado correctamente.
 - Se retiró la dependencia de Google Fonts para que la interfaz no necesite red externa.
-- La verificación de publicación final depende del workflow de GitHub Pages al integrar el cambio en `main`.
+- El workflow `Deploy DENTOPIA to GitHub Pages` terminó con build y deploy exitosos el 27 de diciembre de 2026. Run: [GitHub Actions #52119906430](https://github.com/matibh/Dentopia/actions/runs/52119906430).
+- GitHub Pages reportó éxito para el sitio base `https://matibh.github.io/Dentopia/`; la aplicación está ubicada en `/asset-studio/`.
 
 La verificación de sintaxis no reemplaza una sesión completa de pruebas visuales e interacción en navegador. Los primeros usos deben validar importación de imágenes grandes, persistencia, restauración de backups, edición y apertura del ZIP exportado.
 
