@@ -314,7 +314,11 @@
 
   function snapshotEditor() {
     if (!editorDoc) return;
-    editorUndo.push(editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height));
+    editorUndo.push({
+      width:editorDoc.width,
+      height:editorDoc.height,
+      imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)
+    });
     if(editorUndo.length>40) editorUndo.shift();
     editorRedo=[];
   }
@@ -338,8 +342,58 @@
     if(!editorDoc)return;
     const fresh=document.createElement("canvas");fresh.width=w;fresh.height=h;
     const ctx=fresh.getContext("2d");ctx.imageSmoothingEnabled=false;ctx.drawImage(editorDoc,0,0,w,h);
-    editorDoc=fresh;editorUndo=[];editorRedo=[];drawEditorToCanvas();
+    editorDoc=fresh;drawEditorToCanvas();
   }
+  function pixelateEditorCanvas() {
+    if(!editorDoc)return;
+    const width=Math.max(8,Math.min(512,Number($("#pixel-target-width").value)||32));
+    const height=Math.max(8,Math.min(512,Number($("#pixel-target-height").value)||32));
+    const paletteId=$("#pixel-target-palette").value;
+    const palette=palettes.find(p=>p.id===paletteId)||palettes.find(p=>p.id===activePaletteId)||palettes[0];
+    if(!palette||!palette.colors.length){
+      toast("La paleta seleccionada no tiene colores.",true);
+      return;
+    }
+    snapshotEditor();
+    const fresh=document.createElement("canvas");
+    fresh.width=width;fresh.height=height;
+    const ctx=fresh.getContext("2d",{willReadFrequently:true});
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(editorDoc,0,0,width,height);
+    const image=ctx.getImageData(0,0,width,height);
+    const data=image.data;
+    const colors=palette.colors
+      .filter(color=>/^#[0-9a-fA-F]{6}$/.test(color.hex))
+      .map(color=>({
+        r:parseInt(color.hex.slice(1,3),16),
+        g:parseInt(color.hex.slice(3,5),16),
+        b:parseInt(color.hex.slice(5,7),16)
+      }));
+    if(!colors.length){
+      editorUndo.pop();
+      toast("La paleta no contiene colores HEX válidos.",true);
+      return;
+    }
+    for(let i=0;i<data.length;i+=4){
+      const alpha=data[i+3];
+      if(alpha===0)continue;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      let nearest=colors[0],best=Infinity;
+      for(let j=0;j<colors.length;j++){
+        const candidate=colors[j];
+        const dr=r-candidate.r,dg=g-candidate.g,db=b-candidate.b;
+        const distance=dr*dr+dg*dg+db*db;
+        if(distance<best){best=distance;nearest=candidate;}
+      }
+      data[i]=nearest.r;data[i+1]=nearest.g;data[i+2]=nearest.b;
+      data[i+3]=alpha;
+    }
+    ctx.putImageData(image,0,0);
+    editorDoc=fresh;
+    drawEditorToCanvas();
+    toast("Pixel art procesado: "+width+" × "+height+" px · "+colors.length+" colores de "+palette.name+". Deshacé si querés recuperar el original.");
+  }
+
   async function loadAssetIntoEditor(id) {
     const asset=assets.find(a=>a.id===id);
     if(!asset||!asset.image)return;
@@ -354,12 +408,18 @@
     image.src=url;
   }
   function renderEditor() {
-    return pageHeading("CREATE / PIXEL EDITOR","Pixel Editor","Dibujá desde cero o corregí un PNG con control de píxel, paleta y transparencia.",'<span class="pill">Canvas 2D · Offline</span>')+
+    const suggestedWidth=editorDoc?Math.max(8,Math.min(512,Math.min(64,editorDoc.width))):32;
+    const suggestedHeight=editorDoc?Math.max(8,Math.min(512,Math.min(64,editorDoc.height))):32;
+    return pageHeading("CREATE / PIXEL EDITOR","Pixel Editor","Dibujá desde cero, corregí imágenes y convertí conceptos grandes en pixel art de menor resolución usando una paleta controlada.",'<span class="pill">Canvas 2D · Offline</span>')+
       '<div class="editor-layout"><section class="panel editor-tools"><div class="tool-group"><div class="tool-group-title">TOOLS</div><div class="tool-grid">'+
       ["pencil","eraser","fill","line","rect","picker"].map((tool,i)=>'<button class="tool-btn '+(editorTool===tool?"active":"")+'" data-action="editor-tool" data-tool="'+tool+'">'+["✎ Lápiz","⌫ Borrar","▨ Relleno","／ Línea","□ Rect","◉ Color"][i]+'</button>').join("")+
-      '</div></div><div class="tool-group"><div class="tool-group-title">CANVAS</div><div class="heading-actions">'+btn("editor-new","Nuevo lienzo","small")+'<button class="btn small" id="editor-import">Importar PNG</button></div><div class="form-grid" style="margin-top:10px"><div><label class="field-label">Ancho</label><input class="field" id="canvas-width" type="number" min="8" max="512" value="'+(editorDoc?editorDoc.width:32)+'"></div><div><label class="field-label">Alto</label><input class="field" id="canvas-height" type="number" min="8" max="512" value="'+(editorDoc?editorDoc.height:32)+'"></div></div><button class="btn small" style="margin-top:8px;width:100%" data-action="resize-canvas">Redimensionar</button></div><div class="tool-group"><div class="tool-group-title">HISTORY</div><div class="heading-actions">'+btn("editor-undo","↶ Deshacer","small")+btn("editor-redo","↷ Rehacer","small")+'</div></div><div class="tool-group"><div class="tool-group-title">VIEW</div><label class="check-item"><input type="checkbox" id="editor-grid" '+(editorGrid?"checked":"")+'> Mostrar grilla</label></div></section>'+
+      '</div></div><div class="tool-group"><div class="tool-group-title">CANVAS</div><div class="heading-actions">'+btn("editor-new","Nuevo lienzo","small")+'<button class="btn small" id="editor-import">Importar PNG</button></div><div class="form-grid" style="margin-top:10px"><div><label class="field-label">Ancho</label><input class="field" id="canvas-width" type="number" min="8" max="1024" value="'+(editorDoc?editorDoc.width:32)+'"></div><div><label class="field-label">Alto</label><input class="field" id="canvas-height" type="number" min="8" max="1024" value="'+(editorDoc?editorDoc.height:32)+'"></div></div><button class="btn small" style="margin-top:8px;width:100%" data-action="resize-canvas">Redimensionar</button></div><div class="tool-group"><div class="tool-group-title">HISTORY</div><div class="heading-actions">'+btn("editor-undo","↶ Deshacer","small")+btn("editor-redo","↷ Rehacer","small")+'</div></div><div class="tool-group"><div class="tool-group-title">VIEW</div><label class="check-item"><input type="checkbox" id="editor-grid" '+(editorGrid?"checked":"")+'> Mostrar grilla</label></div></section>'+
       '<section class="panel editor-center"><div class="editor-toolbar"><div class="small-text" id="canvas-dimensions">32 × 32 px</div><div class="heading-actions"><button class="btn small" data-action="editor-export">Exportar PNG</button><button class="btn primary small" data-action="editor-save">Guardar en biblioteca</button></div></div><div class="editor-stage"><div class="pixel-canvas-wrap"><canvas id="pixel-canvas" class="pixel-canvas" width="32" height="32"></canvas></div></div></section>'+
-      '<section class="panel editor-inspector"><div class="panel-head"><div><h3>Inspector</h3><p>Color activo y herramientas</p></div></div><div class="panel-body"><label class="field-label">Color activo</label><div style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="color" id="editor-color" value="'+editorColor+'" style="width:42px;height:38px;background:none;border:0"><input class="field" id="editor-color-hex" value="'+editorColor+'" maxlength="7"></div><div class="tool-group-title">PALETA RÁPIDA</div><div class="map-brushes">'+(palettes.find(p=>p.id===activePaletteId)||palettes[0]).colors.slice(0,12).map(c=>'<button class="swatch-button" data-action="set-editor-color" data-color="'+esc(c.hex)+'"><span class="color-swatch" style="width:16px;height:16px;background:'+esc(c.hex)+'"></span>'+esc(c.hex)+'</button>').join("")+'</div><div class="notice" style="margin-top:16px">Tip: trabajá con zoom alto y revisá siempre el arte a tamaño real. El canvas del editor es configurable; no determina el tamaño final de sprite o tile.</div></div></section></div>'+
+      '<section class="panel editor-inspector"><div class="panel-head"><div><h3>Inspector</h3><p>Color, paleta y procesador pixel art</p></div></div><div class="panel-body">'+
+      '<label class="field-label">Color activo</label><div style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="color" id="editor-color" value="'+editorColor+'" style="width:42px;height:38px;background:none;border:0"><input class="field" id="editor-color-hex" value="'+editorColor+'" maxlength="7"></div>'+
+      '<div class="tool-group-title">PALETA RÁPIDA</div><div class="map-brushes">'+(palettes.find(p=>p.id===activePaletteId)||palettes[0]).colors.slice(0,12).map(color=>'<button class="swatch-button" data-action="set-editor-color" data-color="'+esc(color.hex)+'"><span class="color-swatch" style="width:16px;height:16px;background:'+esc(color.hex)+'"></span>'+esc(color.hex)+'</button>').join("")+'</div>'+
+      '<div class="pixel-processor"><div class="tool-group-title">PIXEL ART PROCESSOR</div><p class="small-text">Reduce una imagen grande con vecino más cercano y limita los colores a una paleta DENTOPIA.</p><div class="form-grid"><div><label class="field-label">Ancho final</label><input class="field" id="pixel-target-width" type="number" min="8" max="512" value="'+suggestedWidth+'"></div><div><label class="field-label">Alto final</label><input class="field" id="pixel-target-height" type="number" min="8" max="512" value="'+suggestedHeight+'"></div><div class="form-group full"><label class="field-label">Paleta de color</label><select class="select" id="pixel-target-palette">'+palettes.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===activePaletteId?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></div></div><button class="btn primary small" style="width:100%;margin-top:10px" data-action="pixelate-canvas">Convertir a pixel art</button><div class="helper">Operación destructiva sobre el lienzo actual. Podés deshacerla con ↶ Deshacer. Requiere revisión manual: el procesador no convierte automáticamente una ilustración en pixel art final.</div></div>'+
+      '<div class="notice" style="margin-top:16px">Tip: revisá siempre el resultado a tamaño real. El canvas es configurable y no determina el tamaño definitivo de sprites o tiles del juego.</div></div></section></div>'+
       '<input type="file" id="editor-file" accept="image/png,image/jpeg,image/webp" hidden>';
   }
 
@@ -845,8 +905,9 @@
       else if(action==="editor-tool"){editorTool=el.dataset.tool;render();}
       else if(action==="editor-new"){newEditorDocument(32,32);render();}
       else if(action==="resize-canvas"){const w=Math.max(8,Math.min(512,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(512,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
-      else if(action==="editor-undo"){if(editorUndo.length){editorRedo.push(editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height));editorDoc.getContext("2d").putImageData(editorUndo.pop(),0,0);drawEditorToCanvas();}}
-      else if(action==="editor-redo"){if(editorRedo.length){editorUndo.push(editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height));editorDoc.getContext("2d").putImageData(editorRedo.pop(),0,0);drawEditorToCanvas();}}
+      else if(action==="editor-undo"){if(editorUndo.length){editorRedo.push({width:editorDoc.width,height:editorDoc.height,imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)});const snapshot=editorUndo.pop();const restored=document.createElement("canvas");restored.width=snapshot.width;restored.height=snapshot.height;restored.getContext("2d").putImageData(snapshot.imageData,0,0);editorDoc=restored;drawEditorToCanvas();}}
+      else if(action==="editor-redo"){if(editorRedo.length){editorUndo.push({width:editorDoc.width,height:editorDoc.height,imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)});const snapshot=editorRedo.pop();const restored=document.createElement("canvas");restored.width=snapshot.width;restored.height=snapshot.height;restored.getContext("2d").putImageData(snapshot.imageData,0,0);editorDoc=restored;drawEditorToCanvas();}}
+      else if(action==="pixelate-canvas")pixelateEditorCanvas();
       else if(action==="editor-save")await saveEditorAsset();
       else if(action==="editor-export")await exportEditorPNG();
       else if(action==="set-editor-color"){editorColor=el.dataset.color;syncEditorColor();toast("Color activo actualizado.");}
