@@ -11,6 +11,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 - **PROPUESTA:** recomendación que puede cambiar.
 - **PENDIENTE:** todavía no hay decisión.
 - **VALIDAR:** requiere prototipo o prueba.
+- **LEGACY 2D:** implementación o propuesta conservada por compatibilidad; no guía la nueva producción 3D.
 
 ## 2. Decisiones confirmadas
 
@@ -26,6 +27,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | D-008 | Interfaz de combate | DECIDIDO como dirección | HUD minimalista: vida, intención enemiga y tres rodillos. Evitar paneles laterales, leyendas, estadísticas y explicaciones permanentes. |
 | D-009 | Producción 3D | DECIDIDO | Crear los modelos principales uno por uno en DENTOPIA 3D Model Studio, generar varias variantes, conservar el historial e iterar antes de aprobar. |
 | D-010 | Tecnología web | DECIDIDO para el prototipo | React + TypeScript + Vite + Three.js, GitHub Pages para publicación estática y GLB como formato principal de intercambio de modelos. |
+| D-011 | 3D Model Studio | IMPLEMENTADO — MVP 0.1 | Aplicación local-first en `public/model-studio/`, con tres variantes de Spaghetti, parámetros editables, historial, comparación, aprobación manual y exportación GLB/JSON/PNG. No requiere API key ni backend. Los datos permanecen en el navegador y deben respaldarse como JSON. |
 
 ## 3. Propuestas de diseño
 
@@ -63,15 +65,15 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-030 | Planos de la primera región | PROPUESTA | Usar cuatro pantallas de cámara fija con una grilla lógica provisional de 24×14 para bloquear Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Registrar coordenadas, colisiones y transiciones; no fijar aún resolución, tamaño de tile ni cámara global. Ver [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md). |
 | P-031 | Tileset de Tierras de Trigo | PROPUESTA | Producir un kit modular de suelo, caminos, cultivos, cercos, vegetación, props, edificios y objetos interactivos, con colisiones y estados visuales separados. Reutilizar piezas y prefabs; mantener pendientes resolución, tamaño de tile y formato de exportación. Ver [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). |
 | P-032 | Guía visual de Tierras de Trigo | PROPUESTA | Usar una paleta regional HEX, perspectiva superior 3/4, luz desde arriba a la izquierda y escala relativa consistente. Validar los colores dentro de una escena antes de declararlos definitivos. Ver [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md). |
-| P-033 | DENTOPIA Asset Studio | PROPUESTA | Diseñar una herramienta web estática y local-first para crear, importar, corregir, catalogar, aprobar y exportar todos los assets. Presupuesto objetivo USD 0; generación externa mediante prompts/importación inicialmente, sin depender de APIs pagas ni guardar claves en frontend público. Ver [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md). |
-| P-034 | Implementación Asset Studio MVP 0.1 | IMPLEMENTADO Y PUBLICADO | Alojar el Studio en `public/asset-studio/` dentro del repositorio DENTOPIA para que el workflow de GitHub Pages lo sirva en `/Dentopia/asset-studio/`. Usar HTML/CSS/JS local, IndexedDB, editor Canvas, biblioteca, prompts, paletas, sprite lab, blockout 24×14, checklist, backup y ZIP. La generación por IA es opcional; el flujo manual de prompts e importación siempre queda disponible. Ver [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md). |
-| P-035 | Generación de imágenes sin clave | IMPLEMENTADO Y PUBLICADO / DISPONIBILIDAD EXPERIMENTAL | Integrar Pollinations Free API Classic de forma experimental y bajo acción explícita; una imagen por 45 segundos/IP, salida máxima dentro de 768×768, modelo Sana y marca de agua incrustada. Guardar toda salida como Concept, nunca aprobarla automáticamente y exigir revisión de licencia antes de uso comercial. Mantener Prompt Builder e importación manual si el endpoint falla. Ver [Generación experimental con Pollinations](33-free-image-generation-pollinations-classic.md). |
-| P-036 | Pixel Art Processor | IMPLEMENTADO Y PUBLICADO | Agregar al Pixel Editor una conversión local que reduzca dimensiones con vecino más cercano y cuantice los colores al valor más cercano de una paleta DENTOPIA, conservando transparencia y permitiendo deshacer/restaurar dimensiones. La conversión es un punto de partida, no aprobación de arte final. |
-| P-037 | Character Workshop | IMPLEMENTADO Y PUBLICADO | Crear fichas maestras separadas de los PNG, con identidad, silueta, proporciones, materiales, rasgos innegociables, paleta, referencia principal, checklist y cuatro poses base mínimas. Vincular los briefs de poses al personaje y exigir que la referencia maestra esté aprobada antes de aprobar la identidad. Exportar JSON, hoja visual y Character Pack ZIP. Ver [Character Workshop](34-character-workshop-production.md). |
-| P-038 | Ficha maestra de Spaghetti | DOCUMENTADA — DRAFT | Registrar en una ficha única los acuerdos generales, propuestas visuales heredadas, restricciones de consistencia y decisiones pendientes de Spaghetti. No aprobar una silueta ni convertir propuestas en canon sin revisión explícita. Ver [Spaghetti — Ficha maestra de identidad](35-spaghetti-character-master.md). |
-| P-039 | Silueta de Spaghetti | EN ESTUDIO | Comparar tres propuestas: nudo vertical, haz suelto y espiral enrollada. Recomendar probar primero el nudo vertical por legibilidad y facilidad de producción, sin aprobarlo hasta revisar una prueba monocromática. Ver [Estudio de silueta de Spaghetti](36-spaghetti-silhouette-study.md). |
-| P-040 | Anatomía y proporciones de Spaghetti | PROPUESTA DOCUMENTADA | Usar una masa principal de hebras, cara integrada, extremidades cortas derivadas del cuerpo y proporciones relativas para la prueba monocromática. Mantener sin definir el número de hebras, anatomía facial, material y tamaño en píxeles. Ver [Anatomía y proporciones](37-spaghetti-anatomy-proportions.md). |
-| P-041 | Rostro y expresiones de Spaghetti | EN ESTUDIO | Comparar rostro simple y expresivo, ojos pequeños y rostro integrado entre hebras. Recomendar probar dos ojos ovalados y una boca pequeña; limitar la producción a neutral y ataque, dejando daño y victoria como opcionales. Ver [Rostro y expresiones](38-spaghetti-face-and-expressions.md). |
+| P-033 | DENTOPIA Asset Studio 2D | LEGACY 2D | Diseñar una herramienta web estática y local-first para crear, importar, corregir, catalogar, aprobar y exportar todos los assets. Presupuesto objetivo USD 0; generación externa mediante prompts/importación inicialmente, sin depender de APIs pagas ni guardar claves en frontend público. Ver [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md). |
+| P-034 | Implementación Asset Studio MVP 0.1 | LEGACY 2D — CONSERVADO | Alojar el Studio en `public/asset-studio/` dentro del repositorio DENTOPIA para que el workflow de GitHub Pages lo sirva en `/Dentopia/asset-studio/`. Usar HTML/CSS/JS local, IndexedDB, editor Canvas, biblioteca, prompts, paletas, sprite lab, blockout 24×14, checklist, backup y ZIP. La generación por IA es opcional; el flujo manual de prompts e importación siempre queda disponible. Ver [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md). |
+| P-035 | Generación de imágenes sin clave 2D | LEGACY 2D — EXPERIMENTAL | Integrar Pollinations Free API Classic de forma experimental y bajo acción explícita; una imagen por 45 segundos/IP, salida máxima dentro de 768×768, modelo Sana y marca de agua incrustada. Guardar toda salida como Concept, nunca aprobarla automáticamente y exigir revisión de licencia antes de uso comercial. Mantener Prompt Builder e importación manual si el endpoint falla. Ver [Generación experimental con Pollinations](33-free-image-generation-pollinations-classic.md). |
+| P-036 | Pixel Art Processor | LEGACY 2D — CONSERVADO | Agregar al Pixel Editor una conversión local que reduzca dimensiones con vecino más cercano y cuantice los colores al valor más cercano de una paleta DENTOPIA, conservando transparencia y permitiendo deshacer/restaurar dimensiones. La conversión es un punto de partida, no aprobación de arte final. |
+| P-037 | Character Workshop 2D | LEGACY 2D — CONSERVADO | Crear fichas maestras separadas de los PNG, con identidad, silueta, proporciones, materiales, rasgos innegociables, paleta, referencia principal, checklist y cuatro poses base mínimas. Vincular los briefs de poses al personaje y exigir que la referencia maestra esté aprobada antes de aprobar la identidad. Exportar JSON, hoja visual y Character Pack ZIP. Ver [Character Workshop](34-character-workshop-production.md). |
+| P-038 | Ficha maestra de Spaghetti 2D | LEGACY 2D — REFERENCIA | Registrar en una ficha única los acuerdos generales, propuestas visuales heredadas, restricciones de consistencia y decisiones pendientes de Spaghetti. No aprobar una silueta ni convertir propuestas en canon sin revisión explícita. Ver [Spaghetti — Ficha maestra de identidad](35-spaghetti-character-master.md). |
+| P-039 | Silueta de Spaghetti 2D | LEGACY 2D — REFERENCIA | Comparar tres propuestas: nudo vertical, haz suelto y espiral enrollada. Recomendar probar primero el nudo vertical por legibilidad y facilidad de producción, sin aprobarlo hasta revisar una prueba monocromática. Ver [Estudio de silueta de Spaghetti](36-spaghetti-silhouette-study.md). |
+| P-040 | Anatomía y proporciones de Spaghetti 2D | LEGACY 2D — REFERENCIA | Usar una masa principal de hebras, cara integrada, extremidades cortas derivadas del cuerpo y proporciones relativas para la prueba monocromática. Mantener sin definir el número de hebras, anatomía facial, material y tamaño en píxeles. Ver [Anatomía y proporciones](37-spaghetti-anatomy-proportions.md). |
+| P-041 | Rostro y expresiones de Spaghetti 2D | LEGACY 2D — REFERENCIA | Comparar rostro simple y expresivo, ojos pequeños y rostro integrado entre hebras. Recomendar probar dos ojos ovalados y una boca pequeña; limitar la producción a neutral y ataque, dejando daño y victoria como opcionales. Ver [Rostro y expresiones](38-spaghetti-face-and-expressions.md). |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -79,7 +81,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 |---|---|---|---|
 | T-001 | Motor | DECIDIDO para el prototipo web | Three.js, dentro de React + TypeScript + Vite. Revalidar solo si una limitación concreta aparece durante la implementación. |
 | T-002 | Plataforma | DECIDIDO para el prototipo | Web, alojado en GitHub Pages; escritorio como objetivo inicial de pruebas y adaptación táctil a validar. |
-| T-003 | Resolución interna | NO APLICA COMO REGLA DE PIXEL ART | Definir dimensiones del viewport, relación de aspecto y escala de cámara 3D según la escena. |
+| T-003 | Viewport y cámara | PENDIENTE DE VALIDAR EN 3D | Definir dimensiones, relación de aspecto, proyección, escala y distancia según las escenas de combate y exploración. |
 | T-004 | Persistencia | PENDIENTE | El prototipo puede no necesitar guardado; el MVP puede usar almacenamiento local mínimo. |
 | T-005 | Audio | PENDIENTE | Definir herramientas, formatos y licencias de recursos. |
 
@@ -164,7 +166,7 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se proponen misiones breves de combate, recolección, entrega, interacción y descubrimiento.
 - Se propone comenzar con una sola misión opcional activa y sin misiones temporizadas.
 - Se propone una estructura de mundo con Ciudad del Caldero como centro y regiones conectadas por rutas.
-- Se recomienda explorar mediante zonas 2D compactas y transiciones, en lugar de construir un mundo abierto continuo.
+- La propuesta inicial de zonas 2D compactas queda como antecedente; debe reinterpretarse mediante áreas conectadas en 3D.
 - Se define una primera excursión regional propuesta por las Tierras de Trigo, conectando Ciudad del Caldero, Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento.
 - Se propone a Bruno Trigal como NPC principal de la excursión y "La pieza del molino" como primer encargo regional de prueba.
 - Se limita la prueba a una criatura regional ya existente, un secreto ambiental y un atajo como recompensa; no se amplía el MVP de combate.
@@ -272,7 +274,7 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 ### 2026-12-27 — Sprite Factory multiestilo
 - Se amplía DENTOPIA Asset Studio con una sección Sprite Factory para producir conceptos de sprites 2D desde prompts construidos con la ficha de Character Workshop y las reglas documentadas de identidad.
 - Se incorpora un preset guiado de Spaghetti con información de los documentos 35–42 y paleta dorada provisional en Palette Manager.
-- Se habilitan ocho direcciones visuales para comparación; Pixel Art moderno sigue siendo la dirección artística vigente y las demás opciones son estudios experimentales.
+- Se habilitaron ocho direcciones visuales para comparar en la etapa 2D; esa dirección dejó de estar vigente al adoptarse 3D estilizado.
 - Se integran proveedores opcionales: AI Horde sin clave con workers voluntarios, Pollinations Classic sin clave en modo best effort y Cloudflare Workers AI con token propio y cuota gratuita diaria.
 - Se registran límites: resultados como Concept, ausencia de referencia visual adjunta automáticamente, transparencia no garantizada, colas/cuotas/caídas posibles y revisión manual de licencias.
 - Se mantiene la restricción de USD 0: no se habilitan proveedores que requieran consumo pago ni se guardan tokens personales en IndexedDB o backups.
@@ -283,7 +285,7 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se incorporan las tres paletas candidatas A/B/C del documento 40 a Palette Manager, con sus seis valores HEX provisionales.
 - Cada generación conserva en metadatos la silueta, rostro, material, paleta, pose, estilo y proveedor elegidos.
 - Se refuerza la protección de identidad: un concepto vinculado a otro personaje no puede asociarse accidentalmente a una ficha distinta.
-- Se mantiene Pixel Art moderno como dirección vigente; los otros estilos y todas las variantes de Spaghetti siguen siendo estudios no aprobados.
+- En esa etapa se mantenía Pixel Art moderno; la decisión posterior del 27/12/2026 lo reemplaza por 3D estilizado. Las variantes de Spaghetti aún requieren revisión.
 
 
 ### 2026-12-27 — Sprite Factory Batch Production Center
@@ -296,3 +298,13 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Sprite Lab puede incorporar candidatos individuales y exportar un ZIP con PNG individuales, spritesheet horizontal de una fila y frames.json con coordenadas/alineación.
 - Se refuerza que solo Runware recibe la imagen maestra como referencia en esta versión; los otros motores principales usan prompt textual y no garantizan identidad exacta. No se aprueba una imagen de IA automáticamente.
 - Se documentan las distintas condiciones de gratuidad: AI Horde depende de workers voluntarios, Cloudflare de su cuota diaria, NVIDIA NIM es Preview sujeto a habilitación, Pollinations Classic es legado experimental y Runware puede generar cargos.
+
+
+### 2026-12-27 — Cambio oficial a 3D y primer Model Studio
+- Se reemplaza la dirección activa de pixel art por 3D estilizado, colorido y de aspecto artesanal.
+- Se decide trabajar los modelos principales de a uno, con varias variantes por personaje, historial permanente de iteraciones y aprobación humana.
+- Se elige React + TypeScript + Vite + Three.js para el prototipo web y GitHub Pages como alojamiento estático.
+- Se crea DENTOPIA 3D Model Studio en `public/model-studio/`, con geometría procedural editable de Spaghetti, comparador A/B/C, controles de forma y material, versiones, checklist, exportación GLB, captura PNG y backup JSON.
+- Se conserva el antiguo Asset Studio 2D para recuperar proyectos, sprites y documentos previos; deja de ser la herramienta activa de producción.
+- Se mantiene a Spaghetti Monster gigante como jefe extradimensional futuro, independiente del protagonista jugable Spaghetti.
+- Se define el orden inicial: Spaghetti, Soldado Tomate, prueba de cámara y escala conjunta, y recién entonces integración con el combate 3D.
