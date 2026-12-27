@@ -2176,6 +2176,7 @@
       }
       else if(action==="factory-start-batch"||action==="factory-generate")await startSpriteFactoryBatch();
       else if(action==="factory-select-all-styles"){spriteFactoryBatchStyles=SPRITE_FACTORY_STYLES.map(s=>s.key);render();}
+      else if(action==="factory-select-all-poses"){spriteFactoryBatchPoses=Object.keys(SPRITE_FACTORY_POSES);render();}
       else if(action==="factory-select-all-providers"){
         spriteFactoryBatchProviders=["aihorde","pollinations","cloudflare","runware","nvidia"];
         $("[data-factory-provider]").forEach(input=>input.checked=true);
@@ -2341,7 +2342,15 @@
     if(event.target.id==="factory-face"){spriteFactoryFace=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-material"){spriteFactoryMaterial=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-palette"){spriteFactoryPaletteId=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
-    if(event.target.id==="factory-pose"){spriteFactoryPose=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.matches("[data-factory-pose]")){
+      const key=event.target.dataset.factoryPose;
+      if(event.target.checked&&!spriteFactoryBatchPoses.includes(key))spriteFactoryBatchPoses.push(key);
+      else spriteFactoryBatchPoses=spriteFactoryBatchPoses.filter(x=>x!==key);
+      if(!spriteFactoryBatchPoses.length){spriteFactoryBatchPoses=["neutral"];const neutral=$('[data-factory-pose="neutral"]');if(neutral)neutral.checked=true;}
+      spriteFactoryPose=spriteFactoryBatchPoses[0];
+      const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();
+      updateSpriteFactoryBatchEstimate();
+    }
     if(event.target.id==="factory-reference"){spriteFactoryReferenceAssetId=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-size"){spriteFactorySize=event.target.value;}
     if(event.target.id==="factory-batch-count"){spriteFactoryBatchCount=Math.max(1,Math.min(20,Number(event.target.value)||4));updateSpriteFactoryBatchEstimate();}
