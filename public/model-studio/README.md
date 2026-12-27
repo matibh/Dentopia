@@ -12,7 +12,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 
 - Visor 3D interactivo con rotación, zoom, grilla y vista de silueta.
 - Cuatro variantes comparables: A — Nudo vertical, B — Haz suelto y C — Espiral enrollada (conservadas); D — Nido de hebras (nueva construcción independiente).
-- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, brazos, rugosidad y colores.
+- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, separación, brazos, tamaño de boca (solo D), rugosidad y colores.
 - Guardado local de las variantes y sus versiones.
 - Historial que conserva cada iteración y permite volver a una versión anterior.
 - Comparación lado a lado con cámara e iluminación equivalentes.
