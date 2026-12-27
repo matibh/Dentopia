@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 1.2  
+**Versión:** 1.3  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -60,6 +60,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-029 | Primera región explorable | PROPUESTA | Probar primero una excursión compacta desde Ciudad del Caldero hacia las Tierras de Trigo: Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Usar a Bruno Trigal, una misión breve, un encuentro visible y un atajo como cambio del mundo. Esta expansión queda después de validar el combate del MVP. Ver [Primera región explorable: Tierras de Trigo](27-first-playable-region-wheatlands.md). |
 | P-030 | Planos de la primera región | PROPUESTA | Usar cuatro pantallas de cámara fija con una grilla lógica provisional de 24×14 para bloquear Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Registrar coordenadas, colisiones y transiciones; no fijar aún resolución, tamaño de tile ni cámara global. Ver [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md). |
 | P-031 | Tileset de Tierras de Trigo | PROPUESTA | Producir un kit modular de suelo, caminos, cultivos, cercos, vegetación, props, edificios y objetos interactivos, con colisiones y estados visuales separados. Reutilizar piezas y prefabs; mantener pendientes resolución, tamaño de tile y formato de exportación. Ver [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). |
+| P-032 | Guía visual de Tierras de Trigo | PROPUESTA | Usar una paleta regional HEX, perspectiva superior 3/4, luz desde arriba a la izquierda y escala relativa consistente. Validar los colores dentro de una escena antes de declararlos definitivos. Ver [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md). |
+| P-033 | DENTOPIA Asset Studio | PROPUESTA | Diseñar una herramienta web estática y local-first para crear, importar, corregir, catalogar, aprobar y exportar todos los assets. Presupuesto objetivo USD 0; generación externa mediante prompts/importación inicialmente, sin depender de APIs pagas ni guardar claves en frontend público. Ver [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md). |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -107,6 +109,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 18. ¿Las Tierras de Trigo son la mejor primera región exterior para validar la exploración?
 19. ¿La grilla lógica 24×14 y las cuatro pantallas fijas resultan cómodas al probar el blockout?
 20. ¿El kit modular mantiene variedad visual suficiente sin producir demasiadas piezas?
+21. ¿La paleta regional comunica bien las Tierras de Trigo y mantiene contraste suficiente a tamaño real?
+22. ¿El flujo local-first del Asset Studio cubre el ciclo de producción sin backend ni API paga?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -166,3 +170,9 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se separan las capas visuales y la colisión, y se definen variantes cerradas/abiertas para los portones.
 - Se propone animar las aspas del molino con pocas orientaciones de imagen y cambios programados.
 - Se mantiene pendiente el tamaño de tile en píxeles y el formato final de exportación.
+
+### 2026-12-27 — Guía visual y Asset Studio
+- Se propone una paleta regional HEX con familias separadas para cielo, pasto, trigo, tierra, madera, piedra, metal y harina.
+- Se recomienda perspectiva superior 3/4 y luz principal desde arriba a la izquierda.
+- Se diseña DENTOPIA Asset Studio como herramienta web local-first para todo el ciclo de assets.
+- Se propone un MVP sin backend ni APIs pagas obligatorias, con briefs, prompts, editor de píxeles, biblioteca, revisión, tilesets y exportación ZIP.
