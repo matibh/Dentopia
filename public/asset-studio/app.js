@@ -1514,7 +1514,7 @@
           '<div class="provider-credential-section"><strong>Cloudflare Workers AI</strong>'+cloudflareFields+'</div>'+
           '<div class="provider-credential-section"><strong>Runware · FLUX 3 Image Klein</strong>'+runwareFields+'</div>'+
           '<div class="provider-credential-section"><strong>NVIDIA NIM · FLUX 3 Image Klein Preview</strong>'+nvidiaFields+'</div>'+
-          '<div class="provider-credential-section"><strong>AI Horde · modelos disponibles</strong><div class="heading-actions"><select class="select" id="factory-horde-model">'+hordeOptions+'</select><small class="small-text">'+esc(spriteFactoryHordeStatus)+'</small></div></div>'+
+          '<div class="provider-credential-section"><strong>AI Horde · prioridad y modelos</strong><div class="form-group"><label class="field-label">API key gratuita (opcional)</label><input class="field" id="factory-horde-key" type="password" autocomplete="off" value="'+esc(spriteFactoryHordeApiKey)+'" placeholder="Dejar vacío para usar modo anónimo"><small class="small-text">El modo anónimo tiene menor prioridad. Una cuenta gratuita de AI Horde puede darte una key con mejor prioridad. La key queda solo en memoria de esta pestaña.</small></div><div class="heading-actions" style="margin-top:9px"><select class="select" id="factory-horde-model">'+hordeOptions+'</select><small class="small-text">'+esc(spriteFactoryHordeStatus)+'</small></div></div>'+
           '<div class="notice" style="margin-top:12px">Los proveedores no tienen la misma política de gratuidad: AI Horde es gratuito pero puede tener una cola enorme; Cloudflare tiene cuota gratuita diaria; Runware puede consumir créditos; Pollinations Classic es un fallback legado no garantizado.</div>'+
         '</div></section>'+
         '<section class="panel"><div class="panel-head"><div><h3>05 · Referencia visual y cantidad</h3><p>Elegí una imagen existente para fijar la identidad cuando el proveedor lo soporte.</p></div><span class="pill blue">REFERENCE LOCK</span></div><div class="panel-body"><div class="form-grid">'+
@@ -1539,7 +1539,7 @@
     spriteFactoryHordeStatus="Consultando modelos con workers activos…";
     const status=$("#factory-status");if(status)status.textContent=spriteFactoryHordeStatus;
     try{
-      const response=await fetch("https://aihorde.net/api/v2/status/models",{method:"GET",headers:{"Client-Agent":"DENTOPIA-Asset-Studio:0.3:https://github.com/matibh/Dentopia"},cache:"no-store"});
+      const response=await fetch("https://aihorde.net/api/v2/status/models",{method:"GET",headers:{"apikey":spriteFactoryHordeApiKey.trim()||"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.4:https://github.com/matibh/Dentopia"},cache:"no-store"});
       if(!response.ok)throw new Error("AI Horde respondió "+response.status);
       const data=await response.json();
       spriteFactoryHordeModels=Array.isArray(data)?data.filter(m=>Number(m.count)>0).sort((a,b)=>Number(b.count)-Number(a.count)).slice(0,80):[];
@@ -2359,6 +2359,7 @@
     if(event.target.id==="factory-cf-token")spriteFactoryCloudflareToken=event.target.value;
     if(event.target.id==="factory-runware-key")spriteFactoryRunwareApiKey=event.target.value;
     if(event.target.id==="factory-nvidia-key")spriteFactoryNvidiaApiKey=event.target.value;
+    if(event.target.id==="factory-horde-key")spriteFactoryHordeApiKey=event.target.value;
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
     if(event.target.id==="library-search"){
       libraryQuery=event.target.value;
