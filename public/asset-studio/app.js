@@ -1290,7 +1290,7 @@
   }
   async function startSpriteFactoryBatch() {
     if(spriteFactoryBatchRunner){toast("Ya hay un lote en ejecución.",true);return;}
-    const providers=$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
+    const providers=$$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
     const styles=spriteFactoryBatchStyles.length?spriteFactoryBatchStyles:[spriteFactoryStyleId];
     const count=Math.max(1,Math.min(20,Number($("#factory-batch-count")?.value)||4));
     if(!providers.length){toast("Seleccioná al menos un proveedor.",true);return;}
