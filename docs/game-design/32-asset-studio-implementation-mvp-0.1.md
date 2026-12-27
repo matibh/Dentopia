@@ -53,6 +53,7 @@ La app no se conecta a servicios externos, no transmite archivos y no necesita c
 - Deshacer/rehacer con historial limitado.
 - Importación de imagen, edición sobre el lienzo y guardado como PNG en la biblioteca.
 - Exportación PNG.
+- Procesador Pixel Art: redimensionado con vecino más cercano, reducción de resolución y cuantización al color más cercano de una paleta del proyecto, conservando transparencia. Undo/Redo restaura también las dimensiones anteriores.
 
 ### Palette Manager
 - Paletas iniciales Dentopia Core y Tierras de Trigo.
@@ -99,7 +100,7 @@ No incluir tokens personales ni claves secretas en archivos públicos. El Studio
 
 El MVP 0.1 ofrece un flujo de producción real, pero todavía no equivale a todas las funciones de un editor profesional:
 
-- Pixel Editor de una sola capa; no hay sistema de capas múltiples, máscaras o selección avanzada.
+- Pixel Editor de una sola capa; no hay sistema de capas múltiples, máscaras o selección avanzada. El Pixel Art Processor es una aproximación automática que necesita corrección manual; no reemplaza el dibujo o limpieza profesional.
 - No hay herramientas avanzadas de recorte, cuantización de paleta ni limpieza automática de pixel art.
 - Sprite Lab es una tira simple; no tiene timeline por capas, onion skin, eventos ni animación avanzada.
 - Tileset & Maps es un compositor de blockout; faltan autotiling, atlas de tiles, prefabs editables y máscaras de colisión detalladas.
