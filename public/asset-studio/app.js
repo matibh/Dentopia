@@ -312,7 +312,6 @@
     view.width=editorDoc.width;view.height=editorDoc.height;
     const ctx=view.getContext("2d");ctx.clearRect(0,0,view.width,view.height);ctx.drawImage(editorDoc,0,0);
     view.style.setProperty("--pixel-w",String(view.width));view.style.setProperty("--pixel-h",String(view.height));
-    view.style.width=(editorDoc.width*displayScale)+"px";view.style.height=(editorDoc.height*displayScale)+"px";
     const displayScale=Math.max(1,Math.floor(Math.min(560/editorDoc.width,560/editorDoc.height,12)));
     view.style.width=(editorDoc.width*displayScale)+"px";view.style.height=(editorDoc.height*displayScale)+"px";view.style.setProperty("--pixel-size",displayScale+"px");
     view.parentElement.classList.toggle("grid-on",editorGrid);
