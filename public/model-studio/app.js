@@ -33,6 +33,16 @@ const VARIANTS = {
       armLength: 0.82, roughness: 0.35,
       baseColor: "#e9ba62", lightColor: "#f9df98", shadowColor: "#b77a39"
     }
+  },
+  "noodle-nest": {
+    letter: "D", name: "Nido de hebras", label: "D · NIDO DE HEBRAS",
+    description: "Nueva construcción: fideos largos, redondos y separados, con ojos expresivos y boca de caricatura 3D.",
+    params: {
+      width: 0.66, height: 1.62, strands: 9, strandRadius: 0.058,
+      twist: 1.35, looseness: 0.25, eyeSize: 1.24, eyeSpread: 0.185,
+      armLength: 0.88, roughness: 0.3,
+      baseColor: "#e9b84f", lightColor: "#ffe08a", shadowColor: "#b8752b"
+    }
   }
 };
 
@@ -191,6 +201,7 @@ function point(x, y, z) { return new THREE.Vector3(x, y, z); }
 
 function buildSpaghetti(params, variantKey, forceColorMode = null) {
   const silhouette = forceColorMode === "silhouette" || (forceColorMode === null && silhouetteMode);
+  if (variantKey === "noodle-nest") return buildSpaghettiNoodleNest(params, silhouette);
   const root = new THREE.Group();
   root.name = "Spaghetti";
   root.userData.characterId = "spaghetti";
@@ -324,6 +335,231 @@ function buildSpaghetti(params, variantKey, forceColorMode = null) {
   addTube(body, smilePoints, 0.018, darkMat, 16, 7);
 
   root.position.y = 0.0;
+  return root;
+}
+
+function taperedNoodleGeometry(points, radius, segments = 72, radialSegments = 12) {
+  const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+  const frames = curve.computeFrenetFrames(segments, false);
+  const positions = [];
+  const indices = [];
+  const ringSize = radialSegments + 1;
+
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const fade = Math.min(1, t / 0.12, (1 - t) / 0.12);
+    const taper = 0.22 + 0.78 * THREE.MathUtils.smoothstep(fade, 0, 1);
+    const localRadius = radius * taper;
+    const center = curve.getPointAt(t);
+    for (let j = 0; j <= radialSegments; j++) {
+      const angle = (j / radialSegments) * Math.PI * 2;
+      const normal = frames.normals[i].clone().multiplyScalar(Math.cos(angle));
+      const binormal = frames.binormals[i].clone().multiplyScalar(Math.sin(angle));
+      const vertex = center.clone().addScaledVector(normal, localRadius).addScaledVector(binormal, localRadius);
+      positions.push(vertex.x, vertex.y, vertex.z);
+    }
+  }
+
+  for (let i = 0; i < segments; i++) {
+    for (let j = 0; j < radialSegments; j++) {
+      const a = i * ringSize + j;
+      const b = a + ringSize;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+
+  const startCenter = positions.length / 3;
+  const start = curve.getPointAt(0);
+  positions.push(start.x, start.y, start.z);
+  const endCenter = positions.length / 3;
+  const end = curve.getPointAt(1);
+  positions.push(end.x, end.y, end.z);
+  for (let j = 0; j < radialSegments; j++) {
+    indices.push(startCenter, j + 1, j);
+    const last = segments * ringSize + j;
+    indices.push(endCenter, last, last + 1);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function addNoodle(parent, points, radius, material, name, segments = 72) {
+  const mesh = addMesh(parent, taperedNoodleGeometry(points, radius, segments, 12), material);
+  mesh.name = name;
+  return mesh;
+}
+
+function buildSpaghettiNoodleNest(params, silhouette = false) {
+  const root = new THREE.Group();
+  root.name = "Spaghetti · Noodle Nest D";
+  root.userData.characterId = "spaghetti";
+  root.userData.assetType = "playable-character";
+  root.userData.designVariant = "D · Nido de hebras";
+  const body = new THREE.Group();
+  body.name = "Individual spaghetti strands";
+  root.add(body);
+
+  const baseMat = materialFor(params.baseColor, params, silhouette, Math.max(0.2, params.roughness));
+  const lightMat = materialFor(params.lightColor, params, silhouette, Math.max(0.16, params.roughness - 0.08));
+  const shadeMat = materialFor(params.shadowColor, params, silhouette, Math.min(0.95, params.roughness + 0.18));
+  const coreMat = materialFor(params.shadowColor, params, silhouette, 0.62);
+  const scleraMat = materialFor("#fff8e9", params, silhouette, 0.18);
+  const irisMat = materialFor("#80502b", params, silhouette, 0.22);
+  const irisRingMat = materialFor("#c68b46", params, silhouette, 0.3);
+  const pupilMat = materialFor("#211711", params, silhouette, 0.12);
+  const glintMat = materialFor("#ffffff", params, silhouette, 0.06);
+  const mouthMat = materialFor("#381a1c", params, silhouette, 0.56);
+  const toothMat = materialFor("#fff4df", params, silhouette, 0.2);
+  const tongueMat = materialFor("#e66f78", params, silhouette, 0.28);
+  const lidMat = materialFor(params.shadowColor, params, silhouette, 0.38);
+
+  // A very small inner cushion supports the strands; the visible anatomy is made from separate noodles.
+  addMesh(body, new THREE.SphereGeometry(0.5, 36, 28), coreMat, [0, 1.0, 0], [
+    params.width * 0.47, params.height * 0.43, params.width * 0.34
+  ]).name = "Subtle inner noodle bundle";
+
+  // Each strand is a separate, rounded and slightly tapered noodle, not a thick cable or a solid torso.
+  const strandCount = Math.max(7, Math.round(params.strands));
+  const turns = 0.18 + params.twist * 0.22;
+  for (let i = 0; i < strandCount; i++) {
+    const phase = (i / strandCount) * Math.PI * 2 + Math.PI / strandCount;
+    const points = [];
+    for (let j = 0; j <= 64; j++) {
+      const t = j / 64;
+      const angle = phase + t * turns * Math.PI * 2;
+      const rx = params.width * (0.43 + 0.035 * Math.sin(t * Math.PI * 4 + phase));
+      const rz = params.width * (0.36 + 0.025 * Math.cos(t * Math.PI * 3 + phase));
+      const x = Math.sin(angle) * rx + 0.025 * Math.sin(t * Math.PI * 5 + phase);
+      const z = Math.cos(angle) * rz;
+      const y = 0.23 + t * params.height + 0.025 * Math.sin(t * Math.PI * 5 + phase);
+      points.push(point(x, y, z));
+    }
+    const strandMat = i % 5 === 0 ? shadeMat : i % 3 === 0 ? lightMat : baseMat;
+    const noodleRadius = params.strandRadius * (0.68 + (i % 3) * 0.055);
+    addNoodle(body, points, noodleRadius, strandMat, "Spaghetti strand " + String(i + 1).padStart(2, "0"), 76);
+  }
+
+  // A few unmistakable curled noodle tips make the ends of the spaghetti visible in silhouette.
+  const curlCount = 4;
+  for (let i = 0; i < curlCount; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const front = i < 2 ? 1 : -1;
+    const y = i % 2 === 0 ? 1.62 : 0.55;
+    const x = side * params.width * (0.38 + (i % 3) * 0.035);
+    const z = front * params.width * 0.22;
+    const points = [
+      point(x, y + 0.18, z - 0.04),
+      point(side * (Math.abs(x) + 0.15), y + 0.22, z + 0.04),
+      point(side * (Math.abs(x) + 0.22), y + 0.08, z + 0.12),
+      point(side * (Math.abs(x) + 0.11), y - 0.02, z + 0.16),
+      point(side * (Math.abs(x) + 0.04), y + 0.06, z + 0.18)
+    ];
+    addNoodle(body, points, params.strandRadius * 0.66, i % 2 ? lightMat : baseMat, "Loose curled noodle tip " + (i + 1), 48);
+  }
+
+  // Two thin noodle-arms grow out of the bundle; their ends curl rather than forming mitten hands.
+  [-1, 1].forEach((side) => {
+    const reach = params.armLength;
+    const armPoints = [
+      point(side * params.width * 0.37, 0.94, 0.02),
+      point(side * (params.width * 0.62), 1.02, 0.12),
+      point(side * (params.width * 0.78 + reach * 0.12), 0.91, 0.22),
+      point(side * (params.width * 0.83 + reach * 0.2), 0.76, 0.25),
+      point(side * (params.width * 0.73 + reach * 0.2), 0.71, 0.28)
+    ];
+    addNoodle(body, armPoints, params.strandRadius * 0.62, baseMat, side < 0 ? "Left noodle arm" : "Right noodle arm", 48);
+  });
+
+  // Compact, curled supports are also built from pasta strands rather than human legs.
+  [-1, 1].forEach((side) => {
+    const footPoints = [
+      point(side * 0.12, 0.30, 0.02),
+      point(side * 0.17, 0.18, 0.13),
+      point(side * 0.29, 0.105, 0.22),
+      point(side * 0.39, 0.13, 0.18),
+      point(side * 0.35, 0.18, 0.14)
+    ];
+    addNoodle(body, footPoints, params.strandRadius * 0.74, lightMat, side < 0 ? "Left pasta support" : "Right pasta support", 40);
+  });
+
+  // The face sits on the front of the noodle bundle and has its own 3D depth.
+  const faceZ = params.width * 0.43 + 0.075;
+  const eyeY = 1.29;
+  [-1, 1].forEach((side) => {
+    const x = side * params.eyeSpread;
+    const eyeScale = params.eyeSize;
+    const eyeRadius = 0.135 * eyeScale;
+
+    // Soft golden sockets help the eyes feel embedded in the pasta.
+    addMesh(body, new THREE.SphereGeometry(eyeRadius * 1.12, 28, 22), shadeMat, [
+      x, eyeY, faceZ - 0.025
+    ], [1.08, 1.16, 0.55]).name = "Eye socket";
+
+    addMesh(body, new THREE.SphereGeometry(eyeRadius, 32, 24), scleraMat, [
+      x, eyeY, faceZ + 0.012
+    ], [0.92, 1.08, 0.68]).name = "Expressive white eyeball";
+
+    const irisX = x + 0.018;
+    const irisY = eyeY - 0.012;
+    const irisZ = faceZ + eyeRadius * 0.64;
+    addMesh(body, new THREE.SphereGeometry(eyeRadius * 0.62, 28, 20), irisRingMat, [
+      irisX, irisY, irisZ
+    ], [0.94, 1.0, 0.52]).name = "Iris outer ring";
+    addMesh(body, new THREE.SphereGeometry(eyeRadius * 0.49, 28, 20), irisMat, [
+      irisX, irisY, irisZ + 0.012
+    ], [0.94, 1.0, 0.55]).name = "Iris";
+    addMesh(body, new THREE.SphereGeometry(eyeRadius * 0.29, 24, 18), pupilMat, [
+      irisX + 0.012, irisY + 0.005, irisZ + 0.027
+    ], [0.9, 1.05, 0.58]).name = "Pupil";
+    addMesh(body, new THREE.SphereGeometry(eyeRadius * 0.13, 16, 12), glintMat, [
+      irisX - 0.025, irisY + 0.042, irisZ + 0.046
+    ], [1, 1, 0.7]).name = "Main eye highlight";
+    addMesh(body, new THREE.SphereGeometry(eyeRadius * 0.065, 12, 10), glintMat, [
+      irisX + 0.032, irisY - 0.025, irisZ + 0.047
+    ], [1, 1, 0.7]).name = "Secondary eye highlight";
+
+    const lidPoints = [
+      point(x - eyeRadius * 0.94, eyeY + eyeRadius * 0.25, faceZ + 0.075),
+      point(x - eyeRadius * 0.55, eyeY + eyeRadius * 0.82, faceZ + 0.092),
+      point(x + eyeRadius * 0.18, eyeY + eyeRadius * 0.92, faceZ + 0.092),
+      point(x + eyeRadius * 0.86, eyeY + eyeRadius * 0.3, faceZ + 0.075)
+    ];
+    addTube(body, lidPoints, 0.022 * eyeScale, lidMat, 28, 8).name = "Upper eyelid";
+  });
+
+  // An open, smiling mouth: dark cavity, soft lip edge, two front teeth and a small tongue.
+  const mouthY = 0.96;
+  const mouthZ = faceZ + 0.11;
+  addMesh(body, new THREE.SphereGeometry(1, 32, 24), mouthMat, [
+    0, mouthY, mouthZ
+  ], [0.165, 0.105, 0.045]).name = "Mouth cavity";
+
+  const lipPoints = [];
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    lipPoints.push(point(
+      Math.cos(a) * 0.17,
+      mouthY + Math.sin(a) * 0.108,
+      mouthZ + 0.018
+    ));
+  }
+  const lipCurve = new THREE.CatmullRomCurve3(lipPoints, true, "centripetal");
+  addMesh(body, new THREE.TubeGeometry(lipCurve, 48, 0.014, 8, true), lidMat).name = "Soft mouth rim";
+
+  [-1, 1].forEach((side) => {
+    addMesh(body, new THREE.SphereGeometry(1, 18, 14), toothMat, [
+      side * 0.047, mouthY + 0.046, mouthZ + 0.055
+    ], [0.043, 0.043, 0.022]).name = "Small front tooth";
+  });
+  addMesh(body, new THREE.SphereGeometry(1, 20, 14), tongueMat, [
+    0, mouthY - 0.057, mouthZ + 0.053
+  ], [0.073, 0.028, 0.022]).name = "Tongue";
+
+  root.position.y = 0;
   return root;
 }
 
