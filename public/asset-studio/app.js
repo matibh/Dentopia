@@ -1083,7 +1083,7 @@
     if(!character||!asset){toast("Elegí una ficha real de Character Workshop antes de vincular el asset.",true);return;}
     if(kind==="master"){
       character.masterAssetId=asset.id;
-      if(character.status==="approved")character.status="revision";
+      if(character.status==="approved"){character.status="revision";delete character.approvedAt;}
       character.updatedAt=now();character.version=(character.version||1)+1;
       asset.tags=[...new Set([...(asset.tags||[]),"character-master-candidate",character.id])];
       asset.characterId=character.id;
