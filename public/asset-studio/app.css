@@ -227,3 +227,12 @@
   .provider-credential-section summary span{width:100%;margin-left:0;text-align:left}
   .batch-monitor-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.factory-specialist-panel { margin-top: 18px; }
+.specialist-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 16px; }
+.specialist-action-card { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:16px; border:1px solid var(--border, #d8dce4); border-radius:14px; background:var(--panel-soft, rgba(127,127,127,.05)); }
+.specialist-action-card strong { font-size:14px; }
+.specialist-action-card p { margin:0; color:var(--muted, #77808d); font-size:13px; line-height:1.5; }
+.specialist-action-card .heading-actions { margin-top:auto; flex-wrap:wrap; }
+#factory-specialist-status { min-width:0; }
+@media (max-width: 760px) { .specialist-actions { grid-template-columns:1fr; } .specialist-action-card .btn { width:100%; } }

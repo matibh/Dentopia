@@ -84,6 +84,8 @@
   let spriteFactoryNvidiaApiKey = ""; // Solo memoria de esta pestaña.
   let spriteFactoryPollinationsLastRequestAt = 0;
   let spriteFactoryPollinationsApiKey = ""; // Solo memoria de esta pestaña; nunca persistir.
+  let spriteFactoryProxyUrl = localStorage.getItem("dentopia-sprite-proxy-url") || "";
+  let spriteFactoryProxyStatus = "Conectá el Worker seguro para habilitar SpriteAI y Sprite Fusion.";
   let spriteFactoryBatch = null;
   let spriteFactoryBatchPaused = false;
   let spriteFactoryBatchCancelled = false;
@@ -1539,6 +1541,13 @@
           '<div class="factory-generation-bar"><div><strong>¿Todo listo?</strong><small>Los motores seleccionados trabajan en paralelo. Mantené esta pestaña abierta para ver el avance.</small></div><button class="btn primary" data-action="factory-start-batch">✦ Generar lote</button></div>'+
         '</div></section></section>'+
         '<section class="panel factory-batch-panel"><div class="panel-head"><div><h3>06 · Lotes en marcha</h3><p>Acá vas a ver qué motor está trabajando, cuánto lleva, qué falta y cuántas imágenes se guardaron.</p></div><span class="pill blue">LIVE MONITOR</span></div><div class="panel-body"><div id="factory-batch-monitor">'+renderSpriteFactoryBatchMonitor()+'</div></div></section></div>'+
+      '<section class="panel factory-specialist-panel"><div class="panel-head"><div><h3>08 · Motores especializados de pixel art</h3><p>SpriteAI crea la identidad del personaje; Sprite Fusion explora y edita sprites usando una referencia visual.</p></div><span class="pill blue">PIXEL ART 32×32</span></div><div class="panel-body">'+
+          '<div class="notice">Las claves se guardan como Secrets en Cloudflare Worker. El navegador solo conoce la URL del Worker; nunca recibe las API keys de los proveedores.</div>'+
+          '<div class="form-grid"><div class="form-group full"><label class="field-label">URL del Worker seguro de DENTOPIA</label><input class="field" id="factory-proxy-url" value="'+esc(spriteFactoryProxyUrl)+'" placeholder="https://dentopia-sprite-proxy.tu-cuenta.workers.dev"><small class="small-text">Desplegá el Worker incluido en el repositorio y cargá allí SPRITEAI_API_KEY y SPRITE_FUSION_API_KEY como Secrets.</small></div></div>'+
+          '<div class="heading-actions" style="margin:12px 0"><button class="btn small" data-action="factory-check-proxy">Verificar conexión</button><span class="small-text" id="factory-specialist-status">'+esc(spriteFactoryProxyStatus)+'</span></div>'+
+          '<div class="specialist-actions"><div class="specialist-action-card"><strong>SpriteAI · identidad del personaje</strong><p>Genera cuatro alternativas de Spaghetti con pixel art real de 32 px. Consulta el precio antes de generar.</p><button class="btn primary" data-action="factory-spriteai-generate">✦ Generar 4 candidatos con SpriteAI</button></div>'+
+          '<div class="specialist-action-card"><strong>Sprite Fusion · exploración y poses</strong><p>Genera doce candidatos Neutral o edita la referencia seleccionada para crear una pose Attack conservando el diseño.</p><div class="heading-actions"><button class="btn primary" data-action="factory-spritefusion-generate">✦ Generar 12 candidatos</button><button class="btn" data-action="factory-spritefusion-attack">↗ Crear Attack desde referencia</button></div></div></div>'+
+        '</div></section>'+
       '<section class="panel factory-history"><div class="panel-head"><div><h3>07 · Candidatos generados</h3><p>Revisá las imágenes, elegí tus favoritas y enviá las seleccionadas al Character Workshop o al Sprite Lab.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section>';
   }
   function setSpriteFactoryStatus(message) {
@@ -1674,6 +1683,172 @@
     const artifact=data.artifacts?.[0];
     if(!artifact?.base64||artifact.finishReason==="ERROR"||artifact.finishReason==="CONTENT_FILTERED")throw new Error("NVIDIA NIM no generó imagen ("+(artifact?.finishReason||"sin resultado")+").");
     return {blob:spriteFactoryBlobFromBase64(artifact.base64,"image/jpeg"),provider:"NVIDIA NIM Preview",model:"black-forest-labs/flux-3-image-klein",seed,endpoint,requestId:""};
+  }
+
+  async function spriteFactoryProxyFetch(provider,path,options={}) {
+    const base=spriteFactoryProxyUrl.trim().replace(/\/$/,"");
+    if(!base)throw new Error("Configurá primero la URL del Worker seguro de DENTOPIA.");
+    const response=await fetch(base+"/"+provider+path,{method:options.method||"GET",headers:{"Content-Type":"application/json",...(options.headers||{})},body:options.body?JSON.stringify(options.body):undefined,cache:"no-store"});
+    if(!response.ok){
+      const raw=await response.text().catch(()=>"");
+      let detail=raw;try{const data=JSON.parse(raw);detail=data.error?.message||data.message||data.error||raw;}catch(_){}
+      throw new Error((provider==="spriteai"?"SpriteAI: ":"Sprite Fusion: ")+response.status+" · "+String(detail).slice(0,260));
+    }
+    return response;
+  }
+  async function spriteFactoryFetchMedia(url) {
+    const base=spriteFactoryProxyUrl.trim().replace(/\/+$/,"");
+    if(!base)throw new Error("Falta la URL del Worker seguro.");
+    const response=await fetch(base+"/media?url="+encodeURIComponent(url),{cache:"no-store"});
+    if(!response.ok)throw new Error("No se pudo descargar el archivo de imagen ("+response.status+").");
+    return response.blob();
+  }
+  async function checkSpriteFactoryProxy() {
+    spriteFactoryProxyStatus="Verificando conexión segura…";const el=$("#factory-specialist-status");if(el)el.textContent=spriteFactoryProxyStatus;
+    try{
+      const base=spriteFactoryProxyUrl.trim().replace(/\/$/,"");if(!base)throw new Error("Pegá la URL de tu Cloudflare Worker.");
+      const response=await fetch(base+"/health",{cache:"no-store"});
+      const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.message||"El Worker no respondió correctamente.");
+      spriteFactoryProxyStatus="Worker conectado · SpriteAI "+(data.providers?.spriteai?"configurado":"sin clave")+" · Sprite Fusion "+(data.providers?.spritefusion?"configurado":"sin clave")+".";
+      if(el)el.textContent=spriteFactoryProxyStatus;toast(spriteFactoryProxyStatus,!data.providers?.spriteai&&!data.providers?.spritefusion);
+      return data;
+    }catch(error){spriteFactoryProxyStatus=error.message||"No se pudo conectar con el Worker.";if(el)el.textContent=spriteFactoryProxyStatus;toast(spriteFactoryProxyStatus,true);throw error;}
+  }
+  function spriteFactoryShortSpecialistPrompt(poseKey) {
+    const character=spriteFactoryCharacter(),spaghetti=isSpaghettiFactoryCharacter(character);
+    const silhouette=SPAGHETTI_SILHOUETTES[spriteFactorySilhouette]||SPAGHETTI_SILHOUETTES["vertical-knot"];
+    const face=SPAGHETTI_FACES[spriteFactoryFace]||SPAGHETTI_FACES.expressive;
+    const material=SPAGHETTI_MATERIALS[spriteFactoryMaterial]||SPAGHETTI_MATERIALS["cooked-satin"];
+    const pose=SPRITE_FACTORY_POSES[poseKey||spriteFactoryPose]||SPRITE_FACTORY_POSES.neutral;
+    const palette=spriteFactoryPalette(character);
+    const text=[
+      "Create one full-body 2D game sprite of "+character.name+".",
+      spaghetti?"A living creature made entirely from grouped long spaghetti strands; pasta is its anatomy, never hair on a humanoid. "+silhouette.prompt+" "+face.prompt+" "+material.prompt:"Follow this exact character identity: "+(character.identity||"preserve the character design")+". Silhouette: "+(character.silhouette||"preserve existing proportions")+".",
+      "Pose: "+pose.description,
+      "Modern polished pixel art, true 32x32 pixel grid, crisp pixel clusters, limited colors, clean outline, no antialiasing, no blur, transparent or plain isolated background.",
+      "Front three-quarter view facing right. Full body centered and readable. No text, watermark, extra characters, spritesheet, grid or multiple views.",
+      "Strictly preserve the same anatomy and identity. Do not invent clothes, weapons, accessories or extra limbs.",
+      spaghetti?"This playable Spaghetti is NOT Spaghetti Monster. Never depict the gigantic extradimensional final boss.":""
+    ];
+    if(palette&&palette.colors)text.push("Color family: "+palette.colors.map(c=>c.hex).join(", ")+".");
+    if(spriteFactoryExtra.trim())text.push("Additional direction: "+spriteFactoryExtra.trim());
+    return text.filter(Boolean).join(" ").slice(0,990);
+  }
+  async function spriteFactorySaveExternalAsset(blob,meta) {
+    if(!blob||!blob.size)throw new Error("El proveedor devolvió una imagen vacía.");
+    if(blob.size>15*1024*1024)throw new Error("La imagen supera el límite de importación de 15 MB.");
+    const character=spriteFactoryCharacter(),style=SPRITE_FACTORY_STYLES.find(x=>x.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
+    const bitmap=await createImageBitmap(blob),dimensions={width:bitmap.width,height:bitmap.height};bitmap.close&&bitmap.close();
+    const id=await uniqueAssetId(character.name+"-"+(meta.poseKey||spriteFactoryPose)+"-"+meta.provider);
+    const characterId=characters.some(c=>c.id===spriteFactoryCharacterId)?spriteFactoryCharacterId:null;
+    const asset={
+      id,title:character.name+" · "+(meta.title||"Candidato")+" · "+(meta.providerLabel||meta.provider),
+      category:characterCategory(character),region:character.region||"global",status:"concept",
+      description:"Sprite Factory · proveedor especializado "+meta.providerLabel+". Estudio experimental; no representa una decisión aprobada del diseño.",
+      prompt:meta.prompt||spriteFactoryShortSpecialistPrompt(meta.poseKey||spriteFactoryPose),
+      paletteId:spriteFactoryPalette(character)?.id||character.paletteId||"",
+      tags:["sprite-factory","ai-generated","concept","provider-"+meta.provider,"pose-"+(meta.poseKey||spriteFactoryPose),"character-"+slug(character.name),"specialist-api"],
+      characterId,poseKey:meta.poseKey||spriteFactoryPose,styleKey:spriteFactoryStyleId,providerKey:meta.provider,
+      silhouetteKey:isSpaghettiFactoryCharacter(character)?spriteFactorySilhouette:"",
+      faceKey:isSpaghettiFactoryCharacter(character)?spriteFactoryFace:"",
+      materialKey:isSpaghettiFactoryCharacter(character)?spriteFactoryMaterial:"",
+      paletteKey:spriteFactoryPalette(character)?.id||"",image:blob,dimensions,
+      source:{kind:"ai-generated",tool:meta.providerLabel,model:meta.model||"provider-managed",endpoint:meta.endpoint||"",requestId:meta.requestId||"",externalAssetId:meta.externalAssetId||"",spriteAiCharacterId:meta.spriteAiCharacterId||"",lookId:meta.lookId||"",candidateIndex:meta.candidateIndex??null,license:"Revisar condiciones y licencia del proveedor antes de uso comercial.",prompt:meta.prompt||"",generatedAt:now()},
+      checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
+      reviewNotes:"Concepto generado por API especializada. Revisar identidad, silueta, tamaño real, transparencia, paleta y licencia antes de aprobar.",
+      createdAt:now(),updatedAt:now(),version:1
+    };
+    await storeRequest("assets","put",asset);return asset;
+  }
+  function spriteFactoryCollectImageEntries(value,entries=[],seen=new Set()) {
+    if(!value||typeof value!=="object"||seen.has(value))return entries;seen.add(value);
+    if(Array.isArray(value)){value.forEach(item=>spriteFactoryCollectImageEntries(item,entries,seen));return entries;}
+    const urlKeys=["url","src","imageUrl","image_url","assetUrl","fileUrl","downloadUrl","previewUrl"];
+    for(const key of urlKeys){const url=value[key];if(typeof url==="string"&&/^https:\/\//i.test(url)&&/\.(png|jpe?g|webp|gif)(?:[?#]|$)/i.test(url))entries.push({url,lookId:value.look||value.lookId||value.id||""});}
+    Object.values(value).forEach(item=>spriteFactoryCollectImageEntries(item,entries,seen));return entries;
+  }
+  async function runSpriteAiCandidates() {
+    if(spriteFactoryBusy)return;
+    const prompt=spriteFactoryShortSpecialistPrompt("neutral");
+    const base={name:spriteFactoryCharacter().name||"Spaghetti",words:prompt,style:"pixel",pixel_size:32,camera_angle:"auto",candidates:4,quality:"fast",dry_run:true};
+    spriteFactoryBusy=true;const button=$('[data-action="factory-spriteai-generate"]');if(button){button.disabled=true;button.textContent="Consultando precio…";}
+    try{
+      const quoteResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:base});
+      const quote=await quoteResponse.json();const credits=Number(quote.credits??quote.price?.credits??quote.estimate?.credits??quote.cost??6);
+      if(!confirm("SpriteAI va a crear 4 candidatos de Spaghetti en pixel art de 32 px. Precio estimado: "+credits+" créditos Fast. ¿Continuar?"))return;
+      if(button)button.textContent="Generando 4 candidatos…";
+      const payload={...base,dry_run:false,operation_id:uid(),max_credits:credits,wait_seconds:90};
+      const createResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:payload,headers:{"Idempotency-Key":payload.operation_id}});
+      const created=await createResponse.json();const characterId=created.id||created.character?.id;
+      const jobId=created.job?.id||created.id;
+      if(!characterId)throw new Error("SpriteAI no devolvió el ID del personaje.");
+      setSpriteFactoryStatus("SpriteAI creó el personaje "+characterId+". Esperando candidatos…");
+      let job=created.job||{};
+      for(let attempt=0;attempt<30&&jobId&&["queued","submitting","running","saving","processing"].includes(job.status);attempt++){
+        await new Promise(resolve=>setTimeout(resolve,3000));
+        const poll=await spriteFactoryProxyFetch("spriteai","/api/v1/jobs/"+encodeURIComponent(jobId));
+        job=await poll.json();
+        setSpriteFactoryStatus("SpriteAI · "+(job.status||"procesando")+" · consulta "+(attempt+1)+"/30");
+      }
+      if(job.status==="failed"||job.status==="cancelled"||job.status==="canceled")throw new Error(job.message||job.error?.message||"SpriteAI no pudo completar la generación.");
+      const detailResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters/"+encodeURIComponent(characterId)+"?detail=full");
+      const detail=await detailResponse.json();
+      let entries=spriteFactoryCollectImageEntries(detail);
+      if(!entries.length)entries=spriteFactoryCollectImageEntries(job);
+      entries=[...new Map(entries.map(item=>[item.url,item])).values()].slice(0,4);
+      if(!entries.length)throw new Error("SpriteAI terminó, pero no encontré URLs de imagen en la ficha. Revisá el personaje "+characterId+" en tu cuenta.");
+      let saved=0;
+      for(let i=0;i<entries.length;i++){
+        const imageBlob=await spriteFactoryFetchMedia(entries[i].url);
+        const asset=await spriteFactorySaveExternalAsset(imageBlob,{provider:"spriteai",providerLabel:"SpriteAI.io",title:"Candidato "+(i+1),prompt,poseKey:"neutral",spriteAiCharacterId:characterId,lookId:entries[i].lookId,candidateIndex:i+1,endpoint:"https://spriteai.io/api/v1/characters/"+characterId});
+        selectedAssetId=asset.id;saved++;
+        setSpriteFactoryStatus("SpriteAI · "+saved+"/"+entries.length+" candidatos guardados.");
+      }
+      await refreshData();render();toast("SpriteAI guardó "+saved+" candidatos de Spaghetti como Concept.");
+    }catch(error){setSpriteFactoryStatus(error.message||"Falló SpriteAI.");toast(error.message||"Falló SpriteAI.",true);console.error(error);}
+    finally{spriteFactoryBusy=false;const b=$('[data-action="factory-spriteai-generate"]');if(b){b.disabled=false;b.textContent="✦ Generar 4 candidatos con SpriteAI";}}
+  }
+  async function runSpriteFusionGeneration(mode) {
+    if(spriteFactoryBusy)return;
+    const reference=assets.find(a=>a.id===spriteFactoryReferenceAssetId&&a.image);
+    if(mode==="edit"&&!reference)throw new Error("Elegí primero una imagen maestra en Referencia y salida.");
+    const prompt=mode==="edit"
+      ? "Keep the exact same Spaghetti character from the first image: same silhouette, strand arrangement, face placement, proportions, colors and pixel-art style. Change ONLY the pose to a compact readable forward attack pose facing right. A single static full-body game sprite, no motion blur, no extra accessories, no new anatomy, no sheet or grid. This is the playable Spaghetti, not Spaghetti Monster."
+      : spriteFactoryShortSpecialistPrompt("neutral");
+    const creditsResponse=await spriteFactoryProxyFetch("spritefusion","/credits");
+    const creditData=await creditsResponse.json();const credits=Number(creditData.credits||0),cost=15;
+    const title=mode==="edit"?"Pose Attack desde Master Reference":"12 candidatos Neutral";
+    if(credits<cost)throw new Error("Sprite Fusion tiene "+credits+" créditos; esta operación requiere aproximadamente "+cost+".");
+    if(!confirm("Sprite Fusion: "+title+". Costo estimado: "+cost+" créditos. Saldo actual: "+credits+". ¿Continuar?"))return;
+    spriteFactoryBusy=true;const button=$('[data-action="'+(mode==="edit"?"factory-spritefusion-attack":"factory-spritefusion-generate")+'"]');if(button){button.disabled=true;button.textContent="Generando…";}
+    try{
+      const body={operation:mode==="edit"?"edit":"generate",prompt,tags:["dentopia","spaghetti"],...(mode==="edit"?{inputs:[{data_url:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(reference.image);})}]}:{size:32})};
+      const response=await spriteFactoryProxyFetch("spritefusion","/generate",{method:"POST",body});
+      if(!(response.headers.get("content-type")||"").includes("text/event-stream"))throw new Error("Sprite Fusion no devolvió un stream SSE válido.");
+      const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",saved=0,completed=false;
+      const processLine=async line=>{
+        if(!line.startsWith("data:"))return;
+        const raw=line.slice(5).trim();if(!raw)return;
+        let event;try{event=JSON.parse(raw);}catch(_){return;}
+        if(event.type==="progress")setSpriteFactoryStatus("Sprite Fusion · "+(event.message||"Generando")+" · "+saved+" resultados recibidos.");
+        if(event.type==="output"&&event.asset?.assetUrl){
+          const imageBlob=await spriteFactoryFetchMedia(event.asset.assetUrl);
+          const asset=await spriteFactorySaveExternalAsset(imageBlob,{provider:"spritefusion",providerLabel:"Sprite Fusion",title:(mode==="edit"?"Attack":"Neutral")+" · candidato "+(saved+1),prompt,poseKey:mode==="edit"?"attack":"neutral",externalAssetId:event.asset.id,endpoint:"https://www.spritefusion.com/api/v1/generate"});
+          selectedAssetId=asset.id;saved++;setSpriteFactoryStatus("Sprite Fusion · "+saved+" candidatos guardados…");
+        }
+        if(event.type==="completed"){completed=true;if(event.status!=="succeeded")throw new Error("Sprite Fusion finalizó con estado "+event.status+".");}
+      };
+      while(true){
+        const {value,done}=await reader.read();if(done)break;
+        buffer+=decoder.decode(value,{stream:true});
+        const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";
+        for(const line of lines)await processLine(line);
+      }
+      if(buffer)await processLine(buffer);
+      if(!completed)throw new Error("El stream de Sprite Fusion terminó sin evento completed. Revisá los assets en tu cuenta antes de reintentar para evitar duplicar créditos.");
+      if(!saved)throw new Error("Sprite Fusion terminó sin devolver imágenes.");
+      await refreshData();render();toast("Sprite Fusion guardó "+saved+" resultados como Concept.");
+    }finally{spriteFactoryBusy=false;const b=$('[data-action="'+(mode==="edit"?"factory-spritefusion-attack":"factory-spritefusion-generate")+'"]');if(b){b.disabled=false;b.textContent=mode==="edit"?"↗ Crear Attack desde referencia":"✦ Generar 12 candidatos con Sprite Fusion";}}
   }
   async function generateSpriteFactory() {
     if(spriteFactoryBusy)return;
@@ -2269,6 +2444,10 @@
       else if(action==="factory-cancel-batch")await cancelSpriteFactoryBatch();
       else if(action==="factory-retry-batch")retrySpriteFactoryBatch();
       else if(action==="factory-refresh-models")await loadSpriteFactoryModels();
+      else if(action==="factory-check-proxy")await checkSpriteFactoryProxy();
+      else if(action==="factory-spriteai-generate")await runSpriteAiCandidates();
+      else if(action==="factory-spritefusion-generate")await runSpriteFusionGeneration("generate");
+      else if(action==="factory-spritefusion-attack")await runSpriteFusionGeneration("edit");
       else if(action==="factory-create-spaghetti")await createSpaghettiDraft();
       else if(action==="factory-copy-prompt"){await navigator.clipboard.writeText(spriteFactoryPrompt());toast("Prompt completo copiado.");}
       else if(action==="factory-download-prompt"){downloadBlob(new Blob([spriteFactoryPrompt()],{type:"text/plain"}),"dentopia-"+slug(spriteFactoryCharacter().name)+"-"+spriteFactoryStyleId+"-prompt.txt");toast("Prompt descargado.");}
@@ -2401,6 +2580,7 @@
   });
   document.addEventListener("input",event=>{
     if(event.target.id==="factory-extra"){spriteFactoryExtra=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-proxy-url"){spriteFactoryProxyUrl=event.target.value.trim();try{localStorage.setItem("dentopia-sprite-proxy-url",spriteFactoryProxyUrl);}catch(_){}}
     if(event.target.id==="factory-cf-account")spriteFactoryCloudflareAccount=event.target.value;
     if(event.target.id==="factory-cf-token")spriteFactoryCloudflareToken=event.target.value;
     if(event.target.id==="factory-runware-key")spriteFactoryRunwareApiKey=event.target.value;
