@@ -312,6 +312,8 @@
     view.width=editorDoc.width;view.height=editorDoc.height;
     const ctx=view.getContext("2d");ctx.clearRect(0,0,view.width,view.height);ctx.drawImage(editorDoc,0,0);
     view.style.setProperty("--pixel-w",String(view.width));view.style.setProperty("--pixel-h",String(view.height));
+    const displayScale=Math.max(1,Math.floor(Math.min(560/editorDoc.width,560/editorDoc.height,12)));
+    view.style.width=(editorDoc.width*displayScale)+"px";view.style.height=(editorDoc.height*displayScale)+"px";
     view.classList.toggle("grid-on",editorGrid);
     $("#canvas-dimensions").textContent=editorDoc.width+" × "+editorDoc.height+" px";
   }
@@ -716,7 +718,7 @@
         await storeRequest("assets","put",a);await refreshData();toast("Asset actualizado.");render();
       }
       else if(action==="archive-asset"){const a=assets.find(x=>x.id===id);if(a){a.status="archived";a.updatedAt=now();await storeRequest("assets","put",a);await refreshData();selectedAssetId=null;render();toast("Asset archivado.");}}
-      else if(action==="open-editor"){editorAssetId=id;const a=assets.find(x=>x.id===id);if(a&&a.image)await loadAssetIntoEditor(id);else newEditorDocument(32,32);navigate("editor");}
+      else if(action==="open-editor"){const a=assets.find(x=>x.id===id);if(a&&a.image){await loadAssetIntoEditor(id);}else{newEditorDocument(32,32);editorAssetId=id;}navigate("editor");}
       else if(action==="import-asset-image"){window.pendingImportAsset=id;$("#image-import").click();}
       else if(action==="import-new-image"){window.pendingImportAsset=null;$("#image-import").click();}
       else if(action==="copy-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}await navigator.clipboard.writeText(currentPrompt);toast("Prompt copiado.");}
