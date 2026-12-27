@@ -1,4 +1,4 @@
-/* DENTOPIA Asset Studio — local-first MVP 0.4 */
+/* DENTOPIA Asset Studio — local-first MVP 0.6 */
 (() => {
   "use strict";
 
@@ -83,6 +83,7 @@
   let spriteFactoryRunwareApiKey = ""; // Solo memoria de esta pestaña.
   let spriteFactoryNvidiaApiKey = ""; // Solo memoria de esta pestaña.
   let spriteFactoryPollinationsLastRequestAt = 0;
+  let spriteFactoryPollinationsApiKey = ""; // Solo memoria de esta pestaña; nunca persistir.
   let spriteFactoryBatch = null;
   let spriteFactoryBatchPaused = false;
   let spriteFactoryBatchCancelled = false;
@@ -928,7 +929,7 @@
 
   const SPRITE_FACTORY_PROVIDER_META = {
     aihorde:{name:"AI Horde",note:"Gratis y sin cuenta; GPUs de voluntarios en la nube comunitaria. La cola puede ser extensa.",kind:"free",location:"GPU voluntaria remota"},
-    pollinations:{name:"Pollinations Classic",note:"Endpoint remoto legado sin clave, experimental y sujeto a límites/caídas.",kind:"legacy",location:"Servicio remoto Pollinations"},
+    pollinations:{name:"Pollinations API",note:"API actual con clave secreta; el coste depende del modelo y del presupuesto de tu cuenta. Sin clave usa Classic como respaldo limitado.",kind:"api",location:"Servicio remoto Pollinations"},
     cloudflare:{name:"Cloudflare Workers AI",note:"10.000 Neurons diarios en el plan Free; requiere cuenta, Account ID y token.",kind:"daily",location:"Infraestructura Cloudflare"},
     runware:{name:"Runware · FLUX 3 Image Klein",note:"Referencia visual y hasta 20 resultados por llamada. Crédito promocional inicial limitado; después es pago.",kind:"trial",location:"Infraestructura Runware"},
     nvidia:{name:"NVIDIA NIM · FLUX 3 Image Klein",note:"API Preview para desarrollo y pruebas; requiere clave y puede tener límites/indisponibilidad por cuenta.",kind:"prototype",location:"NVIDIA NIM cloud preview"}
@@ -1047,7 +1048,7 @@
     const total=providers.length*styles*poses*count;
     const notes=[];
     if(providers.includes("aihorde"))notes.push("AI Horde: cada solicitud en cola tiene normalmente 20 min de vigencia; el monitor cancelará cuando la ETA supere la vigencia restante.");
-    if(providers.includes("pollinations"))notes.push("Pollinations: 45 s mínimo entre llamadas por IP.");
+    if(providers.includes("pollinations"))notes.push(spriteFactoryPollinationsApiKey.trim()?"Pollinations API: el límite y coste dependen del modelo y del presupuesto de tu cuenta.":"Pollinations Classic: espera mínima de 45 s entre llamadas por IP.");
     if(providers.includes("cloudflare"))notes.push("Cloudflare: 10.000 Neurons/día compartidos; el máximo real depende del tamaño y pasos.");
     if(providers.includes("runware"))notes.push("Runware: opcional y de pago por uso tras el crédito promocional; confirmarás el lote antes de consumir saldo.");
     if(providers.includes("nvidia"))notes.push("NVIDIA NIM: Preview sin costo para prototipos sujeto a habilitación, cupos y rate limits de la cuenta.");
@@ -1258,7 +1259,7 @@
   }
   async function requestSpriteFactoryPollinationsBatch(job) {
     for(let i=job.completed||0;i<job.count&&!spriteFactoryBatchCancelled;i++){
-      let waitMs=Math.max(0,45000-(Date.now()-spriteFactoryPollinationsLastRequestAt));
+      let waitMs=spriteFactoryPollinationsApiKey.trim()?0:Math.max(0,45000-(Date.now()-spriteFactoryPollinationsLastRequestAt));
       while(waitMs>0&&!spriteFactoryBatchCancelled){
         const seconds=Math.ceil(waitMs/1000);
         job.status="waiting";job.waitSeconds=seconds;job.statusText="Límite compartido: esperando "+seconds+" s para la siguiente llamada a Pollinations Classic.";
@@ -1490,6 +1491,7 @@
     ].map(([id,name,tag,desc])=>'<label class="provider-option"><input type="checkbox" data-factory-provider="'+id+'" '+(spriteFactoryBatchProviders.includes(id)?"checked":"")+'><span><strong>'+name+'</strong><small>'+tag+' · '+desc+'</small></span></label>').join("");
     const styleCards=SPRITE_FACTORY_STYLES.map(s=>'<button type="button" class="factory-style-card '+(spriteFactoryBatchStyles.includes(s.key)?"active":"")+'" data-action="factory-style" data-style="'+esc(s.key)+'"><span class="factory-style-label">'+(spriteFactoryBatchStyles.includes(s.key)?"✓ ":"")+esc(s.label)+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.desc)+'</small></button>').join("");
     const poseCards=Object.entries(SPRITE_FACTORY_POSES).map(([key,pose])=>'<label class="provider-option pose-option"><input type="checkbox" data-factory-pose="'+key+'" '+(spriteFactoryBatchPoses.includes(key)?"checked":"")+'><span><strong>'+esc(pose.name)+'</strong><small>'+esc(pose.description)+'</small></span></label>').join("");
+    const pollinationsFields='<div class="form-grid provider-credentials"><div class="form-group full"><label class="field-label">Pollinations API key</label><input class="field" type="password" id="factory-pollinations-key" autocomplete="off" value="'+esc(spriteFactoryPollinationsApiKey)+'" placeholder="sk_..."></div><div class="form-group full"><small class="small-text">La API actual necesita una clave secreta para generar imágenes nuevas. Se usa solo desde esta pestaña y no se guarda en el proyecto, backups ni almacenamiento local. La solicitud sale desde tu navegador y la clave puede verse en las herramientas de red de esa misma sesión. El consumo depende del modelo y del presupuesto configurado en tu cuenta; revisá el límite antes de generar lotes.</small></div></div>';
     const cloudflareFields='<div class="form-grid provider-credentials"><div class="form-group"><label class="field-label">Cloudflare Account ID</label><input class="field" id="factory-cf-account" autocomplete="off" spellcheck="false" value="'+esc(spriteFactoryCloudflareAccount)+'" placeholder="Account ID"></div><div class="form-group"><label class="field-label">Cloudflare API token</label><input class="field" type="password" id="factory-cf-token" autocomplete="off" value="'+esc(spriteFactoryCloudflareToken)+'" placeholder="Token Workers AI"></div><div class="form-group full"><small class="small-text">Token solo en memoria de esta pestaña; no se guarda en IndexedDB, backups ni GitHub. FLUX Schnell usa la cuota diaria gratuita antes de requerir un plan pago.</small></div></div>';
     const runwareFields='<div class="form-grid provider-credentials"><div class="form-group full"><label class="field-label">Runware API key</label><input class="field" type="password" id="factory-runware-key" autocomplete="off" value="'+esc(spriteFactoryRunwareApiKey)+'" placeholder="API key de Runware"></div><div class="form-group full"><small class="small-text">Es un servicio pago por uso, no gratuito permanente. El crédito promocional de bienvenida depende de la cuenta (por ejemplo, oferta inicial para correo empresarial). FLUX 3 Klein cuesta aproximadamente USD 0,0012 por imagen 512×512 en ejemplos medidos; el proveedor devuelve el costo real. La key queda solo en memoria de la pestaña, pero la llamada se hace desde tu navegador y es visible en DevTools/red; no la uses en un equipo compartido ni en un Studio público.</small></div></div>';
     const nvidiaFields='<div class="form-grid provider-credentials"><div class="form-group full"><label class="field-label">NVIDIA API key</label><input class="field" type="password" id="factory-nvidia-key" autocomplete="off" value="'+esc(spriteFactoryNvidiaApiKey)+'" placeholder="API key de NVIDIA Developer"></div><div class="form-group full"><small class="small-text">Endpoint Preview para desarrollo. La página del modelo indica prototipo gratuito, pero su disponibilidad pública puede variar por cuenta y modelo; si devuelve 403/404, no se cobrará un plan automáticamente. Esta ruta de Preview solo admite imágenes de ejemplo predefinidas como entrada, no tu imagen maestra. La key se usa desde el navegador y permanece solo en memoria de esta pestaña.</small></div></div>';
@@ -1518,12 +1520,13 @@
           : '<section class="panel"><div class="panel-body"><strong>Identidad de Character Workshop</strong><p class="small-text">Para otros personajes se usan los campos de su ficha maestra. Los selectores especiales de Spaghetti no se aplican.</p></div></section>')+
         '<section class="panel"><div class="panel-head"><div><h3>04 · Motores de generación</h3><p>Activá uno o varios motores. Los que necesiten una cuenta o clave se indicarán por separado.</p></div><span class="pill">MULTI-PROVIDER</span></div><div class="panel-body"><div class="provider-grid">'+providerCards+'</div>'+
           '<div class="heading-actions" style="margin-top:12px">'+btn("factory-select-all-providers","Seleccionar todos los motores","small ghost")+btn("factory-refresh-models","Consultar modelos de AI Horde","small ghost")+'</div>'+
-          '<div class="factory-provider-start"><strong>Para empezar sin claves</strong><span>Activá AI Horde y Pollinations Classic. Los otros motores pueden pedir credenciales o tener costos.</span></div>'+
+          '<div class="factory-provider-start"><strong>Para empezar con costo controlado</strong><span>AI Horde puede usar tu cuenta gratuita o modo anónimo. Cloudflare depende de su cuota diaria; Pollinations y NVIDIA pueden tener límites, créditos o cargos según tu cuenta y modelo.</span></div>'+
+          '<details class="provider-credential-section"><summary>Pollinations API <span>Clave secreta · puede consumir presupuesto</span></summary>'+pollinationsFields+'</details>'+
           '<details class="provider-credential-section"><summary>Cloudflare Workers AI <span>Necesita Account ID y API Token</span></summary>'+cloudflareFields+'</details>'+
           '<details class="provider-credential-section"><summary>Runware · FLUX 3 Image Klein <span>Puede generar costos</span></summary>'+runwareFields+'</details>'+
           '<details class="provider-credential-section"><summary>NVIDIA NIM · FLUX 3 Image Klein Preview <span>Necesita API key</span></summary>'+nvidiaFields+'</details>'+
           '<details class="provider-credential-section"><summary>AI Horde · prioridad y modelo <span>Clave opcional</span></summary><div class="form-group"><label class="field-label">API key gratuita (opcional)</label><input class="field" id="factory-horde-key" type="password" autocomplete="off" value="'+esc(spriteFactoryHordeApiKey)+'" placeholder="Dejá vacío para usar el modo anónimo"><small class="small-text">El modo anónimo funciona sin clave. Una cuenta gratuita puede darte mayor prioridad. La clave queda solo en memoria de esta pestaña.</small></div><div class="heading-actions" style="margin-top:9px"><select class="select" id="factory-horde-model">'+hordeOptions+'</select><small class="small-text">'+esc(spriteFactoryHordeStatus)+'</small></div></details>'+
-          '<div class="notice factory-provider-note">Las opciones no son equivalentes: AI Horde y Pollinations se pueden probar sin claves; Cloudflare depende de su cuota gratuita; Runware puede cobrar por imagen; NVIDIA requiere acceso y credenciales.</div>'+
+          '<div class="notice factory-provider-note">AI Horde es voluntario y gratuito. Pollinations requiere la clave para generar imágenes nuevas con su API actual. Cloudflare y NVIDIA dependen de las cuotas, permisos y condiciones vigentes de cada cuenta. Las claves se introducen en esta pestaña, no en GitHub.</div>'+
         '</div></section>'+
         '<section class="panel"><div class="panel-head"><div><h3>05 · Referencia y salida</h3><p>Definí la imagen guía, las poses y el tamaño de cada candidato.</p></div><span class="pill blue">REFERENCE LOCK</span></div><div class="panel-body"><div class="form-grid">'+
           '<div class="form-group full"><label class="field-label">Imagen maestra / referencia</label><select class="select" id="factory-reference">'+referenceOptions+'</select><small class="small-text">Runware FLUX 3 Image Klein recibe la imagen como referencia. AI Horde, Cloudflare y Pollinations Classic usan solo texto. NVIDIA NIM Preview solo acepta imágenes de ejemplo predefinidas, no este archivo.</small></div>'+
@@ -1567,13 +1570,14 @@
   }
   async function requestSpriteFromHorde(promptText,width,height) {
     const seed=Math.floor(Math.random()*2147483647);
+    const authKey=spriteFactoryHordeApiKey.trim()||"0000000000";
     const body={
       prompt:promptText+" ### photorealistic, 3d render, blurry, text, letters, watermark, signature, multiple characters, sprite sheet, antialiased pixels",
       params:{width,height,steps:25,cfg_scale:7,seed:String(seed),sampler_name:"k_euler",karras:true,n:1},
       nsfw:false,censor_nsfw:true,r2:true,replacement_filter:true
     };
     if(spriteFactoryHordeModel)body.models=[spriteFactoryHordeModel];
-    const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.3:https://github.com/matibh/Dentopia"};
+    const headers={"Content-Type":"application/json","apikey":authKey,"Client-Agent":"DENTOPIA-Asset-Studio:0.6:https://github.com/matibh/Dentopia"};
     const submit=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers,body:JSON.stringify(body)});
     if(!submit.ok){
       let message="AI Horde respondió "+submit.status;
@@ -1586,7 +1590,7 @@
     let check=null;
     while(Date.now()-started<300000){
       await new Promise(resolve=>setTimeout(resolve,2400));
-      const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(queued.id),{headers:{"apikey":"0000000000","Client-Agent":headers["Client-Agent"]},cache:"no-store"});
+      const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(queued.id),{headers:{"apikey":authKey,"Client-Agent":headers["Client-Agent"]},cache:"no-store"});
       if(!poll.ok)throw new Error("No se pudo consultar la cola de AI Horde ("+poll.status+").");
       check=await poll.json();
       const queue=check.queue_position!=null?" · posición en cola "+check.queue_position:"";
@@ -1596,7 +1600,7 @@
       if(check.done)break;
     }
     if(!check||!check.done)throw new Error("La cola de AI Horde superó los cinco minutos. Podés volver a intentar con otro modelo.");
-    const resultResponse=await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(queued.id),{headers:{"Client-Agent":headers["Client-Agent"]},cache:"no-store"});
+    const resultResponse=await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(queued.id),{headers:{"apikey":authKey,"Client-Agent":headers["Client-Agent"]},cache:"no-store"});
     if(!resultResponse.ok)throw new Error("No se pudo recuperar el resultado de AI Horde ("+resultResponse.status+").");
     const result=await resultResponse.json();
     const generation=result.generations&&result.generations[0];
@@ -1615,17 +1619,31 @@
   }
   async function requestSpriteFromPollinations(promptText,width,height) {
     const seed=Math.floor(Math.random()*2147483647);
+    const apiKey=spriteFactoryPollinationsApiKey.trim();
+    if(apiKey){
+      const prompt=promptText+" Create one single isolated 2D game sprite, not a spritesheet.";
+      const url=new URL("https://gen.pollinations.ai/image/"+encodeURIComponent(prompt));
+      url.searchParams.set("model","black-forest-labs/flux.1-schnell");
+      url.searchParams.set("width",String(width));url.searchParams.set("height",String(height));url.searchParams.set("seed",String(seed));
+      const response=await fetch(url.toString(),{method:"GET",headers:{"Authorization":"Bearer "+apiKey},mode:"cors",credentials:"omit",cache:"no-store"});
+      if(!response.ok){
+        let detail="";try{detail=(await response.text()).slice(0,300);}catch(_){}
+        throw new Error("Pollinations API respondió "+response.status+". "+(detail||"Revisá la clave, el presupuesto y los permisos del modelo."));
+      }
+      const type=(response.headers.get("content-type")||"").toLowerCase();
+      if(!type.startsWith("image/"))throw new Error("Pollinations API no devolvió un archivo de imagen.");
+      return {blob:await response.blob(),provider:"Pollinations API",model:"black-forest-labs/flux.1-schnell",seed,endpoint:url.toString(),requestId:""};
+    }
     const url=new URL("https://image.pollinations.ai/prompt/"+encodeURIComponent(promptText+" Create one single isolated 2D game sprite, not a spritesheet."));
     url.searchParams.set("width",String(width));url.searchParams.set("height",String(height));url.searchParams.set("seed",String(seed));
     const response=await fetch(url.toString(),{method:"GET",mode:"cors",credentials:"omit",cache:"no-store"});
     if(!response.ok){
-      const detail=response.status===429||response.status===402?"Se alcanzó un límite de uso. Pollinations Classic permite una imagen cada 45 segundos por IP.":"";
+      const detail=response.status===429||response.status===402?"Se alcanzó un límite de uso. Pollinations Classic limita la frecuencia por IP.":"";
       throw new Error("Pollinations Classic respondió "+response.status+". "+detail);
     }
     const type=(response.headers.get("content-type")||"").toLowerCase();
-    if(!type.startsWith("image/"))throw new Error("Pollinations no devolvió un archivo de imagen. Puede que el endpoint Classic haya cambiado.");
-    const blob=await response.blob();
-    return {blob,provider:"Pollinations Free API Classic",model:"sana (Classic)",seed,endpoint:url.toString(),requestId:""};
+    if(!type.startsWith("image/"))throw new Error("Pollinations Classic no devolvió un archivo de imagen.");
+    return {blob:await response.blob(),provider:"Pollinations Classic (fallback)",model:"sana (Classic)",seed,endpoint:url.toString(),requestId:""};
   }
   async function requestSpriteFromCloudflare(promptText) {
     const account=spriteFactoryCloudflareAccount.trim(),token=spriteFactoryCloudflareToken.trim();
@@ -1641,6 +1659,21 @@
     const encoded=data.result&&data.result.image;
     if(!encoded)throw new Error("Cloudflare no devolvió el campo result.image.");
     return {blob:spriteFactoryBlobFromBase64(encoded,"image/jpeg"),provider:"Cloudflare Workers AI",model:"@cf/black-forest-labs/flux-1-schnell",seed,endpoint,requestId:""};
+  }
+  async function requestSpriteFromNvidia(promptText,width,height) {
+    const apiKey=spriteFactoryNvidiaApiKey.trim();
+    if(!apiKey)throw new Error("Completá la API key de NVIDIA.");
+    const endpoint="https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein";
+    const seed=Math.floor(Math.random()*2147483647);
+    const response=await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({prompt:promptText,width,height,steps:28,samples:1,seed})});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data){
+      const detail=data?.detail?.[0]?.msg||data?.error||data?.message||"Comprobá el acceso de prueba, el modelo y los límites de la cuenta.";
+      throw new Error("NVIDIA NIM respondió "+response.status+": "+detail);
+    }
+    const artifact=data.artifacts?.[0];
+    if(!artifact?.base64||artifact.finishReason==="ERROR"||artifact.finishReason==="CONTENT_FILTERED")throw new Error("NVIDIA NIM no generó imagen ("+(artifact?.finishReason||"sin resultado")+").");
+    return {blob:spriteFactoryBlobFromBase64(artifact.base64,"image/jpeg"),provider:"NVIDIA NIM Preview",model:"black-forest-labs/flux-3-image-klein",seed,endpoint,requestId:""};
   }
   async function generateSpriteFactory() {
     if(spriteFactoryBusy)return;
@@ -1659,6 +1692,7 @@
       let result;
       if(spriteFactoryProvider==="aihorde")result=await requestSpriteFromHorde(promptText,width,height);
       else if(spriteFactoryProvider==="pollinations")result=await requestSpriteFromPollinations(promptText,width,height);
+      else if(spriteFactoryProvider==="nvidia")result=await requestSpriteFromNvidia(promptText,width,height);
       else result=await requestSpriteFromCloudflare(promptText);
       if(!result.blob||!result.blob.size)throw new Error("El proveedor devolvió una imagen vacía.");
       if(result.blob.size>15*1024*1024)throw new Error("La imagen supera el límite de importación de 15 MB.");
@@ -2372,6 +2406,7 @@
     if(event.target.id==="factory-runware-key")spriteFactoryRunwareApiKey=event.target.value;
     if(event.target.id==="factory-nvidia-key")spriteFactoryNvidiaApiKey=event.target.value;
     if(event.target.id==="factory-horde-key")spriteFactoryHordeApiKey=event.target.value;
+    if(event.target.id==="factory-pollinations-key")spriteFactoryPollinationsApiKey=event.target.value;
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
     if(event.target.id==="library-search"){
       libraryQuery=event.target.value;
