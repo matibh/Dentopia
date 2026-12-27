@@ -168,7 +168,7 @@ Esos elementos se resuelven después de seleccionar una silueta.
 ## 8. Próximo entregable
 
 Después de elegir una dirección:
-1. Describir la anatomía con proporciones relativas.
+1. Describir la anatomía con proporciones relativas. La primera propuesta de construcción está en [37. Anatomía y proporciones](37-spaghetti-anatomy-proportions.md).
 2. Definir dónde se ubica la cara.
 3. Resolver cómo se construyen las extremidades.
 4. Hacer una prueba monocromática.
