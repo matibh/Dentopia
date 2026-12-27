@@ -3,8 +3,8 @@
   "use strict";
 
   const DB_NAME = "dentopia-asset-studio";
-  const DB_VERSION = 1;
-  const STORES = ["assets", "palettes", "maps"];
+  const DB_VERSION = 2;
+  const STORES = ["assets", "palettes", "maps", "characters"];
   const STATUS = {
     brief: "Brief",
     concept: "Concept",
@@ -49,6 +49,9 @@
   let assets = [];
   let palettes = [];
   let maps = [];
+  let characters = [];
+  let selectedCharacterId = null;
+  let pendingCharacterUpload = null;
   let activeView = "home";
   let selectedAssetId = null;
   let libraryQuery = "";
@@ -135,6 +138,7 @@
         if (!database.objectStoreNames.contains("assets")) database.createObjectStore("assets",{keyPath:"id"});
         if (!database.objectStoreNames.contains("palettes")) database.createObjectStore("palettes",{keyPath:"id"});
         if (!database.objectStoreNames.contains("maps")) database.createObjectStore("maps",{keyPath:"id"});
+        if (!database.objectStoreNames.contains("characters")) database.createObjectStore("characters",{keyPath:"id"});
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error("No se pudo abrir el almacenamiento local."));
@@ -150,8 +154,8 @@
     });
   }
   async function refreshData() {
-    [assets,palettes,maps] = await Promise.all([
-      storeRequest("assets","getAll"), storeRequest("palettes","getAll"), storeRequest("maps","getAll")
+    [assets,palettes,maps,characters] = await Promise.all([
+      storeRequest("assets","getAll"), storeRequest("palettes","getAll"), storeRequest("maps","getAll"), storeRequest("characters","getAll")
     ]);
     assets.sort((a,b)=>(b.updatedAt||b.createdAt||"").localeCompare(a.updatedAt||a.createdAt||""));
     if (!palettes.some(p=>p.id===activePaletteId)) activePaletteId = palettes[0] ? palettes[0].id : "wheatlands-v01";
@@ -196,8 +200,10 @@
   function updateNavCounters() {
     const count = $("#nav-asset-count");
     const review = $("#nav-review-count");
+    const characterCount = $("#nav-character-count");
     if (count) count.textContent = String(assets.length);
     if (review) review.textContent = String(assets.filter(a=>["concept","revision"].includes(a.status)).length);
+    if (characterCount) characterCount.textContent = String(characters.length);
   }
   function statusPill(status) {
     return '<span class="asset-status '+esc(status)+'">'+esc(STATUS[status]||status)+'</span>';
@@ -234,6 +240,7 @@
     '<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h3>Producción reciente</h3><p>Últimos assets modificados en este workspace</p></div>'+btn("go-library","Ver biblioteca","small ghost")+'</div><div class="panel-body">'+(recent.length?'<div class="asset-grid">'+recent.map(assetCard).join("")+'</div>':emptyState("Todavía no hay assets","Creá tu primer brief o importá un PNG.","go-create","Crear asset"))+'</div></section>'+
     '<section class="panel"><div class="panel-head"><div><h3>Quick start</h3><p>Flujo recomendado de producción</p></div></div><div class="panel-body"><div class="quick-list">'+
       '<div class="quick-item"><div class="quick-icon">✦</div><div><strong>Crear un brief</strong><small>Definí la silueta, función y paleta</small></div><a href="#" data-action="go-create">Abrir →</a></div>'+
+      '<div class="quick-item"><div class="quick-icon">♟</div><div><strong>Bloquear identidad</strong><small>Creá la ficha maestra y sus poses</small></div><a href="#" data-view="characters">Abrir →</a></div>'+
       '<div class="quick-item"><div class="quick-icon">▧</div><div><strong>Editar píxeles</strong><small>Dibujá o corregí en el lienzo</small></div><a href="#" data-action="go-editor">Abrir →</a></div>'+
       '<div class="quick-item"><div class="quick-icon">◒</div><div><strong>Elegir paleta</strong><small>Usá los colores regionales</small></div><a href="#" data-action="go-palettes">Abrir →</a></div>'+
       '<div class="quick-item"><div class="quick-icon">⇧</div><div><strong>Exportar producción</strong><small>PNG, JSON, paletas y licencias</small></div><a href="#" data-action="go-export">Abrir →</a></div>'+
@@ -263,6 +270,297 @@
     }
     return pageHeading("LIBRARY / ASSETS","Asset Library","Biblioteca central de criaturas, enemigos, NPCs, escenarios, tiles, props, efectos y UI.",btn("import-new-image","Importar PNG","small")+btn("go-create","+ Crear brief","primary small"))+
       '<div class="toolbar"><input class="field" id="library-search" placeholder="Buscar por nombre, ID o descripción..." value="'+esc(query)+'"><select class="select" id="library-status"><option value="all">Todos los estados</option>'+Object.keys(STATUS).map(k=>'<option value="'+k+'" '+(filterStatus===k?"selected":"")+'>'+STATUS[k]+'</option>').join("")+'</select><select class="select" id="library-category"><option value="all">Todas las categorías</option>'+CATEGORIES.map(c=>'<option value="'+c[0]+'" '+(filterCategory===c[0]?"selected":"")+'>'+c[1]+'</option>').join("")+'</select><span class="small-text">'+filtered.length+' resultado(s)</span></div>'+cards+inspector;
+  }
+
+  const CHARACTER_POSES = [
+    {key:"idle",title:"Neutral / Idle",description:"Standing neutral pose, stable readable silhouette, relaxed expression."},
+    {key:"attack",title:"Attack",description:"A single clear attack pose. Preserve the same anatomy, face, proportions, materials and accessories."},
+    {key:"hurt",title:"Damage / Hurt",description:"A compact hit reaction that keeps the character recognizable and does not deform its canonical proportions."},
+    {key:"victory",title:"Victory",description:"A simple victory pose with a readable expression and minimal silhouette changes."}
+  ];
+  const CHARACTER_CHECKS = [
+    ["silhouette","Silueta maestra conservada"],
+    ["proportions","Proporciones y anatomía consistentes"],
+    ["materials","Materiales y texturas consistentes"],
+    ["palette","Paleta y valores de color consistentes"],
+    ["features","Rasgos distintivos conservados"],
+    ["reference","Referencia maestra disponible y revisada"]
+  ];
+  const CHARACTER_STATUS = {draft:"Borrador",revision:"En revisión",approved:"Aprobado",archived:"Archivado"};
+  const characterCategory = character => character.kind==="enemy"?"enemy":character.kind==="npc"?"npc":"creature";
+  const characterStatusName = status => CHARACTER_STATUS[status]||"Borrador";
+  const defaultCharacterPoses = () => CHARACTER_POSES.map(p=>({...p,assetId:null,createdAt:now()}));
+  function characterPrompt(character,pose) {
+    const palette=palettes.find(p=>p.id===character.paletteId)||palettes[0];
+    const paletteText=palette?palette.colors.map(color=>color.name+" "+color.hex).join(", "):"Use the approved project palette.";
+    return [
+      "Create one production concept for DENTOPIA using the supplied MASTER CHARACTER REFERENCE as the source of truth.",
+      "Do not redesign, reinterpret, evolve, simplify or replace the character. It must be recognizably the exact same character.",
+      "Character name: "+character.name+". Species: "+character.species+". Role: "+character.role+".",
+      "Canonical identity: "+character.identity+".",
+      "Material and surface: "+character.materials+".",
+      "Silhouette: "+character.silhouette+".",
+      "Anatomy and proportions: "+character.proportions+".",
+      "Expression and personality: "+character.expression+".",
+      "Signature features that must remain identical: "+character.signatureFeatures+".",
+      "Hard rules: "+character.nonNegotiables+".",
+      "Never add or change: "+character.avoid+".",
+      "Scale reference: "+character.scale+".",
+      "Palette name: "+(palette?palette.name:"Dentopia Core")+". Palette colors: "+paletteText+".",
+      "Requested pose: "+pose.title+". "+pose.description,
+      "Keep camera angle, pixel cluster style, outline thickness, light direction and rendering density consistent with the master reference.",
+      "Modern detailed colorful pixel art, crisp pixel clusters, no blur, no antialiasing, no photorealism, no 3D render, no text, no watermark. Full body, centered, transparent background.",
+      "This is one static pose reference, not an animation strip. Use as few visual changes as possible."
+    ].join("\n");
+  }
+  async function uniqueCharacterId(base) {
+    let id=slug(base),suffix=2;
+    while(characters.some(character=>character.id===id)){id=slug(base)+"-"+suffix;suffix++;}
+    return id;
+  }
+  function renderCharacterCard(character) {
+    const master=assets.find(a=>a.id===character.masterAssetId&&a.image);
+    const poseCount=(character.poses||[]).filter(p=>p.assetId).length;
+    return '<button class="character-list-card '+(character.id===selectedCharacterId?"active":"")+'" data-action="select-character" data-id="'+esc(character.id)+'">'+
+      '<span class="character-avatar">'+(master?'<img src="'+imgUrl(master.image)+'" alt="">':esc((character.name||"?").slice(0,1).toUpperCase()))+'</span>'+
+      '<span class="character-card-copy"><strong>'+esc(character.name)+'</strong><small>'+esc(character.species)+' · '+esc(categoryName(characterCategory(character)))+'</small><small>'+poseCount+' / '+(character.poses||[]).length+' poses vinculadas</small></span>'+
+      '<span class="character-card-status '+esc(character.status||"draft")+'">'+esc(characterStatusName(character.status))+'</span></button>';
+  }
+  function renderCharacterPose(character,pose) {
+    const asset=assets.find(a=>a.id===pose.assetId);
+    const copyAttrs='data-pose="'+esc(pose.key)+'"';
+    return '<article class="pose-card"><div class="pose-preview">'+(asset&&asset.image?'<img src="'+imgUrl(asset.image)+'" alt="">':'<span>✦</span>')+'</div>'+
+      '<div class="pose-copy"><strong>'+esc(pose.title)+'</strong><small>'+(asset?esc(STATUS[asset.status]||asset.status)+(asset.dimensions?" · "+asset.dimensions.width+"×"+asset.dimensions.height:""):"Sin asset vinculado")+'</small>'+
+      '<p>'+esc(pose.description||"Pose de personaje.")+'</p>'+
+      '<div class="pose-actions">'+
+      (asset?btn("open-character-pose",asset.image?"Editar PNG":"Abrir brief","small",'data-id="'+esc(asset.id)+'"'):btn("create-character-pose","Crear brief","small primary",copyAttrs))+
+      btn("import-character-pose",asset?"Reemplazar PNG":"Importar PNG","small",copyAttrs+(asset?' data-id="'+esc(asset.id)+'"':""))+
+      btn("copy-character-pose-prompt","Copiar prompt","small ghost",copyAttrs)+
+      '</div></div></article>';
+  }
+  function renderCharacters() {
+    const selected=characters.find(character=>character.id===selectedCharacterId)||null;
+    const character=selected||{
+      id:"",name:"",kind:"creature",species:"",role:"",region:"global",identity:"",
+      materials:"",silhouette:"",proportions:"",expression:"",signatureFeatures:"",
+      nonNegotiables:"",avoid:"",scale:"Use the same reference scale as the DENTOPIA character roster.",
+      paletteId:activePaletteId,masterAssetId:"",status:"draft",poses:defaultCharacterPoses(),checks:{}
+    };
+    const masterAssets=assets.filter(a=>a.image&&["creature","enemy","npc","sprite"].includes(a.category));
+    const master=assets.find(a=>a.id===character.masterAssetId);
+    const poses=character.poses||defaultCharacterPoses();
+    const approved=character.status==="approved";
+    const left=characters.length
+      ? '<div class="character-list">'+characters.filter(c=>c.status!=="archived").sort((a,b)=>a.name.localeCompare(b.name)).map(renderCharacterCard).join("")+'</div>'
+      : emptyState("Todavía no hay personajes maestros","Creá una ficha para establecer la identidad visual de Spaghetti, Soldado Tomate y el resto del roster.","new-character","+ Crear personaje");
+    return pageHeading("CHARACTER PRODUCTION / IDENTITY CONTROL","Character Workshop","Una ficha maestra por personaje. Guardá su identidad, fijá lo que no puede cambiar y producí unas pocas poses reutilizables sin rediseñar la criatura.",'<span class="pill">'+characters.length+' personajes</span>'+btn("new-character","+ Nuevo personaje","primary small"))+
+      '<div class="character-layout"><section class="panel character-list-panel"><div class="panel-head"><div><h3>Roster / Character Bible</h3><p>Identidades maestras del proyecto</p></div><span class="pill">'+characters.length+'</span></div><div class="panel-body">'+left+'</div></section>'+
+      '<section class="character-editor">'+
+      (!selected?'<div class="notice character-intro"><strong>Flujo de identidad:</strong> 1) Crear ficha. 2) Importar o crear una referencia maestra. 3) Bloquear silueta, proporciones, materiales y paleta. 4) Crear solo las poses necesarias. 5) Revisar antes de aprobar.</div>':"")+
+      '<section class="panel"><div class="panel-head"><div><h3>'+(selected?"Character Identity Sheet":"Nueva ficha maestra")+'</h3><p>'+(selected?esc(character.id)+" · Actualizado "+fmtDate(character.updatedAt):"Los conceptos iniciales no se consideran canon hasta revisarlos.")+'</p></div><span class="pill '+(approved?"":"orange")+'">'+esc(characterStatusName(character.status))+'</span></div>'+
+      '<div class="panel-body"><form id="character-form"><input type="hidden" id="char-id" value="'+esc(character.id)+'"><div class="form-grid">'+
+      '<div class="form-group"><label class="field-label">Nombre del personaje *</label><input class="field" id="char-name" required maxlength="70" placeholder="Spaghetti" value="'+esc(character.name)+'"></div>'+
+      '<div class="form-group"><label class="field-label">Especie *</label><input class="field" id="char-species" required maxlength="70" placeholder="Criatura de pasta / spaghetti" value="'+esc(character.species)+'"></div>'+
+      '<div class="form-group"><label class="field-label">Tipo en el juego</label><select class="select" id="char-kind">'+[["creature","Criatura jugable"],["enemy","Enemigo / jefe"],["npc","NPC"]].map(row=>'<option value="'+row[0]+'" '+(character.kind===row[0]?"selected":"")+'>'+row[1]+'</option>').join("")+'</select></div>'+
+      '<div class="form-group"><label class="field-label">Región / comunidad</label><select class="select" id="char-region">'+REGIONS.map(r=>'<option value="'+r[0]+'" '+(character.region===r[0]?"selected":"")+'>'+r[1]+'</option>').join("")+'</select></div>'+
+      '<div class="form-group full"><label class="field-label">Rol narrativo / gameplay</label><input class="field" id="char-role" placeholder="Protagonista, defensor, rival..." value="'+esc(character.role)+'"></div>'+
+      '<div class="form-group full"><label class="field-label">Identidad en una frase *</label><textarea class="textarea" id="char-identity" required placeholder="Qué lo hace reconocible y distinto de cualquier otro personaje...">'+esc(character.identity)+'</textarea></div>'+
+      '<div class="form-group"><label class="field-label">Materiales y superficie</label><textarea class="textarea" id="char-materials" placeholder="Fideos, queso, tomate, tela, metal...">'+esc(character.materials)+'</textarea></div>'+
+      '<div class="form-group"><label class="field-label">Silueta maestra</label><textarea class="textarea" id="char-silhouette" placeholder="Forma exterior, proporción general, puntos de lectura...">'+esc(character.silhouette)+'</textarea></div>'+
+      '<div class="form-group"><label class="field-label">Anatomía y proporciones</label><textarea class="textarea" id="char-proportions" placeholder="Cabeza, cuerpo, extremidades, relación de tamaños...">'+esc(character.proportions)+'</textarea></div>'+
+      '<div class="form-group"><label class="field-label">Rostro, expresión y personalidad</label><textarea class="textarea" id="char-expression" placeholder="Ojos, boca, expresión base, energía...">'+esc(character.expression)+'</textarea></div>'+
+      '<div class="form-group full"><label class="field-label">Rasgos distintivos que siempre deben permanecer</label><textarea class="textarea" id="char-signature" placeholder="Marcas, forma de los fideos, accesorio fijo, detalle único...">'+esc(character.signatureFeatures)+'</textarea></div>'+
+      '<div class="form-group full"><label class="field-label">Reglas innegociables de diseño</label><textarea class="textarea" id="char-rules" placeholder="No alterar la silueta, no quitar el rasgo principal, mantener proporciones...">'+esc(character.nonNegotiables)+'</textarea></div>'+
+      '<div class="form-group"><label class="field-label">Elementos que no deben aparecer</label><textarea class="textarea" id="char-avoid" placeholder="Accesorios, colores, extremidades o cambios no permitidos...">'+esc(character.avoid)+'</textarea></div>'+
+      '<div class="form-group"><label class="field-label">Referencia de escala</label><textarea class="textarea" id="char-scale" placeholder="Altura relativa frente a otros personajes...">'+esc(character.scale)+'</textarea></div>'+
+      '<div class="form-group"><label class="field-label">Paleta vinculada</label><select class="select" id="char-palette">'+palettes.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===character.paletteId?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></div>'+
+      '<div class="form-group"><label class="field-label">Referencia maestra de biblioteca</label><select class="select" id="char-master-asset"><option value="">Sin referencia maestra</option>'+masterAssets.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===character.masterAssetId?"selected":"")+'>'+esc(a.title)+' · '+esc(STATUS[a.status]||a.status)+'</option>').join("")+'</select></div>'+
+      '<div class="form-group full"><div class="master-reference">'+(master&&master.image?'<img src="'+imgUrl(master.image)+'" alt="Referencia maestra">':'<div class="master-reference-placeholder">MASTER<br>REFERENCE</div>')+'<div><strong>Referencia maestra</strong><small>'+(master?esc(master.title)+" · "+(master.dimensions?master.dimensions.width+" × "+master.dimensions.height+" px":"Dimensiones sin registrar"):"Elegí un asset existente o importá una imagen de referencia.")+'</small><div class="heading-actions">'+btn("import-character-master",master?"Reemplazar referencia":"Importar referencia maestra","small",(!selected?"disabled":""))+btn("open-character-master","Abrir en biblioteca","small ghost",'data-id="'+esc(master?master.id:"")+'" '+(!master?"disabled":""))+'</div></div></div></div>'+
+      '<div class="form-group full"><div class="heading-actions"><button class="btn primary" type="submit">Guardar ficha maestra</button>'+
+      (selected?btn("export-character-json","Exportar ficha JSON","small")+btn("export-character-pack","Exportar Character Pack ZIP","small")+btn("export-character-sheet","Exportar hoja visual PNG","small"):"")+
+      '</div></div></div></form></div></section>'+
+      (selected?'<section class="panel" style="margin-top:14px"><div class="panel-head"><div><h3>Identity Lock / Control de consistencia</h3><p>La aprobación exige referencia maestra y los seis controles.</p></div><span class="pill">'+CHARACTER_CHECKS.filter(row=>character.checks&&character.checks[row[0]]).length+' / 6</span></div><div class="panel-body"><div class="character-check-grid">'+CHARACTER_CHECKS.map(row=>'<label class="check-item"><input type="checkbox" data-character-check="'+row[0]+'" '+(character.checks&&character.checks[row[0]]?"checked":"")+'> '+row[1]+'</label>').join("")+'</div><label class="field-label">Notas de revisión / historial visual</label><textarea class="textarea" id="char-review-notes" placeholder="Qué se validó, qué debe corregirse y por qué...">'+esc(character.reviewNotes||"")+'</textarea><div class="heading-actions" style="margin-top:12px">'+btn("save-character-review","Guardar controles","small")+btn("review-character","Solicitar correcciones","small")+btn("approve-character","Aprobar identidad maestra","primary small")+'</div></div></section>'+
+      '<section class="panel" style="margin-top:14px"><div class="panel-head"><div><h3>Pose Library / Variantes controladas</h3><p>Set mínimo recomendado: neutral, ataque, daño y victoria. Evitar hojas con docenas de frames.</p></div>'+btn("add-character-pose","+ Pose personalizada","small")+'</div><div class="panel-body"><div class="pose-grid">'+poses.map(p=>renderCharacterPose(character,p)).join("")+'</div></div></section>':"")+
+      '</section></div>';
+  }
+  function readCharacterForm() {
+    return {
+      name:$("#char-name").value.trim(),species:$("#char-species").value.trim(),kind:$("#char-kind").value,
+      region:$("#char-region").value,role:$("#char-role").value.trim(),identity:$("#char-identity").value.trim(),
+      materials:$("#char-materials").value.trim(),silhouette:$("#char-silhouette").value.trim(),
+      proportions:$("#char-proportions").value.trim(),expression:$("#char-expression").value.trim(),
+      signatureFeatures:$("#char-signature").value.trim(),nonNegotiables:$("#char-rules").value.trim(),
+      avoid:$("#char-avoid").value.trim(),scale:$("#char-scale").value.trim(),
+      paletteId:$("#char-palette").value,masterAssetId:$("#char-master-asset").value||null
+    };
+  }
+  async function saveCharacter(form) {
+    const values=readCharacterForm();
+    if(!values.name||!values.species||!values.identity){toast("Completá nombre, especie e identidad.",true);return;}
+    const existing=characters.find(c=>c.id===$("#char-id").value);
+    const id=existing?existing.id:await uniqueCharacterId(values.name);
+    const identityChanged=!!existing&&["name","species","kind","region","role","identity","materials","silhouette","proportions","expression","signatureFeatures","nonNegotiables","avoid","scale","paletteId","masterAssetId"].some(key=>existing[key]!==values[key]);
+    const character={
+      ...(existing||{}),...values,id,
+      status:existing?(existing.status==="approved"&&identityChanged?"revision":existing.status):"draft",
+      poses:existing&&existing.poses?existing.poses:defaultCharacterPoses(),
+      checks:existing&&existing.checks?existing.checks:{},
+      reviewNotes:existing?existing.reviewNotes:"",
+      createdAt:existing?existing.createdAt:now(),
+      updatedAt:now(),version:(existing&&existing.version||0)+1
+    };
+    if(existing&&existing.status==="approved"&&identityChanged){delete character.approvedAt;character.reviewNotes=(character.reviewNotes?character.reviewNotes+"\n":"")+"Identity fields changed; approval reset to revision."; }
+    await storeRequest("characters","put",character);
+    await refreshData();selectedCharacterId=id;
+    toast(existing?"Ficha maestra actualizada.":"Personaje creado en Character Workshop.");
+    render();
+  }
+  async function createCharacterPose(poseKey) {
+    const character=characters.find(c=>c.id===selectedCharacterId);
+    if(!character)return;
+    const pose=(character.poses||[]).find(p=>p.key===poseKey);
+    if(!pose)return;
+    const linked=assets.find(a=>a.id===pose.assetId);
+    if(linked){selectedAssetId=linked.id;navigate("library");return;}
+    const promptText=characterPrompt(character,pose);
+    const assetId=await uniqueAssetId(character.name+"-"+pose.key);
+    const asset={
+      id:assetId,title:character.name+" · "+pose.title,category:characterCategory(character),
+      region:character.region||"global",status:"brief",
+      description:"Pose vinculada a la identidad maestra "+character.name+". "+pose.description,
+      prompt:promptText,paletteId:character.paletteId||activePaletteId,
+      tags:["character-pose",character.id,pose.key],characterId:character.id,poseKey:pose.key,
+      dimensions:null,image:null,
+      source:{kind:"character-workshop-brief",tool:"DENTOPIA Character Workshop",license:"Pendiente de registrar",prompt:promptText},
+      checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
+      createdAt:now(),updatedAt:now(),version:1
+    };
+    pose.assetId=assetId;pose.prompt=promptText;pose.updatedAt=now();character.updatedAt=now();
+    await storeRequest("assets","put",asset);await storeRequest("characters","put",character);
+    await refreshData();toast("Brief de pose creado y vinculado a "+character.name+".");render();
+  }
+  async function attachCharacterUpload(file,targetAssetId,attachment) {
+    const character=characters.find(c=>c.id===attachment.characterId);
+    if(!character)throw new Error("No se encontró el personaje de destino.");
+    const pose=attachment.kind==="pose"?(character.poses||[]).find(p=>p.key===attachment.poseKey):null;
+    if(attachment.kind==="pose"&&!pose)throw new Error("No se encontró la pose a actualizar.");
+    if(file.size>15*1024*1024)throw new Error("El archivo supera el límite de 15 MB.");
+    const bitmap=await createImageBitmap(file);
+    const width=bitmap.width,height=bitmap.height;
+    const blob=file.type==="image/png"?file:await new Promise(resolve=>{
+      const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+      canvas.getContext("2d").drawImage(bitmap,0,0);canvas.toBlob(resolve,"image/png");
+    });
+    bitmap.close&&bitmap.close();
+    if(!blob)throw new Error("No se pudo convertir la imagen.");
+    const title=attachment.kind==="master"?character.name+" · Master Reference":character.name+" · "+pose.title;
+    const id=targetAssetId||await uniqueAssetId(title);
+    const old=assets.find(a=>a.id===id);
+    const asset={
+      ...(old||{}),id,title:old?old.title:title,category:characterCategory(character),
+      region:character.region||"global",status:old&&old.status==="approved"?"revision":"concept",
+      description:old?old.description:"Referencia de personaje vinculada desde Character Workshop.",
+      prompt:old?old.prompt:"",paletteId:character.paletteId||activePaletteId,
+      tags:[...new Set([...(old&&old.tags||[]),"character-reference",character.id,attachment.kind==="master"?"master-reference":pose.key])],
+      characterId:character.id,poseKey:attachment.kind==="pose"?pose.key:null,
+      image:blob,dimensions:{width,height},
+      source:{...(old&&old.source||{}),kind:"character-workshop-import",tool:"User import",license:old&&old.source&&old.source.license||"Pendiente de registrar",originalFilename:file.name},
+      checklist:old&&old.checklist||{},createdAt:old&&old.createdAt||now(),updatedAt:now(),version:(old&&old.version||0)+1
+    };
+    await storeRequest("assets","put",asset);
+    if(attachment.kind==="master")character.masterAssetId=id;
+    else{pose.assetId=id;pose.updatedAt=now();}
+    character.updatedAt=now();character.status=character.status==="approved"?"revision":character.status;
+    await storeRequest("characters","put",character);await refreshData();
+    selectedCharacterId=character.id;toast(attachment.kind==="master"?"Referencia maestra importada y vinculada.":"Imagen de pose importada y vinculada.");
+    navigate("characters");
+  }
+  async function saveCharacterReview(action) {
+    const character=characters.find(c=>c.id===selectedCharacterId);
+    if(!character)return;
+    character.checks=character.checks||{};
+    $$("[data-character-check]").forEach(input=>character.checks[input.dataset.characterCheck]=input.checked);
+    character.reviewNotes=$("#char-review-notes").value;
+    character.updatedAt=now();
+    if(action==="review-character")character.status="revision";
+    if(action==="approve-character"){
+      const complete=CHARACTER_CHECKS.every(row=>character.checks[row[0]]);
+      const master=assets.find(a=>a.id===character.masterAssetId&&a.image);
+      if(!master){toast("No se puede aprobar sin una referencia maestra con imagen.",true);return;}
+      if(master.status!=="approved"){toast("Primero aprobá la referencia maestra en Quality Review; después aprobá la identidad del personaje.",true);return;}
+      if(!complete){toast("Completá los seis controles de identidad antes de aprobar.",true);return;}
+      character.status="approved";character.approvedAt=now();
+    }
+    await storeRequest("characters","put",character);await refreshData();
+    toast(action==="approve-character"?"Identidad maestra aprobada.":"Controles de identidad guardados.");render();
+  }
+  async function exportCharacterJson() {
+    const character=characters.find(c=>c.id===selectedCharacterId);if(!character)return;
+    const poseAssets=(character.poses||[]).map(p=>{
+      const asset=assets.find(a=>a.id===p.assetId);
+      return {...p,asset:asset?{id:asset.id,title:asset.title,status:asset.status,dimensions:asset.dimensions,source:asset.source}:null};
+    });
+    downloadBlob(new Blob([JSON.stringify({...character,poseAssets},null,2)],{type:"application/json"}),slug(character.name)+"-character.json");
+  }
+  async function buildCharacterSheetBlob(character) {
+    const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=820;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#171a15";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#d7ef75";ctx.font="bold 30px system-ui";ctx.fillText("DENTOPIA · CHARACTER MASTER SHEET",40,54);
+    ctx.fillStyle="#f2f0e8";ctx.font="bold 27px system-ui";ctx.fillText(character.name,40,105);
+    ctx.fillStyle="#aeb7a4";ctx.font="15px system-ui";
+    ctx.fillText("Species: "+character.species+"   |   Role: "+(character.role||"—")+"   |   Region: "+regionName(character.region),40,137);
+    ctx.fillText("Status: "+characterStatusName(character.status)+"   |   Palette: "+((palettes.find(p=>p.id===character.paletteId)||{}).name||"—"),40,164);
+    ctx.fillStyle="#2b3027";ctx.fillRect(35,190,350,570);ctx.fillRect(410,190,755,570);
+    ctx.fillStyle="#d7ef75";ctx.font="bold 18px system-ui";ctx.fillText("MASTER REFERENCE",55,225);
+    ctx.fillText("POSE LIBRARY",435,225);
+    const master=assets.find(a=>a.id===character.masterAssetId&&a.image);
+    if(master){
+      const bitmap=await createImageBitmap(master.image);
+      const scale=Math.min(300/bitmap.width,480/bitmap.height);
+      ctx.drawImage(bitmap,55+(300-bitmap.width*scale)/2,250+(480-bitmap.height*scale)/2,bitmap.width*scale,bitmap.height*scale);
+      bitmap.close&&bitmap.close();
+    }else{ctx.fillStyle="#89917d";ctx.font="14px system-ui";ctx.fillText("Sin referencia maestra",70,480);}
+    ctx.fillStyle="#f2f0e8";ctx.font="14px system-ui";
+    ctx.fillText((character.identity||"").slice(0,120),55,755);
+    const poses=character.poses||[];
+    for(let i=0;i<Math.min(poses.length,4);i++){
+      const pose=poses[i],x=435+(i%2)*365,y=250+Math.floor(i/2)*250;
+      ctx.fillStyle="#1f241d";ctx.fillRect(x,y,335,225);
+      ctx.fillStyle="#d7ef75";ctx.font="bold 15px system-ui";ctx.fillText(pose.title,x+14,y+25);
+      const asset=assets.find(a=>a.id===pose.assetId&&a.image);
+      if(asset){
+        const bitmap=await createImageBitmap(asset.image);
+        const scale=Math.min(290/bitmap.width,155/bitmap.height);
+        ctx.drawImage(bitmap,x+22+(290-bitmap.width*scale)/2,y+42+(155-bitmap.height*scale)/2,bitmap.width*scale,bitmap.height*scale);
+        bitmap.close&&bitmap.close();
+      }else{ctx.fillStyle="#89917d";ctx.font="12px system-ui";ctx.fillText("Pose pendiente",x+24,y+120);}
+      ctx.fillStyle="#aeb7a4";ctx.font="11px system-ui";ctx.fillText((assets.find(a=>a.id===pose.assetId)||{}).status||"Sin asset",x+14,y+210);
+    }
+    return canvasBlob(canvas);
+  }
+  async function exportCharacterSheet() {
+    const character=characters.find(c=>c.id===selectedCharacterId);if(!character)return;
+    const blob=await buildCharacterSheetBlob(character);
+    downloadBlob(blob,slug(character.name)+"-character-sheet.png");
+  }
+  async function exportCharacterPack() {
+    const character=characters.find(c=>c.id===selectedCharacterId);if(!character)return;
+    const files=[];
+    const characterAssets=[character.masterAssetId,...(character.poses||[]).map(p=>p.assetId)].filter(Boolean).map(id=>assets.find(a=>a.id===id)).filter(Boolean);
+    const manifest={...character,assets:characterAssets.map(a=>({id:a.id,title:a.title,status:a.status,category:a.category,region:a.region,poseKey:a.poseKey,dimensions:a.dimensions,source:a.source}))};
+    files.push({name:"character.json",data:new TextEncoder().encode(JSON.stringify(manifest,null,2))});
+    for(const asset of characterAssets){
+      if(!asset.image)continue;
+      const isMaster=asset.id===character.masterAssetId;
+      const pose=(character.poses||[]).find(p=>p.assetId===asset.id);
+      const fileName=isMaster?"references/master-reference.png":"poses/"+slug(pose?pose.key:asset.poseKey||asset.id)+".png";
+      files.push({name:fileName,data:new Uint8Array(await asset.image.arrayBuffer())});
+    }
+    const sheet=await buildCharacterSheetBlob(character);
+    if(sheet)files.push({name:"character-sheet.png",data:new Uint8Array(await sheet.arrayBuffer())});
+    downloadBlob(buildZip(files),slug(character.name)+"-character-pack.zip");
+    toast("Character Pack exportado.");
   }
 
   function defaultPrompt(category,values) {
@@ -494,10 +792,10 @@
 
   function render() {
     clearObjectUrls();
-    const labels={home:"Overview",library:"Asset Library",create:"Crear asset",editor:"Pixel Editor",sprites:"Sprite Lab",maps:"Tileset & Maps",palettes:"Palettes",review:"Quality Review",export:"Export Manager"};
+    const labels={home:"Overview",library:"Asset Library",characters:"Character Workshop",create:"Crear asset",editor:"Pixel Editor",sprites:"Sprite Lab",maps:"Tileset & Maps",palettes:"Palettes",review:"Quality Review",export:"Export Manager"};
     $("#breadcrumb-current").textContent=labels[activeView]||"Overview";
     $$(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===activeView));
-    const renderers={home:renderHome,library:renderLibrary,create:renderCreate,editor:renderEditor,sprites:renderSprites,maps:renderMaps,palettes:renderPalettes,review:renderReview,export:renderExport};
+    const renderers={home:renderHome,library:renderLibrary,characters:renderCharacters,create:renderCreate,editor:renderEditor,sprites:renderSprites,maps:renderMaps,palettes:renderPalettes,review:renderReview,export:renderExport};
     $("#page-content").innerHTML=(renderers[activeView]||renderHome)();
     if(activeView==="editor")initEditorCanvas();
     if(activeView==="maps")drawMap();
@@ -686,7 +984,7 @@
   async function makeBackupObject() {
     const portableAssets=[];
     for(const a of assets){const copy={...a,imageData:await blobBase64(a.image)};delete copy.image;portableAssets.push(copy);}
-    return {format:"dentopia-asset-studio-backup",version:1,exportedAt:now(),assets:portableAssets,palettes,maps};
+    return {format:"dentopia-asset-studio-backup",version:2,exportedAt:now(),assets:portableAssets,palettes,maps,characters};
   }
   async function exportBackup() {
     const data=await makeBackupObject();downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"dentopia-asset-studio-backup.json");
@@ -701,6 +999,7 @@
     }
     for(const palette of data.palettes||[])await storeRequest("palettes","put",palette);
     for(const map of data.maps||[])await storeRequest("maps","put",map);
+    for(const character of data.characters||[])await storeRequest("characters","put",character);
     await refreshData();toast("Backup restaurado en este navegador.");navigate("home");
   }
   async function exportProductionZip() {
@@ -717,6 +1016,7 @@
     files.push({name:"manifest/asset-index.json",data:new TextEncoder().encode(JSON.stringify({project:"DENTOPIA",exportedAt:now(),assets:manifest},null,2))});
     files.push({name:"manifest/palettes.json",data:new TextEncoder().encode(JSON.stringify(palettes,null,2))});
     files.push({name:"manifest/maps.json",data:new TextEncoder().encode(JSON.stringify(maps,null,2))});
+    files.push({name:"manifest/characters.json",data:new TextEncoder().encode(JSON.stringify(characters,null,2))});
     const credits=["DENTOPIA ASSET STUDIO — SOURCE & LICENSE REGISTER","","Generated: "+now(),"","Only approved assets with image files are included in this package.",""];
     approved.forEach(a=>credits.push(a.id+" | "+(a.source&&a.source.kind||"unknown")+" | "+(a.source&&a.source.tool||"unspecified")+" | "+(a.source&&a.source.license||"license pending")));
     files.push({name:"SOURCES-AND-LICENSES.txt",data:new TextEncoder().encode(credits.join("\n"))});
@@ -850,8 +1150,9 @@
     }
   }
 
-  async function importImageFile(file,targetId) {
+  async function importImageFile(file,targetId,characterAttachment) {
     if(!file||!file.type.startsWith("image/"))throw new Error("Seleccioná un PNG, JPG o WebP válido.");
+    if(characterAttachment){await attachCharacterUpload(file,targetId,characterAttachment);return;}
     if(file.size>15*1024*1024)throw new Error("El archivo supera el límite de 15 MB del importador.");
     const bitmap=await createImageBitmap(file);
     const blob=file.type==="image/png"?file:await new Promise(resolve=>{
@@ -902,6 +1203,56 @@
       else if(action==="download-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}downloadBlob(new Blob([currentPrompt],{type:"text/plain"}),"dentopia-asset-prompt.txt");}
       else if(action==="generate-free-concept")await generateFreeConcept();
       else if(action==="view-generated-asset"){selectedAssetId=id;navigate("library");}
+
+      else if(action==="new-character"){selectedCharacterId=null;navigate("characters");}
+      else if(action==="select-character"){selectedCharacterId=id;render();}
+      else if(action==="import-character-master"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        if(!character){toast("Guardá primero la ficha maestra.",true);return;}
+        pendingCharacterUpload={characterId:character.id,kind:"master"};
+        window.pendingImportAsset=character.masterAssetId||null;
+        $("#image-import").click();
+      }
+      else if(action==="open-character-master"){
+        if(id){selectedAssetId=id;navigate("library");}
+      }
+      else if(action==="create-character-pose")await createCharacterPose(el.dataset.pose);
+      else if(action==="open-character-pose"){
+        const asset=assets.find(a=>a.id===id);
+        if(asset&&asset.image){await loadAssetIntoEditor(id);navigate("editor");}
+        else{selectedAssetId=id;navigate("library");}
+      }
+      else if(action==="import-character-pose"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        if(!character){toast("Guardá primero la ficha maestra.",true);return;}
+        pendingCharacterUpload={characterId:character.id,kind:"pose",poseKey:el.dataset.pose};
+        window.pendingImportAsset=id||null;
+        $("#image-import").click();
+      }
+      else if(action==="copy-character-pose-prompt"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        const pose=character&&(character.poses||[]).find(p=>p.key===el.dataset.pose);
+        if(!character||!pose)return;
+        await navigator.clipboard.writeText(characterPrompt(character,pose));
+        toast("Prompt de pose copiado con las reglas de identidad.");
+      }
+      else if(action==="add-character-pose"){
+        const character=characters.find(x=>x.id===selectedCharacterId);
+        if(!character)return;
+        const title=prompt("Nombre de la nueva pose o variante:","Pose especial");
+        if(!title)return;
+        const description=prompt("Descripción breve de la pose:","Mantener exactamente la identidad y las proporciones maestras.")||"Pose adicional con identidad maestra bloqueada.";
+        const key=slug(title);
+        if((character.poses||[]).some(p=>p.key===key)){toast("Ya existe una pose con ese nombre.",true);return;}
+        character.poses.push({key,title:title.trim(),description,assetId:null,createdAt:now()});
+        character.updatedAt=now();
+        await storeRequest("characters","put",character);await refreshData();render();
+      }
+      else if(action==="save-character-review"||action==="review-character"||action==="approve-character")await saveCharacterReview(action);
+      else if(action==="export-character-json")await exportCharacterJson();
+      else if(action==="export-character-pack")await exportCharacterPack();
+      else if(action==="export-character-sheet")await exportCharacterSheet();
+
       else if(action==="editor-tool"){editorTool=el.dataset.tool;render();}
       else if(action==="editor-new"){newEditorDocument(32,32);render();}
       else if(action==="resize-canvas"){const w=Math.max(8,Math.min(1024,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(1024,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
@@ -971,6 +1322,7 @@
   document.addEventListener("click",handleClick);
   document.addEventListener("submit",event=>{
     if(event.target.id==="asset-form"){event.preventDefault();createBrief(event.target).catch(e=>toast(e.message,true));}
+    if(event.target.id==="character-form"){event.preventDefault();saveCharacter(event.target).catch(e=>toast(e.message,true));}
   });
   document.addEventListener("input",event=>{
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
@@ -991,7 +1343,8 @@
     if(event.target.id==="editor-color-hex"&&/^#[0-9a-fA-F]{6}$/.test(event.target.value)){editorColor=event.target.value;syncEditorColor();}
     if(event.target.id==="image-import"){
       const file=event.target.files&&event.target.files[0];
-      if(file)importImageFile(file,window.pendingImportAsset).catch(e=>toast(e.message,true));
+      if(file)importImageFile(file,window.pendingImportAsset,pendingCharacterUpload).catch(e=>toast(e.message,true));
+      pendingCharacterUpload=null;window.pendingImportAsset=null;
       event.target.value="";
     }
     if(event.target.id==="editor-file"){

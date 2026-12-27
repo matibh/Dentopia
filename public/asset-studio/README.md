@@ -14,6 +14,7 @@ También puede abrirse localmente sirviendo esta carpeta con cualquier servidor 
 ## Qué incluye el MVP
 
 - Biblioteca de assets con filtros, inspector y estados.
+- Character Workshop para fichas maestras, referencias, reglas de identidad, checklist, cuatro poses base y variantes personalizadas.
 - Brief Builder y generación de prompts de referencia.
 - Importación PNG/JPG/WebP con límite de 15 MB por archivo.
 - Pixel Editor con lápiz, borrador, relleno, línea, rectángulo, cuentagotas, undo/redo y exportación PNG.
@@ -22,13 +23,14 @@ También puede abrirse localmente sirviendo esta carpeta con cualquier servidor 
 - Sprite Lab para secuencias cortas y spritesheets horizontales.
 - Tileset & Maps con blockout lógico de 24×14.
 - Quality Review y aprobación mediante checklist.
-- Exportación ZIP de assets aprobados, manifest, paletas, mapas y registro de licencias.
+- Exportación ZIP de assets aprobados, manifest, paletas, mapas, personajes y registro de licencias.
+- Exportación de ficha JSON, hoja visual PNG y Character Pack ZIP por personaje.
 - Backup JSON portable e importación para restaurar el proyecto.
 - Caché offline de la aplicación mediante service worker.
 
 ## Almacenamiento y privacidad
 
-Los proyectos se guardan en IndexedDB del navegador. Los datos no se sincronizan con GitHub ni se suben a ningún servidor. Exportá backups JSON periódicamente y guardalos en un lugar seguro.
+Los proyectos (incluidas las fichas de Character Workshop) se guardan en IndexedDB del navegador. Los datos no se sincronizan con GitHub ni se suben a ningún servidor. Exportá backups JSON periódicamente y guardalos en un lugar seguro.
 
 Borrar los datos del sitio o cambiar de navegador/perfil puede eliminar el workspace local si no existe un backup.
 
@@ -45,4 +47,5 @@ La generación envía el prompt a Pollinations. No incluyas información privada
 - Sprite Lab arma una tira horizontal básica a partir de imágenes de la biblioteca; no es un editor de animación avanzado.
 - No hay conexión directa con GitHub para publicar assets.
 - Los estados de revisión son locales al navegador y al backup del proyecto.
+- Las fichas de personaje agregan un object store IndexedDB propio; la migración conserva los assets y demás datos existentes.
 - Los tamaños de lienzo son configurables; el valor inicial 32×32 es solo un punto de partida del editor, no una resolución aprobada para el juego.

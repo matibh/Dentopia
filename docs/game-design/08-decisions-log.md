@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 1.7  
+**Versión:** 1.8  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -65,6 +65,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-034 | Implementación Asset Studio MVP 0.1 | IMPLEMENTADO Y PUBLICADO | Alojar el Studio en `public/asset-studio/` dentro del repositorio DENTOPIA para que el workflow de GitHub Pages lo sirva en `/Dentopia/asset-studio/`. Usar HTML/CSS/JS local, IndexedDB, editor Canvas, biblioteca, prompts, paletas, sprite lab, blockout 24×14, checklist, backup y ZIP. La generación por IA es opcional; el flujo manual de prompts e importación siempre queda disponible. Ver [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md). |
 | P-035 | Generación de imágenes sin clave | IMPLEMENTADO Y PUBLICADO / DISPONIBILIDAD EXPERIMENTAL | Integrar Pollinations Free API Classic de forma experimental y bajo acción explícita; una imagen por 45 segundos/IP, salida máxima dentro de 768×768, modelo Sana y marca de agua incrustada. Guardar toda salida como Concept, nunca aprobarla automáticamente y exigir revisión de licencia antes de uso comercial. Mantener Prompt Builder e importación manual si el endpoint falla. Ver [Generación experimental con Pollinations](33-free-image-generation-pollinations-classic.md). |
 | P-036 | Pixel Art Processor | IMPLEMENTADO Y PUBLICADO | Agregar al Pixel Editor una conversión local que reduzca dimensiones con vecino más cercano y cuantice los colores al valor más cercano de una paleta DENTOPIA, conservando transparencia y permitiendo deshacer/restaurar dimensiones. La conversión es un punto de partida, no aprobación de arte final. |
+| P-037 | Character Workshop | IMPLEMENTADO EN CÓDIGO / PENDIENTE DE PUBLICACIÓN | Crear fichas maestras separadas de los PNG, con identidad, silueta, proporciones, materiales, rasgos innegociables, paleta, referencia principal, checklist y cuatro poses base mínimas. Vincular los briefs de poses al personaje y exigir que la referencia maestra esté aprobada antes de aprobar la identidad. Exportar JSON, hoja visual y Character Pack ZIP. Ver [Character Workshop](34-character-workshop-production.md). |
 
 ## 4. Decisiones técnicas pendientes
 
