@@ -56,6 +56,8 @@
   let libraryCategory = "all";
   let activePaletteId = "wheatlands-v01";
   let currentPrompt = "";
+  let lastGeneratedAssetId = null;
+  let freeGeneratorBusy = false;
   let objectUrls = [];
   let editorDoc = null;
   let editorTool = "pencil";
@@ -287,7 +289,11 @@
   }
   function renderCreate() {
     const selectedPalette=palettes.find(p=>p.id===activePaletteId)||palettes[0];
-    return pageHeading("CREATE / BRIEF BUILDER","Crear un asset","Definí primero qué necesita el juego. El Studio arma una ficha y un prompt consistente; después podés importar el resultado o dibujarlo.", "")+
+    const generatedAsset=lastGeneratedAssetId?assets.find(a=>a.id===lastGeneratedAssetId):null;
+    const generatedPreview=generatedAsset&&generatedAsset.image
+      ? '<div class="generator-preview"><img src="'+imgUrl(generatedAsset.image)+'" alt="Concepto generado"><div class="generator-preview-copy"><strong>'+esc(generatedAsset.title)+'</strong><small>'+esc(generatedAsset.dimensions?generatedAsset.dimensions.width+" × "+generatedAsset.dimensions.height+" px":"Imagen importada")+' · Concepto no aprobado</small><div class="heading-actions">'+btn("open-editor","Abrir en Pixel Editor","small","data-id=\""+esc(generatedAsset.id)+"\"")+btn("view-generated-asset","Ver en biblioteca","small ghost","data-id=\""+esc(generatedAsset.id)+"\"")+'</div></div></div>'
+      : "";
+    return pageHeading("CREATE / BRIEF BUILDER","Crear un asset","Definí qué necesita el juego. El Studio arma la ficha, prepara el prompt y puede generar un primer concepto visual.", "")+
       '<div class="split-grid"><section class="panel"><div class="panel-head"><div><h3>Asset brief</h3><p>Una ficha clara antes de producir el arte</p></div><span class="pill">STEP 01</span></div><div class="panel-body"><form id="asset-form"><div class="form-grid">'+
       '<div class="form-group full"><label class="field-label">Nombre del asset *</label><input class="field" id="brief-title" required placeholder="Ej. Bruno Trigal · Neutral"></div>'+
       '<div class="form-group"><label class="field-label">Categoría</label><select class="select" id="brief-category">'+CATEGORIES.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join("")+'</select></div>'+
@@ -297,7 +303,13 @@
       '<div class="form-group full"><label class="field-label">Descripción y función *</label><textarea class="textarea" id="brief-description" required placeholder="Qué es, para qué se usa y qué debe comunicar visualmente..."></textarea></div>'+
       '<div class="form-group full"><label class="field-label">Restricciones / elementos que no deben cambiar</label><textarea class="textarea" id="brief-constraints" placeholder="Silueta, accesorios, proporciones, orientación, elementos prohibidos..."></textarea></div>'+
       '<div class="form-group full"><div class="heading-actions"><button type="button" class="btn" id="refresh-prompt">Actualizar prompt</button><button type="submit" class="btn primary">Guardar brief en biblioteca</button></div></div></div></form></div></section>'+
-      '<section class="panel"><div class="panel-head"><div><h3>Prompt Builder</h3><p>Base en inglés para generadores externos</p></div><span class="pill blue">STEP 02</span></div><div class="panel-body"><div class="prompt-box" id="prompt-preview">Completá el brief para generar un prompt con las reglas visuales de DENTOPIA.</div><div class="heading-actions" style="margin-top:12px">'+btn("copy-prompt","Copiar prompt","small")+btn("download-prompt","Descargar .txt","small")+'</div><div class="notice" style="margin-top:16px">El Studio no genera imágenes por sí mismo en esta versión. Prepara el prompt para que uses el generador que prefieras y después importes el PNG. No hay consumo de API ni claves.</div></div></section></div>';
+      '<section class="panel"><div class="panel-head"><div><h3>Prompt & Image Generator</h3><p>Preparación y generación asistida</p></div><span class="pill blue">STEP 02</span></div><div class="panel-body"><div class="prompt-box" id="prompt-preview">Completá el brief para generar un prompt con las reglas visuales de DENTOPIA.</div><div class="heading-actions" style="margin-top:12px">'+btn("copy-prompt","Copiar prompt","small")+btn("download-prompt","Descargar .txt","small")+'</div>'+
+      '<div class="generator-box"><div class="generator-title"><div><strong>Free Image Generator</strong><small>Pollinations · Free API Classic · Modelo Sana</small></div><span class="pill orange">EXPERIMENTAL</span></div>'+
+      '<div class="generator-controls"><div class="form-group"><label class="field-label">Formato de salida</label><select class="select" id="free-generator-format"><option value="768x768">Cuadrado · 768 × 768</option><option value="768x512">Horizontal · 768 × 512</option><option value="512x768">Vertical · 512 × 768</option></select></div><button class="btn primary" id="generate-free-concept" data-action="generate-free-concept">✦ Generar concepto gratis</button></div>'+
+      '<div id="generator-status" class="generator-status">Sin clave ni registro. Límite del servicio: una imagen nueva cada 45 segundos por IP.</div>'+
+      '<div class="notice generator-notice">La imagen puede incluir una marca de agua incrustada, fondo opaco y detalles imperfectos. Se guarda como <strong>Concept</strong>, nunca como asset aprobado. Revisá la licencia del modelo antes de usarla comercialmente. El prompt se envía a Pollinations.</div>'+
+      '<div id="free-generator-result">'+generatedPreview+'</div></div>'+
+      '<div class="notice" style="margin-top:14px">La generación es opcional. El Studio sigue funcionando sin conexión y permite crear o corregir assets manualmente e importar imágenes externas.</div></div></section></div>';
   }
 
   function snapshotEditor() {
@@ -673,6 +685,111 @@
     const box=$("#prompt-preview");if(box)box.textContent=currentPrompt;
   }
 
+  async function generateFreeConcept() {
+    if(freeGeneratorBusy)return;
+    const title=$("#brief-title")?.value.trim();
+    const category=$("#brief-category")?.value||"prop";
+    const region=$("#brief-region")?.value||"global";
+    const description=$("#brief-description")?.value.trim();
+    const constraints=$("#brief-constraints")?.value.trim();
+    if(!title||!description){
+      toast("Completá nombre y descripción antes de generar.",true);
+      return;
+    }
+    updatePromptPreview();
+    const paletteId=$("#brief-palette")?.value||activePaletteId;
+    const palette=palettes.find(p=>p.id===paletteId)||palettes[0];
+    const size=$("#free-generator-format")?.value||"768x768";
+    const dimensions=size.split("x").map(Number);
+    const width=dimensions[0],height=dimensions[1];
+    const seed=Math.floor(Math.random()*2147483647);
+    const classicPrompt=currentPrompt+" Create one single centered concept image with clear margins. Keep the visual design faithful to the brief. This is a concept reference for later manual pixel-art cleanup, not a finished production sprite.";
+    const url=new URL("https://image.pollinations.ai/prompt/"+encodeURIComponent(classicPrompt));
+    url.searchParams.set("width",String(width));
+    url.searchParams.set("height",String(height));
+    url.searchParams.set("seed",String(seed));
+    const button=$("#generate-free-concept");
+    const status=$("#generator-status");
+    freeGeneratorBusy=true;
+    if(button){button.disabled=true;button.textContent="Generando concepto…";}
+    if(status)status.textContent="Conectando con Pollinations Free Classic. Puede tardar unos segundos…";
+    try{
+      const response=await fetch(url.toString(),{method:"GET",mode:"cors",credentials:"omit",cache:"no-store"});
+      const contentType=(response.headers.get("content-type")||"").toLowerCase();
+      if(!response.ok||!contentType.startsWith("image/")){
+        let detail="";
+        try{
+          const payload=await response.clone().json();
+          detail=payload.error?.message||payload.message||payload.code||"";
+        }catch(_){
+          try{detail=(await response.clone().text()).slice(0,180);}catch(__){}
+        }
+        const retryAfter=response.headers.get("retry-after");
+        if(response.status===402||detail.includes("FREE_LIMIT")){
+          throw new Error("Se alcanzó el límite gratuito de Pollinations (una imagen cada 45 segundos por IP)."+(retryAfter?" Reintentá en "+retryAfter+" segundos.":""));
+        }
+        if(response.status===401||response.status===403){
+          throw new Error("El endpoint Classic no está disponible o fue restringido ("+response.status+"). Podés seguir usando el Prompt Builder y la importación manual.");
+        }
+        throw new Error("Pollinations respondió "+response.status+". "+detail);
+      }
+      const blob=await response.blob();
+      if(!blob.size)throw new Error("El proveedor devolvió una imagen vacía.");
+      if(blob.size>15*1024*1024)throw new Error("La imagen generada supera el límite de 15 MB.");
+      const bitmap=await createImageBitmap(blob);
+      const actualWidth=bitmap.width,actualHeight=bitmap.height;
+      bitmap.close&&bitmap.close();
+      const pose=$("#brief-pose")?.value.trim();
+      const assetId=await uniqueAssetId(title+"-pollinations-concept");
+      const asset={
+        id:assetId,
+        title:title+" · Concepto IA",
+        category,
+        region,
+        status:"concept",
+        description:description+(pose?" Pose: "+pose:""),
+        prompt:currentPrompt,
+        paletteId,
+        tags:["ai-generated","pollinations-classic","concept"],
+        image:blob,
+        dimensions:{width:actualWidth,height:actualHeight},
+        source:{
+          kind:"ai-generated",
+          tool:"Pollinations Free API Classic",
+          model:"sana",
+          seed,
+          endpoint:"https://image.pollinations.ai/prompt/",
+          requestUrl:url.toString(),
+          license:"Verificar la licencia específica del modelo antes de uso comercial. Puede incluir marca de agua incrustada.",
+          prompt:currentPrompt,
+          generatedAt:now()
+        },
+        checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
+        reviewNotes:"Concepto generado automáticamente. Revisar marca de agua, fondo, licencia, silueta y consistencia antes de cualquier uso.",
+        createdAt:now(),
+        updatedAt:now(),
+        version:1
+      };
+      await storeRequest("assets","put",asset);
+      await refreshData();
+      selectedAssetId=asset.id;
+      lastGeneratedAssetId=asset.id;
+      const resultBox=$("#free-generator-result");
+      if(resultBox){
+        resultBox.innerHTML='<div class="generator-preview"><img src="'+imgUrl(asset.image)+'" alt="Concepto generado"><div class="generator-preview-copy"><strong>'+esc(asset.title)+'</strong><small>'+actualWidth+' × '+actualHeight+' px · Concepto no aprobado</small><div class="heading-actions"><button class="btn small" data-action="open-editor" data-id="'+esc(asset.id)+'">Abrir en Pixel Editor</button><button class="btn small ghost" data-action="view-generated-asset" data-id="'+esc(asset.id)+'">Ver en biblioteca</button></div></div></div>';
+      }
+      if(status)status.textContent="Concepto guardado en Asset Library. La marca de agua del proveedor puede venir incrustada; revisalo antes de continuar.";
+      toast("Concepto generado y guardado como Concept.");
+    }catch(error){
+      if(status)status.textContent=error.message||"No se pudo generar la imagen. El Prompt Builder y la importación siguen disponibles.";
+      toast(error.message||"Falló la generación gratuita.",true);
+    }finally{
+      freeGeneratorBusy=false;
+      const currentButton=$("#generate-free-concept");
+      if(currentButton){currentButton.disabled=false;currentButton.textContent="✦ Generar otro concepto";}
+    }
+  }
+
   async function importImageFile(file,targetId) {
     if(!file||!file.type.startsWith("image/"))throw new Error("Seleccioná un PNG, JPG o WebP válido.");
     if(file.size>15*1024*1024)throw new Error("El archivo supera el límite de 15 MB del importador.");
@@ -723,6 +840,8 @@
       else if(action==="import-new-image"){window.pendingImportAsset=null;$("#image-import").click();}
       else if(action==="copy-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}await navigator.clipboard.writeText(currentPrompt);toast("Prompt copiado.");}
       else if(action==="download-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}downloadBlob(new Blob([currentPrompt],{type:"text/plain"}),"dentopia-asset-prompt.txt");}
+      else if(action==="generate-free-concept")await generateFreeConcept();
+      else if(action==="view-generated-asset"){selectedAssetId=id;navigate("library");}
       else if(action==="editor-tool"){editorTool=el.dataset.tool;render();}
       else if(action==="editor-new"){newEditorDocument(32,32);render();}
       else if(action==="resize-canvas"){const w=Math.max(8,Math.min(512,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(512,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
