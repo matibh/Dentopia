@@ -479,7 +479,7 @@
     const character=characters.find(c=>c.id===selectedCharacterId);
     if(!character)return;
     character.checks=character.checks||{};
-    $("[data-character-check]").forEach(input=>character.checks[input.dataset.characterCheck]=input.checked);
+    $$("[data-character-check]").forEach(input=>character.checks[input.dataset.characterCheck]=input.checked);
     character.reviewNotes=$("#char-review-notes").value;
     character.updatedAt=now();
     if(action==="review-character")character.status="revision";
