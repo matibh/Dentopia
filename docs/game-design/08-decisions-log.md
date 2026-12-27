@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 1.1  
+**Versión:** 1.2  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -59,6 +59,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-028 | Exploración del mundo | PROPUESTA | Organizar Dentopia con Ciudad del Caldero como centro y regiones conectadas por rutas; usar zonas 2D compactas y transiciones en vez de un mundo abierto continuo. Probar primero una única región exterior y mantener la exploración fuera del MVP. Ver Exploración y estructura del mundo. |
 | P-029 | Primera región explorable | PROPUESTA | Probar primero una excursión compacta desde Ciudad del Caldero hacia las Tierras de Trigo: Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Usar a Bruno Trigal, una misión breve, un encuentro visible y un atajo como cambio del mundo. Esta expansión queda después de validar el combate del MVP. Ver [Primera región explorable: Tierras de Trigo](27-first-playable-region-wheatlands.md). |
 | P-030 | Planos de la primera región | PROPUESTA | Usar cuatro pantallas de cámara fija con una grilla lógica provisional de 24×14 para bloquear Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Registrar coordenadas, colisiones y transiciones; no fijar aún resolución, tamaño de tile ni cámara global. Ver [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md). |
+| P-031 | Tileset de Tierras de Trigo | PROPUESTA | Producir un kit modular de suelo, caminos, cultivos, cercos, vegetación, props, edificios y objetos interactivos, con colisiones y estados visuales separados. Reutilizar piezas y prefabs; mantener pendientes resolución, tamaño de tile y formato de exportación. Ver [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -105,6 +106,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 17. ¿La cámara superior y las zonas 2D compactas son la mejor solución para recorrer Dentopia?
 18. ¿Las Tierras de Trigo son la mejor primera región exterior para validar la exploración?
 19. ¿La grilla lógica 24×14 y las cuatro pantallas fijas resultan cómodas al probar el blockout?
+20. ¿El kit modular mantiene variedad visual suficiente sin producir demasiadas piezas?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -158,3 +160,9 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se especifican las coordenadas aproximadas de salidas, NPC, encuentro, objeto de misión y secreto.
 - Se define un atajo bidireccional entre Granero del Viento y Camino de los Molinos que se abre al completar el encargo.
 - Se mantiene pendiente la resolución interna, el tamaño de tile y la decisión de cámara para el resto del mundo.
+
+### 2026-12-27 — Tileset de Tierras de Trigo
+- Se define un kit modular por familias: suelo, caminos, cultivos, cercos, vegetación, props, edificios e interacciones.
+- Se separan las capas visuales y la colisión, y se definen variantes cerradas/abiertas para los portones.
+- Se propone animar las aspas del molino con pocas orientaciones de imagen y cambios programados.
+- Se mantiene pendiente el tamaño de tile en píxeles y el formato final de exportación.
