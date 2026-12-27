@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="DENTOPIA Asset Studio — taller local para producir y organizar los assets del juego.">
+  <title>DENTOPIA Asset Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D<span>•</span></div>
+        <div class="brand-copy"><strong>DENTOPIA</strong><small>ASSET STUDIO</small></div>
+        <button class="icon-button mobile-close" id="close-sidebar" aria-label="Cerrar menú">×</button>
+      </div>
+      <div class="workspace-label">WORKSPACE</div>
+      <div class="project-switcher">
+        <div class="project-avatar">D</div>
+        <div class="project-copy"><strong>Dentopia</strong><small>Game project</small></div>
+        <span class="chevron">⌄</span>
+      </div>
+      <nav class="nav-list" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <div class="nav-section">PRODUCCIÓN</div>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▦</span><span>Asset Library</span><span class="nav-count" id="nav-asset-count">0</span></button>
+        <button class="nav-item" data-view="create"><span class="nav-icon">✦</span><span>Crear asset</span></button>
+        <button class="nav-item" data-view="editor"><span class="nav-icon">▧</span><span>Pixel Editor</span></button>
+        <button class="nav-item" data-view="sprites"><span class="nav-icon">▤</span><span>Sprite Lab</span></button>
+        <button class="nav-item" data-view="maps"><span class="nav-icon">▩</span><span>Tileset & Maps</span></button>
+        <div class="nav-section">CONTROL DE ARTE</div>
+        <button class="nav-item" data-view="palettes"><span class="nav-icon">◒</span><span>Palettes</span></button>
+        <button class="nav-item" data-view="review"><span class="nav-icon">✓</span><span>Quality Review</span><span class="nav-count warn" id="nav-review-count">0</span></button>
+        <button class="nav-item" data-view="export"><span class="nav-icon">⇧</span><span>Export Manager</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="offline-card"><span class="status-dot"></span><div><strong>Local workspace</strong><small>Sin backend · Sin API paga</small></div></div>
+        <a class="sidebar-link" href="https://github.com/matibh/Dentopia/tree/main/docs/game-design" target="_blank" rel="noreferrer">↗ Documentación de DENTOPIA</a>
+        <div class="sidebar-version">ASSET STUDIO · MVP 0.1</div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <main class="main-shell">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" id="open-sidebar" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="connection-pill"><i></i> Guardado local</span>
+          <button class="top-action" id="backup-project">↧ <span>Backup</span></button>
+          <button class="avatar" title="Proyecto DENTOPIA">D</button>
+        </div>
+      </header>
+      <div class="page-wrap">
+        <div id="toast-region" class="toast-region" aria-live="polite"></div>
+        <section id="page-content" aria-live="polite"></section>
+      </div>
+      <footer class="app-footer"><span>DENTOPIA ASSET STUDIO</span><span>Tu taller de producción visual · Hecho para trabajar offline</span></footer>
+    </main>
+  </div>
+  <input type="file" id="global-import" accept="application/json,.json" hidden>
+  <input type="file" id="image-import" accept="image/png,image/jpeg,image/webp" hidden>
+  <script src="./app.js" defer></script>
+</body>
+</html>

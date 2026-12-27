@@ -20,13 +20,15 @@ DENTOPIA es un juego indie de criaturas coleccionables y combates por turnos. Ca
 
 La documentación está en **[docs/game-design](docs/game-design/README.md)**.
 
-Incluye 31 documentos de diseño: visión, MVP, loop principal, combate y rodillos, lore, personajes, biblia de especies, origen del mundo y sociedades, regiones y geografía, asentamientos y lugares memorables, elenco de NPCs, sistema de misiones y encargos, exploración, primera región explorable, dirección artística, registro de decisiones, progresión, enemigos, interfaz, arquitectura, pipeline de assets, plan de pruebas, roadmap 2027 y glosario.
+Incluye 32 documentos de diseño: visión, MVP, loop principal, combate y rodillos, lore, personajes, biblia de especies, origen del mundo y sociedades, regiones y geografía, asentamientos y lugares memorables, elenco de NPCs, sistema de misiones y encargos, exploración, primera región explorable, dirección artística, registro de decisiones, progresión, enemigos, interfaz, arquitectura, pipeline de assets, plan de pruebas, roadmap 2027 y glosario.
 
 [**Abrir índice de documentación**](docs/game-design/README.md)
 
 La especificación del primer combate está en [Combat Prototype Specification v1.0](docs/game-design/17-combat-prototype-spec-v1.md), y el diseño de su interfaz está en [Battle Screen Layout v1.1](docs/game-design/18-battle-screen-layout.md).
 
 La primera excursión regional propuesta está documentada en [Primera región explorable: Tierras de Trigo](docs/game-design/27-first-playable-region-wheatlands.md). Es contenido futuro y no amplía el MVP de combate. Su blockout de cuatro pantallas está especificado en [Planos de pantalla — Tierras de Trigo](docs/game-design/28-wheatlands-screen-layouts.md); las medidas son grilla lógica provisional, no resolución final. El kit de terreno y objetos reutilizables está definido en [Tileset modular — Tierras de Trigo](docs/game-design/29-wheatlands-modular-tileset.md), sin fijar aún el tamaño de tile. La paleta y las reglas de estilo regional están en [Guía visual — Tierras de Trigo](docs/game-design/30-wheatlands-visual-style-guide.md). El diseño de la herramienta para producir y administrar todos los assets está en [DENTOPIA Asset Studio](docs/game-design/31-dentopia-asset-studio.md).
+
+**Abrir DENTOPIA Asset Studio:** [aplicación web](https://matibh.github.io/Dentopia/asset-studio/) · [código fuente](public/asset-studio/) · [guía de uso](public/asset-studio/README.md). La primera implementación funcional está documentada en [Implementación MVP 0.1](docs/game-design/32-asset-studio-implementation-mvp-0.1.md).
 
 ## Próximo objetivo de producción
 
