@@ -115,7 +115,7 @@ Las indicaciones aparecen junto al elemento correspondiente y desaparecen una ve
 
 ### Selección
 Cada criatura muestra:
-- Sprite.
+- Modelo 3D o vista giratoria.
 - Nombre.
 - Descripción de una línea.
 - Rol de combate.
@@ -167,6 +167,6 @@ Considerar:
 
 ## 13. Animación mínima
 
-Para el primer combate, cada personaje utiliza una imagen neutral, una pose de ataque y una pose de daño como máximo. Los desplazamientos, retrocesos, rebotes y efectos se resuelven mediante código siempre que sea suficiente.
+Para el primer combate, cada personaje utiliza un modelo 3D neutral y una acción de ataque. Los movimientos, retrocesos, rebotes y efectos se resuelven mediante código siempre que sea suficiente.
 
-No se requiere caminar, correr ni saltar. La animación debe apoyar la lectura de las acciones, no convertirse en un trabajo de producción independiente.
+No se requieren ciclos largos de locomoción. La animación debe apoyar la lectura de las acciones, no convertirse en un trabajo de producción independiente.
