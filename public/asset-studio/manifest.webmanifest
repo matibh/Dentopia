@@ -1,0 +1,19 @@
+{
+  "name": "DENTOPIA Asset Studio",
+  "short_name": "DENTOPIA Studio",
+  "description": "Taller local de producción de assets para DENTOPIA.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11130f",
+  "theme_color": "#11130f",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
