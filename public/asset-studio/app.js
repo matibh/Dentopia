@@ -1899,6 +1899,30 @@
     for(const img of loaded)img.close&&img.close();
   }
 
+  async function exportSpriteBundle() {
+    const frames=spriteFrameIds.map(id=>assets.find(a=>a.id===id)).filter(a=>a&&a.image);
+    if(!frames.length){toast("No hay frames para exportar.",true);return;}
+    const loaded=await Promise.all(frames.map(a=>createImageBitmap(a.image)));
+    const cellW=Math.max(...loaded.map(i=>i.width)),cellH=Math.max(...loaded.map(i=>i.height));
+    const canvas=document.createElement("canvas");canvas.width=cellW*loaded.length;canvas.height=cellH;
+    const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+    const manifest=[],files=[];
+    for(let index=0;index<frames.length;index++){
+      const asset=frames[index],img=loaded[index];
+      const x=index*cellW+Math.floor((cellW-img.width)/2),y=cellH-img.height;
+      ctx.drawImage(img,x,y,img.width,img.height);
+      manifest.push({index,assetId:asset.id,name:asset.title,x,y,width:img.width,height:img.height,cellX:index*cellW,cellY:0,cellWidth:cellW,cellHeight:cellH,pose:asset.poseKey||null,style:asset.styleKey||null,provider:asset.providerKey||null});
+      files.push({name:"individual/"+String(index+1).padStart(2,"0")+"-"+slug(asset.title)+".png",data:new Uint8Array(await asset.image.arrayBuffer())});
+    }
+    const sheetBlob=await canvasBlob(canvas);
+    files.unshift({name:"spritesheet.png",data:new Uint8Array(await sheetBlob.arrayBuffer())});
+    files.push({name:"frames.json",data:new TextEncoder().encode(JSON.stringify({project:"DENTOPIA",layout:"horizontal-single-row",frameCount:frames.length,cellWidth:cellW,cellHeight:cellH,sheetWidth:canvas.width,sheetHeight:canvas.height,alignment:"center-bottom",transparentPadding:true,frames:manifest},null,2))});
+    const zip=buildZip(files);
+    downloadBlob(zip,"dentopia-sprite-bundle.zip");
+    for(const img of loaded)img.close&&img.close();
+    toast("Exportado bundle: "+frames.length+" PNG individuales + spritesheet + frames.json.");
+  }
+
   function drawMapFromState(state,canvas) {
     const ctx=canvas.getContext("2d"),cell=24;canvas.width=24*cell;canvas.height=14*cell;
     for(let y=0;y<14;y++)for(let x=0;x<24;x++){
