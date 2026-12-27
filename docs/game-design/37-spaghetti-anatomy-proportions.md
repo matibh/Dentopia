@@ -213,6 +213,8 @@ Solo después se resolverán cara, material, paleta y detalles.
 
 ---
 
+El tratamiento facial todavía pendiente se desarrolla en [38. Rostro y expresiones](38-spaghetti-face-and-expressions.md). Esta referencia no modifica ni aprueba la anatomía propuesta.
+
 ## 14. Documentos relacionados
 
 - [Ficha maestra de Spaghetti](35-spaghetti-character-master.md)
