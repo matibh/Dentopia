@@ -1,6 +1,6 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 1.4  
+**Versión documental:** 1.5  
 **Última actualización:** 2026-12-27
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
@@ -54,6 +54,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 33 | [Generación de imágenes experimental — Pollinations Free Classic](33-free-image-generation-pollinations-classic.md) | Integración sin clave para conceptos, límite de uso, marca de agua, manejo de errores y verificación de licencias |
 | 34 | [Character Workshop — Biblia visual y producción](34-character-workshop-production.md) | Identidad maestra, referencias, reglas que no cambian, poses vinculadas, aprobación y exportación de Character Packs |
 | 35 | [Spaghetti — Ficha maestra de identidad](35-spaghetti-character-master.md) | Ficha inicial en Draft: acuerdos existentes, propuestas heredadas, reglas de consistencia, decisiones visuales pendientes y plan mínimo de poses |
+| 36 | [Spaghetti — Estudio de silueta](36-spaghetti-silhouette-study.md) | Tres alternativas de silueta, ventajas, riesgos y criterios de selección sin aprobar todavía un diseño final |
 
 ## Documentación histórica
 
