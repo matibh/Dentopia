@@ -146,14 +146,17 @@ Cuando se agreguen Ravioli y Fusilli:
 - Identificar si alguna criatura parece una elección estrictamente superior.
 - Ajustar distribuciones antes de agregar más especies.
 
-## 10. Prueba de arte y legibilidad
+## 10. Prueba de modelos 3D y legibilidad
 
-Con la primera arena:
-- Ver el juego en la resolución objetivo.
-- Confirmar que personajes y enemigo se reconocen.
-- Verificar que los símbolos se identifican sin ampliar.
-- Comprobar que los efectos no tapan los rodillos.
-- Probar contraste y lectura en una pantalla pequeña.
+Con Spaghetti y Soldado Tomate:
+- Cargar ambos GLB en una misma escena Three.js.
+- Revisar frente, perfil y tres cuartos.
+- Comparar altura, base, pivote y escala relativa.
+- Comprobar que las siluetas se distinguen sin depender del color.
+- Revisar que la cara siga legible desde la cámara fija de combate.
+- Comprobar que los materiales distinguen pasta y tomate sin brillos excesivos.
+- Verificar que los modelos no tapan los rodillos ni el HUD.
+- Probar contraste y rendimiento en un navegador de escritorio.
 
 ## 11. Registro de decisiones posterior a cada prueba
 
