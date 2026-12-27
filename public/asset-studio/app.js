@@ -1,4 +1,4 @@
-/* DENTOPIA Asset Studio — local-first MVP 0.3 */
+/* DENTOPIA Asset Studio — local-first MVP 0.4 */
 (() => {
   "use strict";
 
@@ -1031,14 +1031,17 @@
   function updateSpriteFactoryBatchEstimate() {
     const host=$("#factory-batch-estimate");
     if(!host)return;
-    const providers=$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
+    const providers=$$("[data-factory-provider]").filter(el=>el.checked).map(el=>el.dataset.factoryProvider);
     const count=Math.max(1,Math.min(20,Number($("#factory-batch-count")?.value)||spriteFactoryBatchCount||4));
     const styles=spriteFactoryBatchStyles.length?spriteFactoryBatchStyles.length:1;
     const total=providers.length*styles*count;
-    const cloudflare=providers.includes("cloudflare")?Math.ceil(total*(10000/(4.8+9.6*4))):0;
-    host.textContent=total+" candidatos planeados · "+providers.length+" proveedores · "+styles+" estilos · "+count+" variantes por combinación."+
-      (providers.includes("runware")?" Runware: crédito promocional o saldo propio.":"")+
-      (providers.includes("cloudflare")?" Cloudflare: cuota Free diaria, estimación orientativa.":"");
+    const notes=[];
+    if(providers.includes("aihorde"))notes.push("AI Horde: cada solicitud en cola tiene normalmente 20 min de vigencia; el monitor cancelará cuando la ETA supere la vigencia restante.");
+    if(providers.includes("pollinations"))notes.push("Pollinations: 45 s mínimo entre llamadas por IP.");
+    if(providers.includes("cloudflare"))notes.push("Cloudflare: 10.000 Neurons/día compartidos; el máximo real depende del tamaño y pasos.");
+    if(providers.includes("runware"))notes.push("Runware: opcional y de pago por uso tras el crédito promocional; confirmarás el lote antes de consumir saldo.");
+    if(providers.includes("nvidia"))notes.push("NVIDIA NIM: Preview sin costo para prototipos sujeto a habilitación, cupos y rate limits de la cuenta.");
+    host.textContent=total+" imágenes planeadas · "+providers.length+" proveedores · "+styles+" estilos · "+count+" por combinación. "+notes.join(" ");
   }
   function persistBatchAndRefresh() {
     if(!spriteFactoryBatch)return;
