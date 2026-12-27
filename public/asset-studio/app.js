@@ -240,6 +240,7 @@
     '<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h3>Producción reciente</h3><p>Últimos assets modificados en este workspace</p></div>'+btn("go-library","Ver biblioteca","small ghost")+'</div><div class="panel-body">'+(recent.length?'<div class="asset-grid">'+recent.map(assetCard).join("")+'</div>':emptyState("Todavía no hay assets","Creá tu primer brief o importá un PNG.","go-create","Crear asset"))+'</div></section>'+
     '<section class="panel"><div class="panel-head"><div><h3>Quick start</h3><p>Flujo recomendado de producción</p></div></div><div class="panel-body"><div class="quick-list">'+
       '<div class="quick-item"><div class="quick-icon">✦</div><div><strong>Crear un brief</strong><small>Definí la silueta, función y paleta</small></div><a href="#" data-action="go-create">Abrir →</a></div>'+
+      '<div class="quick-item"><div class="quick-icon">♟</div><div><strong>Bloquear identidad</strong><small>Creá la ficha maestra y sus poses</small></div><a href="#" data-view="characters">Abrir →</a></div>'+
       '<div class="quick-item"><div class="quick-icon">▧</div><div><strong>Editar píxeles</strong><small>Dibujá o corregí en el lienzo</small></div><a href="#" data-action="go-editor">Abrir →</a></div>'+
       '<div class="quick-item"><div class="quick-icon">◒</div><div><strong>Elegir paleta</strong><small>Usá los colores regionales</small></div><a href="#" data-action="go-palettes">Abrir →</a></div>'+
       '<div class="quick-item"><div class="quick-icon">⇧</div><div><strong>Exportar producción</strong><small>PNG, JSON, paletas y licencias</small></div><a href="#" data-action="go-export">Abrir →</a></div>'+
@@ -398,15 +399,17 @@
     if(!values.name||!values.species||!values.identity){toast("Completá nombre, especie e identidad.",true);return;}
     const existing=characters.find(c=>c.id===$("#char-id").value);
     const id=existing?existing.id:await uniqueCharacterId(values.name);
+    const identityChanged=!!existing&&["name","species","kind","region","role","identity","materials","silhouette","proportions","expression","signatureFeatures","nonNegotiables","avoid","scale","paletteId","masterAssetId"].some(key=>existing[key]!==values[key]);
     const character={
       ...(existing||{}),...values,id,
-      status:existing?existing.status:"draft",
+      status:existing?(existing.status==="approved"&&identityChanged?"revision":existing.status):"draft",
       poses:existing&&existing.poses?existing.poses:defaultCharacterPoses(),
       checks:existing&&existing.checks?existing.checks:{},
       reviewNotes:existing?existing.reviewNotes:"",
       createdAt:existing?existing.createdAt:now(),
       updatedAt:now(),version:(existing&&existing.version||0)+1
     };
+    if(existing&&existing.status==="approved"&&identityChanged){delete character.approvedAt;character.reviewNotes=(character.reviewNotes?character.reviewNotes+"\n":"")+"Identity fields changed; approval reset to revision."; }
     await storeRequest("characters","put",character);
     await refreshData();selectedCharacterId=id;
     toast(existing?"Ficha maestra actualizada.":"Personaje creado en Character Workshop.");
