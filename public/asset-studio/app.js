@@ -929,11 +929,17 @@
     const historyHtml=history.length?'<div class="factory-results-grid">'+history.map(a=>{
       const styleName=(SPRITE_FACTORY_STYLES.find(s=>s.key===a.styleKey)||{}).name||a.styleKey||"Estilo";
       const poseName=(SPRITE_FACTORY_POSES[a.poseKey]||{}).name||a.poseKey||"Pose";
-      const linkedCharacter=characters.some(c=>c.id===spriteFactoryCharacterId);
-      const linkAction=linkedCharacter
+      const linkedCharacter=characters.find(c=>c.id===spriteFactoryCharacterId);
+      const canLink=!!linkedCharacter&&(!a.characterId||a.characterId===linkedCharacter.id);
+      const linkAction=canLink
         ? (a.poseKey==="neutral"?btn("factory-link-master","Usar como Master","small ghost","data-id=\""+esc(a.id)+"\""):btn("factory-link-pose","Vincular pose","small ghost","data-id=\""+esc(a.id)+"\""))
-        : btn("factory-create-spaghetti","Crear ficha para vincular","small ghost");
-      const studyMeta=[a.silhouetteKey,a.faceKey,a.materialKey,a.paletteKey].filter(Boolean).join(" · ");
+        : (linkedCharacter?'<small>Creado para otro personaje</small>':btn("factory-create-spaghetti","Crear ficha para vincular","small ghost"));
+      const studyMeta=[
+        (SPAGHETTI_SILHOUETTES[a.silhouetteKey]||{}).name,
+        (SPAGHETTI_FACES[a.faceKey]||{}).name,
+        (SPAGHETTI_MATERIALS[a.materialKey]||{}).name,
+        (palettes.find(p=>p.id===a.paletteKey)||{}).name
+      ].filter(Boolean).join(" · ");
       return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(studyMeta)+' · '+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+linkAction+'</div></div></article>';
     }).join("")+'</div>':'<div class="empty-state compact"><div class="empty-icon">✦</div><h3>Todavía no hay sprites de prueba</h3><p>Generá una variante por estilo. Todas se guardan como Conceptos para poder compararlas y corregirlas.</p></div>';
     const selectedCharacterId=spriteFactoryCharacterId==="__spaghetti_docs__"?"__spaghetti_docs__":spriteFactoryCharacterId;
@@ -1157,6 +1163,7 @@
     const character=characters.find(c=>c.id===spriteFactoryCharacterId);
     const asset=assets.find(a=>a.id===id);
     if(!character||!asset){toast("Elegí una ficha real de Character Workshop antes de vincular el asset.",true);return;}
+    if(asset.characterId&&asset.characterId!==character.id){toast("Este concepto fue generado para otro personaje. No lo vincules a una identidad distinta.",true);return;}
     if(kind==="master"){
       character.masterAssetId=asset.id;
       if(character.status==="approved"){character.status="revision";delete character.approvedAt;}
