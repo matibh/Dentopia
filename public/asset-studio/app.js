@@ -838,25 +838,53 @@
     if(spriteFactoryCharacterId==="__spaghetti_docs__")return SPAGHETTI_DOC_PRESET;
     return characters.find(c=>c.id===spriteFactoryCharacterId)||SPAGHETTI_DOC_PRESET;
   }
+  const SPAGHETTI_SILHOUETTES = {
+    "vertical-knot":{name:"A · Nudo vertical",prompt:"A compact, vertical, slightly asymmetrical living bundle of long pasta strands. The strands cross and gather around one integrated central body. The main volume is taller than wide, no separate head or human torso, few clearly grouped strand ends, short strand-built arms and lower supports. Keep the silhouette like an organized living skein, not a humanoid with noodle hair."},
+    "loose-bundle":{name:"B · Haz suelto",prompt:"A more expressive, loose bundle of long pasta strands with a wider or balanced central mass, a few large strand ends opening in different directions, deliberate asymmetry, and short appendages emerging from the bundle. Avoid dozens of thin loose noodles, visual noise, hair-like bangs or a human torso. Keep a strong compact central mass."},
+    "spiral":{name:"C · Espiral enrollada",prompt:"A dynamic body organized around one broad curved or S-shaped pasta strand flow, with a few connected strands wrapping partially around the central mass. Integrate the face into the body volume and keep appendages simple. It must still read as long pasta creature anatomy, not a decorative coil, fusilli pasta, or a separate spiral shell."}
+  };
+  const SPAGHETTI_FACES = {
+    "expressive":{name:"A · Simple y expresivo",prompt:"Two clearly readable oval eyes with simple pupils directed toward the enemy, plus one small mouth below. Integrate them directly into the upper-front surface of the pasta body. No separate head, no nose, no ears, no teeth and no tongue. It must look embedded in the creature, not like a sticker."},
+    "minimal":{name:"B · Ojos pequeños y rostro mínimo",prompt:"Two small simple eyes and an almost imperceptible tiny mouth. Keep attention on the pasta silhouette and use very few facial pixels/shapes. The eyes must still remain readable at the actual battle scale; do not make them so tiny that they disappear."},
+    "integrated":{name:"C · Rostro entre las hebras",prompt:"Integrate the eyes and small mouth into a natural open area created by crossed pasta strands, without drawing a separate face patch, mask, head or skin area. Keep every strand away from obscuring the eyes and mouth; the expression must remain clear in a small thumbnail."}
+  };
+  const SPAGHETTI_MATERIALS = {
+    "cooked-satin":{name:"A · Pasta cocida satinada",prompt:"Cooked flexible pasta strands with a smooth warm surface and very restrained satin highlights. Rounded strand volumes, a few clean highlight clusters on upper curves, warm contact shadows where strands overlap. Never oily, wet, candy-like, plastic or metallic."},
+    "dry-matte":{name:"B · Pasta seca mate",prompt:"Firm dry uncooked pasta strands with a matte low-reflection finish, subtle value variation and clear firm strand contours. Texture must be very restrained and built from a few deliberate clusters, never pixel noise. Do not resemble wood, cardboard or rigid sticks."},
+    "fresh-soft":{name:"C · Pasta fresca suave",prompt:"Soft fresh pasta strands with smooth compact curves, gentle rounded shadows and barely visible soft highlights. Flexible and alive, but not liquid, dough, putty, rubber or gelatin. Individual grouped strands must remain identifiable."}
+  };
+  function isSpaghettiFactoryCharacter(character) {
+    return character.name==="Spaghetti"||character.species===SPAGHETTI_DOC_PRESET.species;
+  }
+  function spriteFactoryPalette(character) {
+    return palettes.find(p=>p.id===spriteFactoryPaletteId)||palettes.find(p=>p.id===character.paletteId)||palettes.find(p=>p.id==="spaghetti-golden-study-v01")||palettes[0];
+  }
   function spriteFactoryPrompt() {
     const character=spriteFactoryCharacter();
     const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
     const pose=SPRITE_FACTORY_POSES[spriteFactoryPose]||SPRITE_FACTORY_POSES.neutral;
-    const palette=palettes.find(p=>p.id===character.paletteId)||palettes.find(p=>p.id==="spaghetti-golden-study-v01")||palettes[0];
+    const spaghetti=isSpaghettiFactoryCharacter(character);
+    const palette=spriteFactoryPalette(character);
     const paletteText=palette&&palette.colors?palette.colors.map(c=>c.name+" "+c.hex).join(", "):(character.palette||[]).map(c=>c[0]+" "+c[1]).join(", ");
+    const silhouette=SPAGHETTI_SILHOUETTES[spriteFactorySilhouette]||SPAGHETTI_SILHOUETTES["vertical-knot"];
+    const face=SPAGHETTI_FACES[spriteFactoryFace]||SPAGHETTI_FACES.expressive;
+    const material=SPAGHETTI_MATERIALS[spriteFactoryMaterial]||SPAGHETTI_MATERIALS["cooked-satin"];
+    const spaghettiAnatomy=spriteFactorySilhouette==="vertical-knot"
+      ? "Relative anatomy guide only (not pixel dimensions): total height 100 imaginary units; upper strand contour 0–15; dominant body mass 15–82; lower supports 82–100. Main mass approximately 68–78 units wide, overall maximum width including strands and arms 90–100. These are proportions to guide shape, not canvas dimensions."
+      : "Keep one unified central mass with short strand-built appendages and lower supports. No human neck, waist, shoulders, long legs, knees or separated human feet. These are anatomy rules, not pixel dimensions.";
     const identity=[
       "Character: "+character.name+". Species: "+(character.species||"Not specified")+". Role: "+(character.role||"Not specified")+".",
       "Identity: "+(character.identity||"Follow the character brief exactly")+".",
-      "Material: "+(character.materials||"Not approved; follow the material study")+".",
-      "Silhouette: "+(character.silhouette||"Not approved; use the current silhouette study only as a proposal")+".",
-      "Anatomy and proportions: "+(character.proportions||"Not approved; keep the anatomy consistent with the design brief")+".",
-      "Face and personality: "+(character.expression||"Keep facial design simple and readable")+".",
+      "Material: "+(spaghetti?material.prompt:(character.materials||"Follow the approved character material"))+".",
+      "Silhouette: "+(spaghetti?silhouette.prompt:(character.silhouette||"Follow the character master reference"))+".",
+      "Anatomy and proportions: "+(character.proportions||"Preserve the character master proportions")+". "+(spaghetti?spaghettiAnatomy:""),
+      "Face and personality: "+(spaghetti?face.prompt:(character.expression||"Keep facial design consistent with the character master"))+".",
       "Signature features: "+(character.signatureFeatures||"Preserve the character identity")+".",
       "Hard rules: "+(character.nonNegotiables||"Do not invent canonical details")+".",
       "Forbidden changes: "+(character.avoid||"No unapproved accessories, clothes, weapons or extra anatomy")+"."
     ].join("\n");
-    const spaghettiGuard=character.name==="Spaghetti"||character.species===SPAGHETTI_DOC_PRESET.species
-      ? "DENTOPIA SPAGHETTI DOCUMENT LOCK (documents 35–42): This playable Spaghetti creature is completely separate from Spaghetti Monster, the gigantic extradimensional final boss. Never depict the monster, its miniature, evolution, relative, fragment or species. Pasta strands form the creature's anatomy; they are not hair on a humanoid body. The vertical-knot silhouette, compact body, integrated oval eyes and small mouth, cooked satin material and golden palette are only candidates under test, not approved canon. No nose, separate human head, clothing, weapon, hat, shoes or decorative accessories unless explicitly approved."
+    const spaghettiGuard=spaghetti
+      ? "DENTOPIA SPAGHETTI DOCUMENT LOCK (documents 35–42): This playable Spaghetti creature is completely separate from Spaghetti Monster, the gigantic extradimensional final boss. Never depict the monster, its miniature, evolution, relative, fragment or species. Pasta strands form the creature's anatomy; they are not hair on a humanoid body. The selected silhouette, face, material and palette are independent test variables, all remain unapproved proposals. Do not blend the three silhouette candidates into one design. No separate human head, nose, ears, clothing, weapon, hat, shoes or decorative accessories."
       : "Use the current Character Workshop fields as the design brief. Do not invent new canonical identity features.";
     const artState=style.key==="modern-pixel"
       ? "This style matches the current DENTOPIA art-direction decision: modern pixel art. Keep crisp pixels, no blur and no antialiasing."
@@ -864,18 +892,20 @@
     const base=[
       "Create ONE single full-body 2D game character sprite, centered and isolated, as a visual production concept for DENTOPIA.",
       identity,spaghettiGuard,
+      spaghetti?"Selected Spaghetti study variables: "+silhouette.name+"; "+face.name+"; "+material.name+". Do not combine unused candidates.":"",
       "Requested pose: "+pose.name+". "+pose.description,
       "Style under test: "+style.name+". "+style.prompt,
       artState,
-      "Palette: "+(palette?palette.name:"Project palette")+": "+paletteText+". Preserve the selected palette where possible; if this style does not support pixel restrictions, preserve the color roles and values.",
-      "Composition: full body visible, consistent front three-quarter view, centered with margin, neutral plain or transparent background, no cast shadow disconnected from the feet.",
+      "Palette: "+(palette?palette.name:"Project palette")+": "+paletteText+". Preserve these color roles and HEX values where possible; for non-pixel styles do not change the chosen color family.",
+      "Composition: full body visible, facing right toward the enemy in a consistent front three-quarter view, centered with margin, transparent background requested, no cast shadow disconnected from the feet.",
       "Output one static image only. NOT a spritesheet, NOT multiple views, NOT a character lineup, NOT a comic panel, NOT a UI mockup.",
       "No text, captions, logos, signatures or watermark. Do not show a second character.",
-      "Maintain the same silhouette and design throughout this single image. Optimize for strong readability at small game-sprite scale."
-    ];
+      "Maintain the selected silhouette and anatomy in this single image. Optimize for strong readability at small game-sprite scale."
+    ].filter(Boolean);
     if(spriteFactoryExtra.trim())base.push("Additional art direction requested by the user: "+spriteFactoryExtra.trim());
     return base.join("\n\n");
   }
+
   function renderSpriteFactory() {
     const character=spriteFactoryCharacter();
     const spaghettiExists=characters.some(c=>c.name.toLowerCase()==="spaghetti");
