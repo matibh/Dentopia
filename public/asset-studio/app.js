@@ -2220,7 +2220,7 @@
       else if(action==="factory-select-all-poses"){spriteFactoryBatchPoses=Object.keys(SPRITE_FACTORY_POSES);render();}
       else if(action==="factory-select-all-providers"){
         spriteFactoryBatchProviders=["aihorde","pollinations","cloudflare","runware","nvidia"];
-        $("[data-factory-provider]").forEach(input=>input.checked=true);
+        $$("[data-factory-provider]").forEach(input=>input.checked=true);
         updateSpriteFactoryBatchEstimate();
       }
       else if(action==="factory-pause-batch")pauseSpriteFactoryBatch();
@@ -2400,7 +2400,7 @@
     if(event.target.id==="factory-batch-count"){spriteFactoryBatchCount=Math.max(1,Math.min(20,Number(event.target.value)||4));updateSpriteFactoryBatchEstimate();}
     if(event.target.id==="factory-horde-model"){spriteFactoryHordeModel=event.target.value;}
     if(event.target.matches("[data-factory-provider]")){
-      spriteFactoryBatchProviders=$("[data-factory-provider]").filter(input=>input.checked).map(input=>input.dataset.factoryProvider);
+      spriteFactoryBatchProviders=$$("[data-factory-provider]").filter(input=>input.checked).map(input=>input.dataset.factoryProvider);
       updateSpriteFactoryBatchEstimate();
     }
     if(event.target.id==="library-status"){libraryStatus=event.target.value;render();}
