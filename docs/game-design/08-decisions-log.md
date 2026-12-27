@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 2.4  
+**Versión:** 2.5  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -257,3 +257,11 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se establece el mínimo de producción: referencia neutral y pose de ataque; el resto se resuelve con efectos programados o queda para más adelante.
 - Se documenta el flujo de importación, revisión y aprobación en DENTOPIA Asset Studio.
 - La resolución, el tamaño de sprite y todas las decisiones visuales definitivas permanecen pendientes.
+
+
+### 2026-12-27 — Plan de producción de la primera referencia de Spaghetti
+- Se define una secuencia controlada para producir la referencia neutral: silueta, anatomía, rostro, material, paleta y comparación de combate.
+- Se establece nomenclatura estable para estudios, variantes y revisiones.
+- Se documentan metadatos de procedencia/licencia, backups del Studio y una estructura recomendada para exportar el paquete del personaje.
+- Se limita el entregable a referencia neutral y pose de ataque; animaciones adicionales se resuelven por código o quedan fuera de esta etapa.
+- La aprobación sigue dependiendo de Quality Review y de los seis controles de Character Workshop; las propuestas visuales no se convierten en canon por estar documentadas.
