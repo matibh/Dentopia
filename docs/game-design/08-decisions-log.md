@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 2.2  
+**Versión:** 2.3  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -69,6 +69,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-038 | Ficha maestra de Spaghetti | DOCUMENTADA — DRAFT | Registrar en una ficha única los acuerdos generales, propuestas visuales heredadas, restricciones de consistencia y decisiones pendientes de Spaghetti. No aprobar una silueta ni convertir propuestas en canon sin revisión explícita. Ver [Spaghetti — Ficha maestra de identidad](35-spaghetti-character-master.md). |
 | P-039 | Silueta de Spaghetti | EN ESTUDIO | Comparar tres propuestas: nudo vertical, haz suelto y espiral enrollada. Recomendar probar primero el nudo vertical por legibilidad y facilidad de producción, sin aprobarlo hasta revisar una prueba monocromática. Ver [Estudio de silueta de Spaghetti](36-spaghetti-silhouette-study.md). |
 | P-040 | Anatomía y proporciones de Spaghetti | PROPUESTA DOCUMENTADA | Usar una masa principal de hebras, cara integrada, extremidades cortas derivadas del cuerpo y proporciones relativas para la prueba monocromática. Mantener sin definir el número de hebras, anatomía facial, material y tamaño en píxeles. Ver [Anatomía y proporciones](37-spaghetti-anatomy-proportions.md). |
+| P-041 | Rostro y expresiones de Spaghetti | EN ESTUDIO | Comparar rostro simple y expresivo, ojos pequeños y rostro integrado entre hebras. Recomendar probar dos ojos ovalados y una boca pequeña; limitar la producción a neutral y ataque, dejando daño y victoria como opcionales. Ver [Rostro y expresiones](38-spaghetti-face-and-expressions.md). |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -233,3 +234,10 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se propone una masa corporal única de hebras, con cara integrada y extremidades cortas conectadas directamente al cuerpo.
 - Se definen criterios para derivar la pose de ataque desde la pose neutral sin rediseñar la anatomía.
 - Se mantiene pendiente la prueba monocromática; la propuesta no aprueba el diseño ni fija resolución de píxeles, materiales o paleta.
+
+
+### 2026-12-27 — Rostro y expresiones de Spaghetti
+- Se documentan tres tratamientos faciales con sus ventajas y riesgos.
+- Se recomienda probar dos ojos ovalados y una boca pequeña, integrados en la masa corporal y sin nariz ni cabeza separada.
+- Se limita el set inicial a neutral e instante de ataque; daño se resolverá primero mediante efectos programados.
+- La forma definitiva de ojos, pupilas, boca, cejas y colores permanece pendiente de una comparación visual.
