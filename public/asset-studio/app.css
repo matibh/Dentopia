@@ -99,3 +99,13 @@
 @media(max-width:1100px){.factory-layout{grid-template-columns:1fr}.factory-results-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.factory-style-grid{grid-template-columns:1fr}.factory-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.factory-result-image{height:145px}.factory-generation-bar{align-items:stretch;flex-direction:column}.factory-generation-bar .btn{width:100%}}
 @media(max-width:460px){.factory-results-grid{grid-template-columns:1fr}.factory-result-image{height:190px}.factory-prompt-head{align-items:flex-start;flex-direction:column}}
+
+
+/* Batch pose controls and large result gallery */
+.pose-option{min-height:78px;align-items:flex-start}
+.pose-option strong{font-size:11px}
+.pose-option small{max-width:340px}
+.factory-history .panel-body{max-height:78vh;overflow-y:auto;overscroll-behavior:contain}
+.factory-result-actions{gap:5px}
+.batch-job-top small+small{margin-top:2px}
+@media(max-width:720px){.pose-option{min-height:0}.factory-history .panel-body{max-height:none;overflow:visible}}
