@@ -1,7 +1,7 @@
 # 46. Spaghetti — Producción del primer personaje 3D
 
 **Estado:** primera construcción procedural disponible; identidad NO aprobada  
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Fecha:** 27 de diciembre de 2026  
 **Herramienta:** [DENTOPIA 3D Model Studio](https://matibh.github.io/Dentopia/model-studio/)
 
@@ -32,15 +32,16 @@ Principios:
 
 El modelo debe parecer pasta cocida satinada, no plástico brillante, cabello ni metal.
 
-## 3. Variantes iniciales
+## 3. Variantes iniciales y nueva iteración D
 
-Las tres alternativas son conceptos para comparar, no diseños aprobados.
+Las variantes A, B y C se conservan exactamente como estudios anteriores. Se suma D como constructor independiente: no reemplaza ni reescribe las otras tres. Las cuatro alternativas son conceptos para comparar, no diseños aprobados.
 
 | ID | Nombre | Hipótesis visual | Riesgo a revisar |
 |---|---|---|---|
 | `spg-3d-a-vertical-knot` | A — Nudo vertical | Cuerpo compacto, vertical, hebras agrupadas y nudo central | Puede parecer una madeja genérica si no se entiende la anatomía |
 | `spg-3d-b-loose-bundle` | B — Haz suelto | Masa más ancha, asimétrica y con algunas puntas abiertas | Puede parecer cabello o perder lectura a distancia |
 | `spg-3d-c-spiral-wrap` | C — Espiral enrollada | Una curva dominante envuelve el cuerpo | Puede confundirse con Fusilli |
+| `spg-3d-d-noodle-nest` | D — Nido de hebras | Hebras individuales, largas, finas, redondas y separadas; rostro caricaturesco con ojos y boca volumétricos | Revisar que las hebras no se monten como cables y que la cara quede integrada, no flotante |
 
 ## 4. Orden de iteración
 
@@ -65,7 +66,13 @@ Una vez elegida una candidata:
 - Evitar piezas que parezcan ropa o extremidades humanas.
 
 ### C. Rostro
-Probar ojos ovalados y una boca pequeña. La cara debe integrarse sobre la masa de pasta; no debe parecer una máscara colocada en una cabeza separada.
+La nueva variante D introduce un tratamiento de caricatura 3D más expresivo:
+- Escleróticas claras con iris, anillo de iris, pupilas y reflejos.
+- Párpados superiores redondeados para integrar los ojos a la pasta.
+- Boca abierta con cavidad, borde suave, dientes frontales y lengua.
+- Expresión amable y reconocible, sin convertir el rostro en una máscara separada.
+
+La escala final de ojos, separación y boca todavía debe iterarse visualmente. Debe sentirse como una criatura de pasta, no como un muñeco genérico.
 
 ### D. Material
 Comparar:
@@ -117,5 +124,6 @@ Usar el historial de Model Studio y mantener las convenciones:
 - `spg-3d-a-vertical-knot-v002`
 - `spg-3d-b-loose-bundle-v001`
 - `spg-3d-c-spiral-wrap-v001`
+- `spg-3d-d-noodle-nest-v001`
 
-Cada nueva versión debe registrar qué cambió y qué problema intenta resolver. Las versiones anteriores nunca se sobrescriben.
+Cada nueva versión debe registrar qué cambió y qué problema intenta resolver. Las versiones anteriores nunca se sobrescriben. La nueva D mantiene su propio historial y no altera A, B ni C.
