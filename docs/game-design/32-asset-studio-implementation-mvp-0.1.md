@@ -9,24 +9,24 @@ Este documento registra lo que está implementado en el primer corte funcional d
 
 ## 1. Cómo abrirlo
 
-Cuando los cambios se integren en `main` y termine la publicación de GitHub Pages, la dirección será:
+La aplicación base ya está publicada y su URL es:
 
 **https://matibh.github.io/Dentopia/asset-studio/**
 
-El Studio vive dentro de `public/asset-studio/`. El workflow actual de GitHub Pages compila el proyecto principal y copia el directorio `public` a `dist`; no se agrega otro servidor ni se modifica el motor del juego.
+El Studio vive dentro de `public/asset-studio/`. El workflow actual de GitHub Pages compila el proyecto principal y copia el directorio `public` a `dist`; el módulo Character Workshop se publica con la siguiente actualización del Studio.
 
 ## 2. Arquitectura utilizada
 
 - Interfaz independiente en HTML, CSS y JavaScript nativo.
 - Sin nuevas dependencias npm.
 - Canvas 2D para dibujo, preview y composición de mapas.
-- IndexedDB para guardar assets (incluidos PNG como Blob), paletas y mapas.
+- IndexedDB para guardar assets (incluidos PNG como Blob), paletas, mapas y fichas de personajes en un object store independiente.
 - ZIP generado localmente en el navegador con archivos sin compresión.
 - Backup/restauración JSON con imágenes embebidas como Data URLs.
 - Manifest web app y service worker para instalación/caché offline.
 - Fuentes del sistema y assets de interfaz locales; no requiere CDN de fuentes.
 
-La app no se conecta a servicios externos, no transmite archivos y no necesita claves ni APIs para funcionar.
+Las funciones locales no necesitan backend, claves ni APIs. La generación opcional de conceptos envía el prompt a Pollinations cuando el usuario la solicita; no transmite los PNG de la biblioteca.
 
 ## 3. Funciones disponibles
 
