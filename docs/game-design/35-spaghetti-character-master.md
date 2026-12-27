@@ -230,6 +230,7 @@ No ampliar el roster ni producir variantes cosméticas antes de terminar esta pr
 
 - [Estudio de silueta de Spaghetti](36-spaghetti-silhouette-study.md) — tres alternativas comparadas; ninguna está aprobada todavía.
 - [Propuesta de anatomía y proporciones](37-spaghetti-anatomy-proportions.md) — guía relativa para masa central, cara, brazos, apoyos y pose neutral.
+- [Estudio de rostro y expresiones](38-spaghetti-face-and-expressions.md) — tres tratamientos faciales, expresiones mínimas y criterios de consistencia.
 - [Biblia de especies y criaturas](20-species-and-creature-bible.md) — propuesta original de Spaghetti y reglas generales de criaturas.
 - [Dirección artística](07-art-direction.md) — lenguaje visual del juego.
 - [Character Workshop](34-character-workshop-production.md) — campos, poses, referencias y aprobación.
