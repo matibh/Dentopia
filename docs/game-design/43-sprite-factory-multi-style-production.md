@@ -1,6 +1,6 @@
 # 43. Sprite Factory — Generación y comparación multiestilo
 
-**Estado:** IMPLEMENTADO EN DENTOPIA ASSET STUDIO 0.3  
+**Estado:** IMPLEMENTADO EN DENTOPIA ASSET STUDIO 0.4  
 **Fecha:** 27 de diciembre de 2026  
 **Alcance:** producción de conceptos de sprites 2D mediante prompts documentados, comparación de estilos y proveedores externos opcionales.
 
@@ -165,3 +165,77 @@ Las tres paletas están disponibles también en Palette Manager como muestras ed
 Cada imagen guarda las claves de silueta, rostro, material y paleta junto al estilo, pose, proveedor, modelo y prompt. La tarjeta del historial muestra la combinación aplicada. Así se puede comparar una sola variable cada vez o explorar combinaciones nuevas sin perder la trazabilidad.
 
 Para la selección final, seguir el orden controlado del documento 42. Una combinación generada no se convierte en canon ni modifica la identidad guardada en Character Workshop.
+
+
+## 11. Batch Production Center
+
+La fábrica produce un lote cruzando cuatro dimensiones: proveedores, estilos, poses y cantidad por combinación. La interfaz muestra la cantidad total antes de iniciar y solicita confirmación para lotes superiores a 120 imágenes.
+
+- Proveedores independientes: AI Horde, Pollinations Classic, Cloudflare Workers AI, Runware y NVIDIA NIM Preview.
+- Estilos: uno, varios o todos los ocho estilos del proyecto.
+- Poses: Neutral, Attack y Hurt opcional, seleccionables juntas.
+- Cantidad: de 1 a 20 imágenes por combinación.
+- Tamaños de salida: 512×512, 768×768 y 768×512. Runware en modo referencia toma el tamaño de la imagen de referencia por la dependencia de parámetros de su modelo.
+- Se guardan todas las imágenes individuales recibidas en Asset Library como Concept.
+
+### Colas y concurrencia
+
+Cada proveedor trabaja en su propio carril. AI Horde puede procesar hasta cuatro trabajos del lote en paralelo; Runware hasta dos; Cloudflare, Pollinations y NVIDIA avanzan de forma serial en cada carril. Pollinations aplica un límite compartido de 45 segundos entre llamadas del navegador/IP.
+
+El monitor muestra:
+- estado local: pendiente, en cola externa, procesando, terminado, fallido o bloqueado;
+- imágenes guardadas y progreso reportado remotamente;
+- posición de cola, espera estimada, workers compatibles, esperando y procesando cuando el proveedor lo informa;
+- tiempo transcurrido por trabajo y por lote;
+- destino remoto, modelo, worker cuando está disponible y costo devuelto por el proveedor;
+- vigencia restante de AI Horde antes de que expire una solicitud aún no asignada.
+
+La ETA es información del proveedor, no una promesa. AI Horde mantiene normalmente una vida de solicitud de 20 minutos desde su creación/refresco; consultar su estado no renueva esa vigencia. Cuando la solicitud aún no fue asignada y la ETA informada supera el tiempo de vida restante, la fábrica la cancela preventivamente y presenta un error reintentable. Si ya se asignó un worker, el monitor continúa observando el mismo ID remoto.
+
+### Controles del lote
+
+- **Pausar:** detiene la asignación de trabajos aún no iniciados; las llamadas ya enviadas continúan.
+- **Reanudar:** vuelve a procesar los trabajos pendientes y desbloquea proveedores que ya se hayan configurado.
+- **Cancelar:** solicita la cancelación de los trabajos de AI Horde y detiene nuevos trabajos locales. Una llamada síncrona ya enviada puede terminar igualmente.
+- **Reintentar:** reencola los trabajos fallidos, bloqueados o cancelados que todavía tengan imágenes pendientes, sin borrar los resultados que ya fueron guardados.
+
+El estado del lote se conserva en localStorage del navegador, sin incluir claves ni blobs de imagen. Las imágenes permanecen en IndexedDB. La pestaña debe permanecer abierta para el seguimiento en vivo y para guardar las respuestas. Al volver a abrir, AI Horde puede retomarse con su ID remoto; los trabajos síncronos interrumpidos se marcan para reintento.
+
+## 12. Consistencia y exportación de spritesheets
+
+La consistencia se trabaja en dos etapas diferentes:
+
+1. **Referencia maestra:** elegir la mejor imagen neutral, limpiarla en Pixel Editor y aprobarla como referencia de identidad tras los controles de Character Workshop.
+2. **Variantes de pose:** generar Neutral, Attack y Hurt de forma individual usando la misma referencia visual cuando el proveedor permita image-to-image/reference input.
+
+En Asset Studio 0.4, Runware FLUX 3 Image Klein es el proveedor integrado que recibe la imagen maestra real como referencia (hasta cuatro referencias según su contrato). AI Horde, Cloudflare y Pollinations utilizan solo el prompt; NVIDIA NIM Preview expone imágenes de ejemplo predefinidas, no la imagen maestra propia. Por eso las variantes de los proveedores de solo texto pueden apartarse del diseño y deben compararse antes de aprobar.
+
+Los candidatos se agregan de forma individual al Sprite Lab. Al exportar el **Sprite Bundle ZIP** se incluyen:
+- `spritesheet.png`: hoja horizontal de una fila, una celda por imagen, sin escalado, alineada al centro y a la base;
+- `individual/*.png`: archivos originales por separado;
+- `frames.json`: ID de asset, título, pose, estilo, proveedor, posición del frame, tamaño de imagen, tamaño de celda y reglas de alineación.
+
+La hoja horizontal es un atlas de poses seleccionadas; no equivale a una secuencia de animación temporal. Para Spaghetti MVP se priorizan Neutral y Attack. Hurt puede añadirse si las pruebas lo justifican; la reacción de daño puede resolverse con movimiento y efectos programados.
+
+## 13. Política de proveedores y presupuesto
+
+- **AI Horde:** generación comunitaria gratuita sin cuenta, basada en workers voluntarios. El Studio permite agregar una API key opcional de cuenta gratuita para mejorar prioridad; la clave queda en memoria. La prioridad anónima y la cola pueden ser lentas; una solicitud puede expirar.
+- **Pollinations Classic:** endpoint legado sin clave en modo best effort; no debe tratarse como una API con disponibilidad garantizada.
+- **Cloudflare Workers AI:** cuota gratuita compartida de 10.000 Neurons por día en el plan Free. Al agotarla, las nuevas solicitudes Free fallan; el Studio no fuerza un upgrade ni habilita cobros.
+- **NVIDIA NIM Preview:** el modelo anuncia un endpoint gratuito de prototipo, pero el acceso y los cupos pueden variar por cuenta/modelo. Su endpoint integrado no acepta el archivo de referencia del usuario.
+- **Runware:** la opción más directa para reference-to-image y lotes de hasta veinte imágenes, pero es de pago por uso una vez agotada cualquier promoción. El Studio solicita confirmación explícita antes de incluirlo en un lote.
+
+Para mantener presupuesto USD 0, usar primero AI Horde con key gratuita, Cloudflare dentro de su cuota Free y NVIDIA NIM Preview si la cuenta tiene acceso; dejar Runware desmarcado. No existe garantía de producir cantidades grandes con buena velocidad y calidad usando únicamente APIs gratuitas; las colas comunitarias y cuotas tienen límites reales.
+
+### Seguridad y CORS desde GitHub Pages
+La versión actual envía solicitudes directamente desde el navegador. Aunque las claves personales no se escriben en archivos ni en localStorage, quien controla esa pestaña puede verlas en DevTools y en el tráfico de red. Esta arquitectura es solo para uso personal/BYOK; Runware recomienda realizar llamadas desde un servidor. Además, algunos proveedores pueden bloquear solicitudes de origen cruzado o preflight CORS desde GitHub Pages. Si eso ocurre, el trabajo se marcará como fallido y deberá integrarse un gateway propio (por ejemplo, un Cloudflare Worker con secretos) para hacer la llamada server-side y devolver CORS limitado al origen del Studio.
+
+## 14. Referencias técnicas oficiales
+
+- AI Horde status and generation API: https://aihorde.net/api
+- AI Horde integration guide: https://github.com/Haidra-Org/AI-Horde/blob/main/README_integration.md
+- Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- NVIDIA FLUX 3 Image Klein Preview: https://build.nvidia.com/black-forest-labs/flux-3-image-klein
+- Runware FLUX 3 Image Klein: https://runware.ai/docs/models/bfl-flux-3-image-klein
+- Runware API authentication and output delivery: https://runware.ai/docs/models-api/authentication
+- ComfyUI local HTTP/WebSocket routes (posible proveedor local futuro): https://github.com/Comfy-Org/docs/blob/main/development/comfyui-server/comms_routes.mdx

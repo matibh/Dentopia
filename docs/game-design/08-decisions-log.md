@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 2.7  
+**Versión:** 2.8  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -282,3 +282,15 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Cada generación conserva en metadatos la silueta, rostro, material, paleta, pose, estilo y proveedor elegidos.
 - Se refuerza la protección de identidad: un concepto vinculado a otro personaje no puede asociarse accidentalmente a una ficha distinta.
 - Se mantiene Pixel Art moderno como dirección vigente; los otros estilos y todas las variantes de Spaghetti siguen siendo estudios no aprobados.
+
+
+### 2026-12-27 — Sprite Factory Batch Production Center
+- Se reemplaza la generación de una imagen por un sistema de lotes que cruza proveedores, estilos, poses y cantidad por combinación.
+- Los proveedores trabajan en carriles concurrentes e independientes. AI Horde permite hasta cuatro solicitudes simultáneas dentro del lote; Runware hasta dos; otros motores respetan su límite operativo.
+- El monitor muestra estado, cola, ETA informada por el proveedor, tiempo transcurrido, cantidad recibida/guardada, disponibilidad de workers, modelo, destino, costos reportados y vigencia de AI Horde cuando aplica.
+- AI Horde conserva el ID remoto y se retoma tras recargar la página. Se evita esperar ciegamente una ETA mayor que la vida de la solicitud: si no se asignó worker y la ETA supera los 20 minutos restantes, se cancela esa solicitud para evitar su expiración sin resultados.
+- El lote puede pausarse, reanudarse, cancelarse y reintentar resultados faltantes. Los trabajos síncronos que pierdan su pestaña pueden requerir reintento; las imágenes ya guardadas no se pierden.
+- La selección de poses permite generar Neutral, Attack y Hurt como PNG individuales. Cada variante se guarda en Asset Library con trazabilidad completa.
+- Sprite Lab puede incorporar candidatos individuales y exportar un ZIP con PNG individuales, spritesheet horizontal de una fila y frames.json con coordenadas/alineación.
+- Se refuerza que solo Runware recibe la imagen maestra como referencia en esta versión; los otros motores principales usan prompt textual y no garantizan identidad exacta. No se aprueba una imagen de IA automáticamente.
+- Se documentan las distintas condiciones de gratuidad: AI Horde depende de workers voluntarios, Cloudflare de su cuota diaria, NVIDIA NIM es Preview sujeto a habilitación, Pollinations Classic es legado experimental y Runware puede generar cargos.
