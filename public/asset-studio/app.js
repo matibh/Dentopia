@@ -240,6 +240,7 @@
         await storeRequest("assets","put",asset);
       }
     }
+    await seedCharacterRoster();
   }
 
   function imgUrl(blob) {
@@ -847,6 +848,109 @@
       ["Pasta Shadow","#A96B2D"],["Deep Shadow","#70452B"],["Face Ink","#38251F"]
     ]
   };
+
+  const DENTOPIA_STARTER_ROSTER = [
+    SPAGHETTI_DOC_PRESET,
+    {
+      name:"Ravioli",species:"Criatura de pasta rellena",kind:"creature",region:"global",
+      role:"Criatura jugable defensiva; protección y recuperación.",
+      identity:"A living ravioli creature whose entire body is one compact square stuffed-pasta pocket. It is a creature of Dentopia, not a plated meal or a human wearing a pasta costume.",
+      materials:"Cooked stuffed pasta with a warm golden dough surface, subtle toasted edges and a small controlled glimpse of filling along the crimped seam.",
+      silhouette:"Low, broad square body with unmistakably scalloped crimped edges; short simple appendages emerge directly from the ravioli body. The square pasta pocket is the dominant silhouette.",
+      proportions:"Body width about 1.15 times its height; low center of gravity; short arms and supports; no separate head, neck or human torso.",
+      expression:"Patient, firm, proud and dependable; calm eyes and a determined small mouth integrated into the upper face of the pasta pocket.",
+      signatureFeatures:"Square stuffed-pasta body, wavy crimped perimeter, restrained filling detail at the seams, compact defensive stance.",
+      nonNegotiables:"The body itself must read as one ravioli. Preserve the square low silhouette and crimped edge. Keep filling detail subtle. No bowl, plate or food serving.",
+      avoid:"Do not turn it into a human, pillow, cheese block, dumpling with a separate head or generic square slime. No oversized shield covering the body.",
+      paletteId:"dentopia-core-v01"
+    },
+    {
+      name:"Fusilli",species:"Criatura de pasta espiralada",kind:"creature",region:"global",
+      role:"Criatura jugable técnica; velocidad y golpes críticos.",
+      identity:"A living fusilli pasta creature whose anatomy is built from one compact spiral-ridged pasta form. Its spiral structure is the character's body, not a shell carried by another creature.",
+      materials:"Firm cooked fusilli with golden wheat tones, clear curved ridges and warm highlights in the grooves.",
+      silhouette:"Compact upright corkscrew or helical pasta body, with a few broad readable spiral turns and tiny integrated appendages. The spiral must remain visible in silhouette.",
+      proportions:"Shorter and more compact than Spaghetti; one central coiled body, short arms and lower supports; avoid a long thin noodle shape.",
+      expression:"Confident, restless, competitive and slightly unpredictable; alert eyes and a quick mischievous smile.",
+      signatureFeatures:"Prominent spiral ridges, compact coiled body and a clear twisted pasta profile.",
+      nonNegotiables:"Fusilli must read as a spiral pasta creature, not long spaghetti, a snail or a seashell. Do not obscure the spiral ridges.",
+      avoid:"No shell, snail foot, separate human head, loose spaghetti hair, mechanical springs or extra random curls.",
+      paletteId:"dentopia-core-v01"
+    },
+    {
+      name:"Soldado Tomate",species:"Criatura tomate",kind:"enemy",region:"global",
+      role:"Enemigo introductorio; enseña los fundamentos del combate.",
+      identity:"A small disciplined tomato creature serving as a guard soldier in Dentopia. The tomato is the whole body, with visible green calyx leaves and simple, readable soldier equipment.",
+      materials:"Smooth ripe tomato skin with controlled red-orange highlights, darker red shadow clusters and fresh green leaf details.",
+      silhouette:"Round tomato body with a visible leafy crown, compact stance and simple armor shapes. Recognizable as a tomato even without its equipment.",
+      proportions:"Small enemy, approximately the same battle footprint as the playable creatures; round main body and short simple limbs.",
+      expression:"Disciplined, proud and slightly clumsy; serious brows and a determined mouth with a hint of comic self-importance.",
+      signatureFeatures:"Round tomato body, green calyx leaves, one simple shoulder guard and a small soldier helmet or chest plate.",
+      nonNegotiables:"Tomato anatomy must remain obvious. Equipment is secondary and must not hide the tomato shape or leaves. Friendly fantasy tone, not horror.",
+      avoid:"No realistic human soldier, no full human body inside a tomato suit, no firearms, no gore, no excessive military equipment.",
+      paletteId:"dentopia-core-v01"
+    },
+    {
+      name:"Babosa de Queso",species:"Criatura babosa de queso",kind:"enemy",region:"global",
+      role:"Enemigo defensivo y lento; enseña paciencia y ventanas ofensivas.",
+      identity:"A slow living creature formed from a broad mass of cheese. It is a fantasy cheese slug with its own personality, not a melted puddle or a worm with a cheese costume.",
+      materials:"Dense semi-soft cheese with warm buttery yellow and cream tones, a few tiny holes and restrained glossy highlights.",
+      silhouette:"Very wide, low flattened slug body with a rounded front and a smooth tapered rear; almost no separate limbs, with tiny integrated feelers or facial details only.",
+      proportions:"Width at least twice the height; low center of gravity; heavy and stable.",
+      expression:"Lazy, stubborn and difficult to move; sleepy half-lidded eyes and a stubborn mouth.",
+      signatureFeatures:"Wide low cheese-slug silhouette, buttery yellow body, a few subtle cheese holes.",
+      nonNegotiables:"Keep the body wide and low. Cheese texture must be controlled and readable, not noisy. Distinguish it from a round meatball.",
+      avoid:"No humanoid torso, no legs, no melted cheese puddle, no pizza slice shape, no meatball texture or crown.",
+      paletteId:"dentopia-core-v01"
+    },
+    {
+      name:"Duende de Pimienta",species:"Criatura de pimienta y especias",kind:"enemy",region:"global",
+      role:"Enemigo rápido; introduce presión y un posible estado de picor.",
+      identity:"A tiny mischievous spice goblin native to Dentopia, with a body inspired by a pointed pepper pod and a few clear spice details. It should feel like a creature, not a human dressed as a vegetable.",
+      materials:"Firm pepper skin in warm red and orange tones with dark green stem accents; a small dry spice pouch with restrained texture.",
+      silhouette:"Small tapered pepper-shaped body, pointed upper tip, short agile arms and feet, narrow profile and a lively forward-leaning stance.",
+      proportions:"Noticeably smaller and slimmer than the playable creatures; compact central body with short agile appendages.",
+      expression:"Provocative, nervous, cheeky and quick; bright alert eyes and a mischievous grin.",
+      signatureFeatures:"Pointed pepper-pod body, green stem accent, tiny spice pouch attached at the side.",
+      nonNegotiables:"The pepper shape must form the body. Keep the pouch small and secondary. Preserve a friendly, humorous fantasy look.",
+      avoid:"No realistic human goblin with pepper clothing, no horns, no large weapon, no smoke cloud, no flames covering the body.",
+      paletteId:"dentopia-core-v01"
+    },
+    {
+      name:"Rey Albóndiga",species:"Criatura albóndiga real",kind:"enemy",region:"global",
+      role:"Jefe del Campeonato del Caldero y del primer gran recorrido.",
+      identity:"A large robust living meatball king, theatrical and proud. His entire body is a monumental round meatball creature; a recognizable crown and royal cape communicate his status without hiding the round silhouette.",
+      materials:"Cooked browned meatball surface with rich toasted-brown pixel clusters, warm caramel highlights and a few restrained tomato-sauce accents.",
+      silhouette:"Large heavy near-spherical meatball body, broad royal crown above the body and a short cape falling behind the sides. Strong face sits directly on the meatball surface.",
+      proportions:"Boss scale: about 1.7 times the height and width of a normal creature in the same scene. Heavy rounded body, short sturdy limbs, wide stable stance.",
+      expression:"Proud, authoritarian, theatrical and self-assured; strong brows, confident eyes and a commanding mouth.",
+      signatureFeatures:"Large round meatball body, unmistakable gold crown, short royal cape and restrained sauce accents.",
+      nonNegotiables:"This is the King Meatball boss of the first major arc, not the final boss of the whole adventure. Crown, cape and spherical meatball body must remain readable.",
+      avoid:"No human king wearing a meatball costume, no humanoid body with a meatball head, no spaghetti monster, no grotesque horror, no huge weapon obscuring the body.",
+      paletteId:"dentopia-core-v01"
+    }
+  ];
+
+  async function seedCharacterRoster() {
+    const stored = await storeRequest("characters","getAll");
+    const existingNames = new Set(stored.map(character=>slug(character.name)));
+    const usedIds = new Set(stored.map(character=>character.id));
+    for (const preset of DENTOPIA_STARTER_ROSTER) {
+      const key=slug(preset.name);
+      if (existingNames.has(key)) continue;
+      let id=key,suffix=2;
+      while(usedIds.has(id)){id=key+"-"+suffix;suffix++;}
+      const character={
+        ...preset,id,
+        masterAssetId:null,status:"draft",poses:defaultCharacterPoses(),
+        checks:{},reviewNotes:"Ficha inicial del roster oficial MVP. Identidad propuesta; requiere diseño maestro y revisión antes de aprobar.",
+        createdAt:now(),updatedAt:now(),version:1
+      };
+      await storeRequest("characters","put",character);
+      existingNames.add(key);usedIds.add(id);
+    }
+  }
+
   const SPRITE_FACTORY_POSES = {
     neutral:{name:"Neutral / referencia maestra",description:"Neutral idle stance, balanced and relaxed, full body, both feet or supports visible, arms resting naturally, front three-quarter view."},
     attack:{name:"Ataque",description:"Single static attack-impact pose derived from the exact same body and anatomy, a compact clear forward action, no new accessories or powers."},
@@ -1545,8 +1649,9 @@
           '<div class="notice">Las claves se guardan como Secrets en Cloudflare Worker. El navegador solo conoce la URL del Worker; nunca recibe las API keys de los proveedores.</div>'+
           '<div class="form-grid"><div class="form-group full"><label class="field-label">URL del Worker seguro de DENTOPIA</label><input class="field" id="factory-proxy-url" value="'+esc(spriteFactoryProxyUrl)+'" placeholder="https://dentopia-sprite-proxy.tu-cuenta.workers.dev"><small class="small-text">Desplegá el Worker incluido en el repositorio y cargá allí SPRITEAI_API_KEY y SPRITE_FUSION_API_KEY como Secrets.</small></div></div>'+
           '<div class="heading-actions" style="margin:12px 0"><button class="btn small" data-action="factory-check-proxy">Verificar conexión</button><span class="small-text" id="factory-specialist-status">'+esc(spriteFactoryProxyStatus)+'</span></div>'+
-          '<div class="specialist-actions"><div class="specialist-action-card"><strong>SpriteAI · identidad del personaje</strong><p>Genera cuatro alternativas de Spaghetti con pixel art real de 32 px. Consulta el precio antes de generar.</p><button class="btn primary" data-action="factory-spriteai-generate">✦ Generar 4 candidatos con SpriteAI</button></div>'+
-          '<div class="specialist-action-card"><strong>Sprite Fusion · exploración y poses</strong><p>Genera doce candidatos Neutral o edita la referencia seleccionada para crear una pose Attack conservando el diseño.</p><div class="heading-actions"><button class="btn primary" data-action="factory-spritefusion-generate">✦ Generar 12 candidatos</button><button class="btn" data-action="factory-spritefusion-attack">↗ Crear Attack desde referencia</button></div></div></div>'+
+          '<div class="specialist-actions"><div class="specialist-action-card"><strong>SpriteAI · identidad del personaje</strong><p>Genera cuatro alternativas del personaje seleccionado, en pixel art de 32 px. Consulta el precio antes de generar.</p><button class="btn primary" data-action="factory-spriteai-generate">✦ Generar 4 candidatos con SpriteAI</button></div>'+
+          '<div class="specialist-action-card"><strong>Sprite Fusion · exploración y poses</strong><p>Genera doce candidatos del personaje seleccionado o edita su referencia para crear una pose Attack conservando su identidad.</p><div class="heading-actions"><button class="btn primary" data-action="factory-spritefusion-generate">✦ Generar 12 candidatos</button><button class="btn" data-action="factory-spritefusion-attack">↗ Crear Attack desde referencia</button></div></div></div>'+
+          '<div class="specialist-roster-action"><div><strong>Producción inicial · roster MVP completo</strong><p>Prepara cuatro candidatos de Spaghetti, Ravioli, Fusilli, Soldado Tomate, Babosa de Queso, Duende de Pimienta y Rey Albóndiga. Primero cotiza todos los packs y muestra el costo total; después genera uno por uno y guarda los resultados como Concept.</p></div><button class="btn primary" data-action="factory-spriteai-roster">✦ Generar candidatos de todo el roster</button></div>'+
         '</div></section>'+
       '<section class="panel factory-history"><div class="panel-head"><div><h3>07 · Candidatos generados</h3><p>Revisá las imágenes, elegí tus favoritas y enviá las seleccionadas al Character Workshop o al Sprite Lab.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section>';
   }
@@ -1727,7 +1832,7 @@
       "Pose: "+pose.description,
       "Modern polished pixel art, true 32x32 pixel grid, crisp pixel clusters, limited colors, clean outline, no antialiasing, no blur, transparent or plain isolated background.",
       "Front three-quarter view facing right. Full body centered and readable. No text, watermark, extra characters, spritesheet, grid or multiple views.",
-      "Strictly preserve the same anatomy and identity. Do not invent clothes, weapons, accessories or extra limbs.",
+      "Strictly preserve the same anatomy and identity. Preserve signature items explicitly named in this character brief; do not add unlisted clothes, weapons, accessories or extra limbs.",
       spaghetti?"This playable Spaghetti is NOT Spaghetti Monster. Never depict the gigantic extradimensional final boss.":""
     ];
     if(palette&&palette.colors)text.push("Color family: "+palette.colors.map(c=>c.hex).join(", ")+".");
@@ -1775,8 +1880,8 @@
     try{
       const quoteResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:base});
       const quote=await quoteResponse.json();const credits=Number(quote.credits??quote.price?.credits??quote.estimate?.credits??quote.cost??6);
-      if(!confirm("SpriteAI va a crear 4 candidatos de Spaghetti en pixel art de 32 px. Precio estimado: "+credits+" créditos Fast. ¿Continuar?"))return;
-      if(button)button.textContent="Generando 4 candidatos…";
+      if(!confirm("SpriteAI va a crear 4 candidatos de "+spriteFactoryCharacter().name+" en pixel art de 32 px. Precio estimado: "+credits+" créditos Fast. ¿Continuar?"))return;
+      if(button)button.textContent="Generando 4 candidatos de "+spriteFactoryCharacter().name+"…";
       const payload={...base,dry_run:false,operation_id:uid(),max_credits:credits,wait_seconds:90};
       const createResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:payload,headers:{"Idempotency-Key":payload.operation_id}});
       const created=await createResponse.json();const characterId=created.id||created.character?.id;
@@ -1804,16 +1909,120 @@
         selectedAssetId=asset.id;saved++;
         setSpriteFactoryStatus("SpriteAI · "+saved+"/"+entries.length+" candidatos guardados.");
       }
-      await refreshData();render();toast("SpriteAI guardó "+saved+" candidatos de Spaghetti como Concept.");
+      await refreshData();render();toast("SpriteAI guardó "+saved+" candidatos de "+spriteFactoryCharacter().name+" como Concept.");
     }catch(error){setSpriteFactoryStatus(error.message||"Falló SpriteAI.");toast(error.message||"Falló SpriteAI.",true);console.error(error);}
     finally{spriteFactoryBusy=false;const b=$('[data-action="factory-spriteai-generate"]');if(b){b.disabled=false;b.textContent="✦ Generar 4 candidatos con SpriteAI";}}
   }
+
+  async function runSpriteAiRosterBatch() {
+    if(spriteFactoryBusy)return;
+    const roster=characters.filter(character=>character.status!=="archived").sort((a,b)=>{
+      const order=["spaghetti","ravioli","fusilli","soldado-tomate","babosa-de-queso","duende-de-pimienta","rey-albondiga"];
+      return order.indexOf(slug(a.name))-order.indexOf(slug(b.name));
+    });
+    if(!roster.length)throw new Error("No hay personajes en el Character Workshop.");
+    const pending=roster.filter(character=>{
+      const saved=assets.filter(asset=>asset.characterId===character.id&&asset.providerKey==="spriteai"&&asset.poseKey==="neutral").length;
+      return saved<4;
+    });
+    if(!pending.length){toast("El roster ya tiene cuatro candidatos SpriteAI por personaje.");return;}
+    const originalCharacterId=spriteFactoryCharacterId;
+    const originalPaletteId=spriteFactoryPaletteId;
+    let keepFinalSelection=false;
+    const button=$('[data-action="factory-spriteai-roster"]');
+    spriteFactoryBusy=true;
+    if(button){button.disabled=true;button.textContent="Consultando costos del roster…";}
+    try{
+      const health=await checkSpriteFactoryProxy();
+      if(!health.providers?.spriteai)throw new Error("SpriteAI no está configurado como Secret en el Worker.");
+      const quotes=[];
+      for(let i=0;i<pending.length;i++){
+        const character=pending[i];
+        spriteFactoryCharacterId=character.id;
+        spriteFactoryPaletteId=character.paletteId||"dentopia-core-v01";
+        const prompt=spriteFactoryShortSpecialistPrompt("neutral");
+        const base={name:character.name,words:prompt,style:"pixel",pixel_size:32,camera_angle:"auto",candidates:4,quality:"fast",dry_run:true};
+        const response=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:base});
+        const quote=await response.json();
+        const credits=Number(quote.credits??quote.price?.credits??quote.estimate?.credits??quote.cost??6);
+        quotes.push({character,credits,prompt});
+        setSpriteFactoryStatus("Cotizando roster · "+(i+1)+"/"+pending.length+" · "+character.name);
+      }
+      const totalCredits=quotes.reduce((sum,item)=>sum+item.credits,0);
+      const imageCount=quotes.length*4;
+      const names=quotes.map(item=>item.character.name).join(", ");
+      if(!confirm("Se generarán "+imageCount+" candidatos ("+quotes.length+" personajes × 4) con SpriteAI: "+names+". Costo estimado total: "+totalCredits+" créditos Fast. Los resultados se guardarán como Concept y NO serán aprobados automáticamente. ¿Continuar?"))return;
+      let totalSaved=0,failed=[];
+      for(let i=0;i<quotes.length;i++){
+        const item=quotes[i],character=item.character;
+        spriteFactoryCharacterId=character.id;
+        spriteFactoryPaletteId=character.paletteId||"dentopia-core-v01";
+        const payload={name:character.name,words:item.prompt,style:"pixel",pixel_size:32,camera_angle:"auto",candidates:4,quality:"fast",dry_run:false,operation_id:uid(),max_credits:item.credits,wait_seconds:90};
+        setSpriteFactoryStatus("Generando roster · "+(i+1)+"/"+quotes.length+" · "+character.name+" · hasta 4 candidatos");
+        try{
+          const createResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters",{method:"POST",body:payload,headers:{"Idempotency-Key":payload.operation_id}});
+          const created=await createResponse.json();
+          const characterId=created.id||created.character?.id;
+          const jobId=created.job?.id||created.id;
+          if(!characterId)throw new Error("SpriteAI no devolvió el ID del personaje.");
+          let job=created.job||{};
+          for(let attempt=0;attempt<30&&jobId&&["queued","submitting","running","saving","processing"].includes(job.status);attempt++){
+            await new Promise(resolve=>setTimeout(resolve,3000));
+            const poll=await spriteFactoryProxyFetch("spriteai","/api/v1/jobs/"+encodeURIComponent(jobId));
+            job=await poll.json();
+            setSpriteFactoryStatus("Roster · "+character.name+" · "+(job.status||"procesando")+" · consulta "+(attempt+1)+"/30");
+          }
+          if(job.status==="failed"||job.status==="cancelled"||job.status==="canceled")throw new Error(job.message||job.error?.message||"SpriteAI no pudo completar la generación.");
+          const detailResponse=await spriteFactoryProxyFetch("spriteai","/api/v1/characters/"+encodeURIComponent(characterId)+"?detail=full");
+          const detail=await detailResponse.json();
+          let entries=spriteFactoryCollectImageEntries(detail);
+          if(!entries.length)entries=spriteFactoryCollectImageEntries(job);
+          entries=[...new Map(entries.map(item=>[item.url,item])).values()].slice(0,4);
+          if(!entries.length)throw new Error("La ficha de SpriteAI no devolvió URLs de imagen.");
+          for(let j=0;j<entries.length;j++){
+            const imageBlob=await spriteFactoryFetchMedia(entries[j].url);
+            await spriteFactorySaveExternalAsset(imageBlob,{provider:"spriteai",providerLabel:"SpriteAI.io",title:"Candidato "+(j+1),prompt:item.prompt,poseKey:"neutral",spriteAiCharacterId:characterId,lookId:entries[j].lookId,candidateIndex:j+1,endpoint:"https://spriteai.io/api/v1/characters/"+characterId});
+            totalSaved++;
+          }
+          setSpriteFactoryStatus("Roster · "+character.name+" completado · "+entries.length+"/4 candidatos.");
+        }catch(error){
+          failed.push(character.name+": "+(error.message||"error desconocido"));
+          setSpriteFactoryStatus("Roster · "+character.name+" falló: "+(error.message||"error"));
+        }
+      }
+      await refreshData();
+      const finalCharacter=characters.find(character=>character.name==="Spaghetti")||pending[0];
+      spriteFactoryCharacterId=finalCharacter.id;
+      spriteFactoryPaletteId=finalCharacter.paletteId||"spaghetti-golden-study-v01";
+      render();
+      const summary="Roster SpriteAI: "+totalSaved+" candidatos guardados; "+failed.length+" personaje(s) con errores.";
+      toast(summary,failed.length>0);
+      setSpriteFactoryStatus(summary+(failed.length?" "+failed.join(" | "):""));
+      keepFinalSelection=true;
+    }catch(error){
+      spriteFactoryCharacterId=originalCharacterId;
+      spriteFactoryPaletteId=originalPaletteId;
+      setSpriteFactoryStatus(error.message||"Falló la generación del roster.");
+      toast(error.message||"Falló la generación del roster.",true);
+      console.error(error);
+    }finally{
+      if(!keepFinalSelection){
+        spriteFactoryCharacterId=originalCharacterId;
+        spriteFactoryPaletteId=originalPaletteId;
+      }
+      spriteFactoryBusy=false;
+      const b=$('[data-action="factory-spriteai-roster"]');
+      if(b){b.disabled=false;b.textContent="✦ Generar candidatos de todo el roster";}
+    }
+  }
+
   async function runSpriteFusionGeneration(mode) {
     if(spriteFactoryBusy)return;
     const reference=assets.find(a=>a.id===spriteFactoryReferenceAssetId&&a.image);
     if(mode==="edit"&&!reference)throw new Error("Elegí primero una imagen maestra en Referencia y salida.");
+    const character=spriteFactoryCharacter();
     const prompt=mode==="edit"
-      ? "Keep the exact same Spaghetti character from the first image: same silhouette, strand arrangement, face placement, proportions, colors and pixel-art style. Change ONLY the pose to a compact readable forward attack pose facing right. A single static full-body game sprite, no motion blur, no extra accessories, no new anatomy, no sheet or grid. This is the playable Spaghetti, not Spaghetti Monster."
+      ? "Keep the exact same "+character.name+" character from the first image: preserve its exact silhouette, anatomy, face placement, proportions, materials, colors and all signature features or items specified in its identity brief. Change ONLY the pose to a compact readable forward attack pose facing right. A single static full-body game sprite, no motion blur, no unlisted accessories, no new anatomy, no sheet or grid. Do not redesign or reinterpret the character."
       : spriteFactoryShortSpecialistPrompt("neutral");
     const creditsResponse=await spriteFactoryProxyFetch("spritefusion","/credits");
     const creditData=await creditsResponse.json();const credits=Number(creditData.credits||0),cost=15;
@@ -1822,7 +2031,7 @@
     if(!confirm("Sprite Fusion: "+title+". Costo estimado: "+cost+" créditos. Saldo actual: "+credits+". ¿Continuar?"))return;
     spriteFactoryBusy=true;const button=$('[data-action="'+(mode==="edit"?"factory-spritefusion-attack":"factory-spritefusion-generate")+'"]');if(button){button.disabled=true;button.textContent="Generando…";}
     try{
-      const body={operation:mode==="edit"?"edit":"generate",prompt,tags:["dentopia","spaghetti"],...(mode==="edit"?{inputs:[{data_url:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(reference.image);})}]}:{size:32})};
+      const body={operation:mode==="edit"?"edit":"generate",prompt,tags:["dentopia",slug(character.name)],...(mode==="edit"?{inputs:[{data_url:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(reference.image);})}]}:{size:32})};
       const response=await spriteFactoryProxyFetch("spritefusion","/generate",{method:"POST",body});
       if(!(response.headers.get("content-type")||"").includes("text/event-stream"))throw new Error("Sprite Fusion no devolvió un stream SSE válido.");
       const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",saved=0,completed=false;
@@ -2446,6 +2655,7 @@
       else if(action==="factory-refresh-models")await loadSpriteFactoryModels();
       else if(action==="factory-check-proxy")await checkSpriteFactoryProxy();
       else if(action==="factory-spriteai-generate")await runSpriteAiCandidates();
+      else if(action==="factory-spriteai-roster")await runSpriteAiRosterBatch();
       else if(action==="factory-spritefusion-generate")await runSpriteFusionGeneration("generate");
       else if(action==="factory-spritefusion-attack")await runSpriteFusionGeneration("edit");
       else if(action==="factory-create-spaghetti")await createSpaghettiDraft();
