@@ -88,11 +88,26 @@ La app no se conecta a servicios externos, no transmite archivos y no necesita c
 - Registro de fuentes y licencias.
 - Backup JSON completo e importación para restaurar el workspace.
 
+## 3.1. Character Workshop 0.1 — módulo adicional
+
+El módulo adicional está especificado en [Character Workshop — Biblia visual y producción](34-character-workshop-production.md) y se integra en esta iteración del Studio.
+
+- Fichas maestras con identidad, especie, rol, materiales, silueta, proporciones, expresión, rasgos fijos, restricciones, escala y paleta.
+- Referencia maestra vinculada por ID a Asset Library.
+- Cuatro poses base de baja complejidad: neutral, ataque, daño y victoria; se permiten poses personalizadas.
+- Cada pose genera un brief de asset vinculado al ID del personaje y un prompt que repite las reglas de identidad.
+- Importación de la imagen maestra y de cada pose desde la misma ficha.
+- Checklist de seis puntos; la ficha solo se aprueba cuando la imagen maestra también está aprobada en Quality Review.
+- Cambiar campos de identidad de un personaje aprobado lo devuelve a revisión.
+- Exportación de ficha JSON, hoja visual PNG y Character Pack ZIP.
+- IndexedDB pasa a versión 2 y agrega el object store `characters`; los assets, paletas y mapas existentes se conservan.
+- Backup/restauración incorpora los registros de personajes y mantiene compatibilidad con backups previos sin ese campo.
+
 ## 4. Persistencia, backups y seguridad
 
-Los datos se guardan en IndexedDB del perfil/navegador utilizado. No existe sincronización con GitHub ni una copia en la nube.
+Los assets, paletas, mapas y personajes se guardan en IndexedDB del perfil/navegador utilizado. No existe sincronización con GitHub ni una copia en la nube.
 
-**Hacer backups con frecuencia.** Borrar los datos del sitio, usar otro navegador o abrir otro perfil no mueve automáticamente el workspace. El backup JSON permite restaurar assets, paletas y mapas en otro entorno compatible.
+**Hacer backups con frecuencia.** Borrar los datos del sitio, usar otro navegador o abrir otro perfil no mueve automáticamente el workspace. El backup JSON permite restaurar assets, paletas, mapas y fichas de personajes en otro entorno compatible. Las versiones anteriores del backup, que no incluyen personajes, siguen siendo importables.
 
 No incluir tokens personales ni claves secretas en archivos públicos. El Studio no contiene una integración de escritura al repositorio.
 
