@@ -312,9 +312,10 @@
     view.width=editorDoc.width;view.height=editorDoc.height;
     const ctx=view.getContext("2d");ctx.clearRect(0,0,view.width,view.height);ctx.drawImage(editorDoc,0,0);
     view.style.setProperty("--pixel-w",String(view.width));view.style.setProperty("--pixel-h",String(view.height));
-    const displayScale=Math.max(1,Math.floor(Math.min(560/editorDoc.width,560/editorDoc.height,12)));
     view.style.width=(editorDoc.width*displayScale)+"px";view.style.height=(editorDoc.height*displayScale)+"px";
-    view.classList.toggle("grid-on",editorGrid);
+    const displayScale=Math.max(1,Math.floor(Math.min(560/editorDoc.width,560/editorDoc.height,12)));
+    view.style.width=(editorDoc.width*displayScale)+"px";view.style.height=(editorDoc.height*displayScale)+"px";view.style.setProperty("--pixel-size",displayScale+"px");
+    view.parentElement.classList.toggle("grid-on",editorGrid);
     $("#canvas-dimensions").textContent=editorDoc.width+" × "+editorDoc.height+" px";
   }
   function newEditorDocument(w,h) {
@@ -543,7 +544,7 @@
     const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
     if(!frame||!frame.image)return;
     const url=URL.createObjectURL(frame.image),image=new Image();
-    image.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(2,canvas.width/image.width,canvas.height/image.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(image,(canvas.width-image.width*scale)/2,(canvas.height-image.height*scale)/2,image.width*scale,image.height*scale);URL.revokeObjectURL(url);};
+    image.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);const requestedScale=Number($("#sprite-scale")&&$("#sprite-scale").value)||2;const scale=Math.min(requestedScale,canvas.width/image.width,canvas.height/image.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(image,(canvas.width-image.width*scale)/2,(canvas.height-image.height*scale)/2,image.width*scale,image.height*scale);URL.revokeObjectURL(url);};
     image.src=url;
   }
   function startSpritePreview() {
@@ -806,6 +807,7 @@
     if(event.target.id==="library-status"){libraryStatus=event.target.value;render();}
     if(event.target.id==="library-category"){libraryCategory=event.target.value;render();}
     if(event.target.id==="editor-grid"){editorGrid=event.target.checked;drawEditorToCanvas();}
+    if(event.target.id==="sprite-scale")drawSpritePreview();
     if(event.target.id==="editor-color"){editorColor=event.target.value;syncEditorColor();}
     if(event.target.id==="editor-color-hex"&&/^#[0-9a-fA-F]{6}$/.test(event.target.value)){editorColor=event.target.value;syncEditorColor();}
     if(event.target.id==="image-import"){
