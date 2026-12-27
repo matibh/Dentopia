@@ -907,7 +907,13 @@
   }
 
   function renderSpriteFactory() {
+    if(spriteFactoryCharacterId==="__spaghetti_docs__"){
+      const existingSpaghetti=characters.find(c=>c.name.toLowerCase()==="spaghetti");
+      if(existingSpaghetti)spriteFactoryCharacterId=existingSpaghetti.id;
+    }
     const character=spriteFactoryCharacter();
+    const isSpaghetti=isSpaghettiFactoryCharacter(character);
+    const palette=spriteFactoryPalette(character);
     const spaghettiExists=characters.some(c=>c.name.toLowerCase()==="spaghetti");
     const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
     const providerHelp={
@@ -920,7 +926,12 @@
     const historyHtml=history.length?'<div class="factory-results-grid">'+history.map(a=>{
       const styleName=(SPRITE_FACTORY_STYLES.find(s=>s.key===a.styleKey)||{}).name||a.styleKey||"Estilo";
       const poseName=(SPRITE_FACTORY_POSES[a.poseKey]||{}).name||a.poseKey||"Pose";
-      return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+(a.poseKey==="neutral"?btn("factory-link-master","Usar como Master","small ghost","data-id=\""+esc(a.id)+"\""):btn("factory-link-pose","Vincular pose","small ghost","data-id=\""+esc(a.id)+"\""))+'</div></div></article>';
+      const linkedCharacter=characters.some(c=>c.id===spriteFactoryCharacterId);
+      const linkAction=linkedCharacter
+        ? (a.poseKey==="neutral"?btn("factory-link-master","Usar como Master","small ghost","data-id=\""+esc(a.id)+"\""):btn("factory-link-pose","Vincular pose","small ghost","data-id=\""+esc(a.id)+"\""))
+        : btn("factory-create-spaghetti","Crear ficha para vincular","small ghost");
+      const studyMeta=[a.silhouetteKey,a.faceKey,a.materialKey,a.paletteKey].filter(Boolean).join(" · ");
+      return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(studyMeta)+' · '+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+linkAction+'</div></div></article>';
     }).join("")+'</div>':'<div class="empty-state compact"><div class="empty-icon">✦</div><h3>Todavía no hay sprites de prueba</h3><p>Generá una variante por estilo. Todas se guardan como Conceptos para poder compararlas y corregirlas.</p></div>';
     const selectedCharacterId=spriteFactoryCharacterId==="__spaghetti_docs__"?"__spaghetti_docs__":spriteFactoryCharacterId;
     const charactersOptions=['<option value="__spaghetti_docs__" '+(selectedCharacterId==="__spaghetti_docs__"?"selected":"")+'>Spaghetti · preset de documentos 35–42</option>'].concat(characters.filter(c=>c.status!=="archived").map(c=>'<option value="'+esc(c.id)+'" '+(selectedCharacterId===c.id?"selected":"")+'>'+esc(c.name)+' · '+esc(c.species||c.kind||"Character")+'</option>')).join("");
@@ -932,6 +943,14 @@
       : "";
     const styleCards=SPRITE_FACTORY_STYLES.map(s=>'<button type="button" class="factory-style-card '+(s.key===spriteFactoryStyleId?"active":"")+'" data-action="factory-style" data-style="'+esc(s.key)+'"><span class="factory-style-label">'+esc(s.label)+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.desc)+'</small></button>').join("");
     const createDraftButton=!spaghettiExists&&selectedCharacterId==="__spaghetti_docs__"?btn("factory-create-spaghetti","Crear ficha Draft en Character Workshop","small"):"";
+    const studyControls=isSpaghetti
+      ? '<section class="panel"><div class="panel-head"><div><h3>03 · Estudios visuales de Spaghetti</h3><p>Elegí cada variable de los documentos 36–40 por separado. No se aprueban automáticamente.</p></div><span class="pill orange">PROPUESTAS</span></div><div class="panel-body"><div class="form-grid">'+
+        '<div class="form-group"><label class="field-label">Silueta · doc. 36</label><select class="select" id="factory-silhouette">'+Object.entries(SPAGHETTI_SILHOUETTES).map(([key,v])=>'<option value="'+key+'" '+(spriteFactorySilhouette===key?"selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></div>'+
+        '<div class="form-group"><label class="field-label">Rostro · doc. 38</label><select class="select" id="factory-face">'+Object.entries(SPAGHETTI_FACES).map(([key,v])=>'<option value="'+key+'" '+(spriteFactoryFace===key?"selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></div>'+
+        '<div class="form-group"><label class="field-label">Material · doc. 39</label><select class="select" id="factory-material">'+Object.entries(SPAGHETTI_MATERIALS).map(([key,v])=>'<option value="'+key+'" '+(spriteFactoryMaterial===key?"selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></div>'+
+        '<div class="form-group"><label class="field-label">Paleta · doc. 40</label><select class="select" id="factory-palette">'+palettes.filter(p=>p.id.startsWith("spaghetti-")).map(p=>'<option value="'+esc(p.id)+'" '+(palette&&palette.id===p.id?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></div>'+
+      '</div><div class="notice" style="margin-top:12px">Las opciones A/B/C son estudios independientes. La selección actual se incorpora al prompt y queda guardada en los metadatos de cada sprite. Cambiar una variable no modifica la ficha maestra ni la convierte en canon.</div></div></section>'
+      : '<section class="panel"><div class="panel-head"><div><h3>03 · Identidad del personaje</h3><p>Se usa la ficha de Character Workshop. Los estudios específicos de Spaghetti no se aplican a otros personajes.</p></div></div><div class="panel-body"><div class="notice">Este personaje no usa el preset de Spaghetti. La fábrica respetará su silueta, materiales, proporciones, rostro, paleta y restricciones definidas en Character Workshop.</div></div></section>';
     return pageHeading("SPRITE PRODUCTION / MULTI-STYLE LAB","Sprite Factory","Generá, compará e importá sprites 2D con la identidad, las restricciones y las paletas de DENTOPIA. Probá varios estilos sin convertirlos automáticamente en arte final.",'<span class="pill blue">STYLES · AI · LOCAL</span>')+
       '<div class="factory-layout"><section class="factory-controls">'+
         '<section class="panel"><div class="panel-head"><div><h3>01 · Personaje y documentos</h3><p>La identidad alimenta el prompt de generación.</p></div><span class="pill">DESIGN LOCK</span></div><div class="panel-body">'+
@@ -940,10 +959,11 @@
           '<div class="heading-actions" style="margin-top:12px">'+createDraftButton+btn("go-characters","Abrir Character Workshop","small ghost")+'</div>'+
         '</div></section>'+
         '<section class="panel"><div class="panel-head"><div><h3>02 · Estilos 2D para comparar</h3><p>La dirección oficial sigue siendo pixel art moderno. Los demás son experimentos visuales.</p></div><span class="pill">'+SPRITE_FACTORY_STYLES.length+' estilos</span></div><div class="panel-body"><div class="factory-style-grid">'+styleCards+'</div></div></section>'+
-        '<section class="panel"><div class="panel-head"><div><h3>03 · Generador y salida</h3><p>Elegí proveedor, pose, tamaño y modelo.</p></div><span class="pill orange">CONCEPT ONLY</span></div><div class="panel-body"><div class="form-grid">'+
+        studyControls+
+        '<section class="panel"><div class="panel-head"><div><h3>04 · Generador y salida</h3><p>Elegí proveedor, pose, tamaño y modelo.</p></div><span class="pill orange">CONCEPT ONLY</span></div><div class="panel-body"><div class="form-grid">'+
           '<div class="form-group"><label class="field-label">Proveedor</label><select class="select" id="factory-provider"><option value="aihorde" '+(spriteFactoryProvider==="aihorde"?"selected":"")+'>AI Horde · Gratis, anónimo</option><option value="pollinations" '+(spriteFactoryProvider==="pollinations"?"selected":"")+'>Pollinations Classic · Experimental</option><option value="cloudflare" '+(spriteFactoryProvider==="cloudflare"?"selected":"")+'>Cloudflare Workers AI · Token propio</option></select><small class="small-text">'+esc(providerHelp)+'</small></div>'+
           '<div class="form-group"><label class="field-label">Pose</label><select class="select" id="factory-pose">'+Object.entries(SPRITE_FACTORY_POSES).map(([key,p])=>'<option value="'+key+'" '+(spriteFactoryPose===key?"selected":"")+ '>'+esc(p.name)+'</option>').join("")+'</select></div>'+
-          '<div class="form-group"><label class="field-label">Tamaño de generación</label><select class="select" id="factory-size"><option value="512x512" '+(spriteFactorySize==="512x512"?"selected":"")+'>512 × 512</option><option value="768x768" '+(spriteFactorySize==="768x768"?"selected":"")+'>768 × 768</option><option value="768x512" '+(spriteFactorySize==="768x512"?"selected":"")+'>768 × 512</option></select></div>'+
+          '<div class="form-group"><label class="field-label">Tamaño de generación (AI Horde / Pollinations)</label><select class="select" id="factory-size"><option value="512x512" '+(spriteFactorySize==="512x512"?"selected":"")+'>512 × 512</option><option value="768x768" '+(spriteFactorySize==="768x768"?"selected":"")+'>768 × 768</option><option value="768x512" '+(spriteFactorySize==="768x512"?"selected":"")+'>768 × 512</option></select></div>'+
           modelFields+
           cloudflareFields+
           '<div class="form-group full"><label class="field-label">Indicaciones adicionales (opcional)</label><textarea class="textarea" id="factory-extra" rows="3" placeholder="Ej. probar contorno más grueso, mantener el cuerpo más compacto...">'+esc(spriteFactoryExtra)+'</textarea></div>'+
@@ -951,7 +971,7 @@
         '<div class="factory-generation-bar"><button class="btn primary" data-action="factory-generate" '+(spriteFactoryBusy?"disabled":"")+'>'+ (spriteFactoryBusy?"Generando…":"✦ Generar este estilo")+'</button><span id="factory-status" class="generator-status">'+esc(spriteFactoryStatus)+'</span></div>'+
         '<div class="notice" style="margin-top:12px">Los proveedores integrados trabajan por texto: la referencia maestra se incorpora al prompt, pero no se adjunta automáticamente como imagen de referencia. Comprobá la consistencia en la comparación y en Pixel Editor. No se garantiza fondo transparente real; limpiá el fondo si el modelo lo dibuja.</div>'+
         '</div></section></div>'+
-      '<section class="panel factory-history"><div class="panel-head"><div><h3>04 · Comparador de resultados</h3><p>Historial local de variantes, estilos y proveedores. Todo permanece como Concept hasta revisión.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section></div>';
+      '<section class="panel factory-history"><div class="panel-head"><div><h3>05 · Comparador de resultados</h3><p>Historial local de variantes, estilos y proveedores. Todo permanece como Concept hasta revisión.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section></div>';
   }
   function setSpriteFactoryStatus(message) {
     spriteFactoryStatus=message;
