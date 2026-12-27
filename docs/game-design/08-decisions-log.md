@@ -1,7 +1,7 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 1.0  
-**Última actualización:** 2026-12-26
+**Versión:** 1.1  
+**Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
 
@@ -58,6 +58,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-027 | Misiones y encargos | PROPUESTA | Separar el objetivo principal de la aventura de los encargos opcionales. Para la primera implementación futura, probar una misión opcional activa a la vez; no incluir misiones, inventario ni economía persistente en el MVP. Ver Sistema de misiones y encargos. |
 | P-028 | Exploración del mundo | PROPUESTA | Organizar Dentopia con Ciudad del Caldero como centro y regiones conectadas por rutas; usar zonas 2D compactas y transiciones en vez de un mundo abierto continuo. Probar primero una única región exterior y mantener la exploración fuera del MVP. Ver Exploración y estructura del mundo. |
 | P-029 | Primera región explorable | PROPUESTA | Probar primero una excursión compacta desde Ciudad del Caldero hacia las Tierras de Trigo: Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Usar a Bruno Trigal, una misión breve, un encuentro visible y un atajo como cambio del mundo. Esta expansión queda después de validar el combate del MVP. Ver [Primera región explorable: Tierras de Trigo](27-first-playable-region-wheatlands.md). |
+| P-030 | Planos de la primera región | PROPUESTA | Usar cuatro pantallas de cámara fija con una grilla lógica provisional de 24×14 para bloquear Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Registrar coordenadas, colisiones y transiciones; no fijar aún resolución, tamaño de tile ni cámara global. Ver [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md). |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -103,6 +104,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 16. ¿Una misión opcional activa a la vez alcanza para la primera versión del sistema?
 17. ¿La cámara superior y las zonas 2D compactas son la mejor solución para recorrer Dentopia?
 18. ¿Las Tierras de Trigo son la mejor primera región exterior para validar la exploración?
+19. ¿La grilla lógica 24×14 y las cuatro pantallas fijas resultan cómodas al probar el blockout?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -150,3 +152,9 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se define una primera excursión regional propuesta por las Tierras de Trigo, conectando Ciudad del Caldero, Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento.
 - Se propone a Bruno Trigal como NPC principal de la excursión y "La pieza del molino" como primer encargo regional de prueba.
 - Se limita la prueba a una criatura regional ya existente, un secreto ambiental y un atajo como recompensa; no se amplía el MVP de combate.
+
+### 2026-12-27 — Planos de pantalla regionales
+- Se propone una grilla lógica temporal de 24×14 para el blockout de cada una de las cuatro pantallas de Tierras de Trigo.
+- Se especifican las coordenadas aproximadas de salidas, NPC, encuentro, objeto de misión y secreto.
+- Se define un atajo bidireccional entre Granero del Viento y Camino de los Molinos que se abre al completar el encargo.
+- Se mantiene pendiente la resolución interna, el tamaño de tile y la decisión de cámara para el resto del mundo.
