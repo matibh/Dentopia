@@ -662,7 +662,7 @@
     const palette=palettes.find(p=>p.id===paletteId)||palettes[0];
     const prompt=defaultPrompt(category,{title,region,description,constraints,paletteName:palette?palette.name:"Dentopia"});
     const id=await uniqueAssetId(title+(pose?"-"+pose:""));
-    const asset={id,title,category,region,status:"brief",description+(pose?" Pose: "+pose:""),prompt,paletteId,tags:pose?[pose]:[],image:null,dimensions:null,source:{kind:"brief",tool:"",license:"Pendiente de registrar",prompt},checklist:{},createdAt:now(),updatedAt:now(),version:1};
+    const asset={id,title,category,region,status:"brief",description:description+(pose?" Pose: "+pose:""),prompt,paletteId,tags:pose?[pose]:[],image:null,dimensions:null,source:{kind:"brief",tool:"",license:"Pendiente de registrar",prompt},checklist:{},createdAt:now(),updatedAt:now(),version:1};
     await storeRequest("assets","put",asset);await refreshData();selectedAssetId=id;currentPrompt=prompt;toast("Brief guardado en Asset Library.");navigate("library");
   }
   function updatePromptPreview() {
