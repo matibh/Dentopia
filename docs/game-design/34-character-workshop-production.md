@@ -1,6 +1,6 @@
 # 34. Character Workshop — Biblia visual y producción de personajes
 
-**Estado:** implementación funcional en la rama de trabajo; pendiente de publicación  
+**Estado:** integrado en `main` y publicado en GitHub Pages  
 **Versión:** 0.1  
 **Fecha:** 27 de diciembre de 2026  
 **Ubicación:** módulo Character Workshop de DENTOPIA Asset Studio
