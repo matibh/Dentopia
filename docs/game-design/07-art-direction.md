@@ -1,262 +1,143 @@
-# DENTOPIA — Dirección artística
+# DENTOPIA — Dirección artística 3D
 
-**Versión:** 0.4  
-**Estado:** dirección visual elegida; parámetros técnicos por validar
+**Versión:** 1.0  
+**Estado:** dirección 3D decidida; diseños de personajes en iteración  
+**Fecha:** 27 de diciembre de 2026
 
 ---
 
 ## 1. Dirección elegida
 
-**Pixel art moderno, detallado y colorido.**
+**3D estilizado, colorido y de aspecto artesanal.**
 
-La dirección debe combinar la legibilidad y el encanto del pixel art clásico con personajes expresivos, escenarios con profundidad e iluminación controlada. La interfaz mantiene una fantasía gastronómica, pero con pocos elementos y aire visual.
+DENTOPIA se construirá como un RPG de criaturas comestibles en tres dimensiones. Los personajes deben tener volumen, siluetas simples y expresivas, materiales reconocibles y una identidad propia. No buscamos realismo fotográfico ni figuras genéricas de juguete.
 
-No buscamos:
-- Pixel art de muy baja resolución como requisito estético.
-- Gráficos vectoriales que imiten píxeles.
-- Filtros automáticos sobre imágenes de alta resolución.
-- Una mezcla de estilos distintos entre personajes y escenarios.
-- Efectos tan brillantes que oculten el resultado de los rodillos.
+La producción debe poder sostenerse con una sola persona y presupuesto objetivo USD 0. La calidad tiene que venir de la forma, la composición, los materiales y la consistencia, no de una cantidad innecesaria de polígonos o animaciones.
 
-La meta es que todos los elementos parezcan creados para el mismo videojuego.
+## 2. Reglas de diseño de personajes
 
-## 2. Referencia de calidad
+- La especie se reconoce por la silueta antes de ver accesorios.
+- El material forma parte de la anatomía: pasta, queso, salsa, masa, vegetal, etc.
+- No cubrir un diseño débil con ropa, armas o adornos.
+- Evitar proporciones humanas si la criatura no las necesita.
+- Cada personaje debe mantener una escala y un lenguaje de materiales coherentes.
+- La cara debe integrarse con el volumen; no pegar una máscara plana.
+- Los modelos deben funcionar desde la cámara de combate y poder inspeccionarse alrededor en el Model Studio.
+- La complejidad geométrica debe ser razonable para navegador.
 
-El estilo objetivo es el de un RPG indie moderno:
-- Personajes pequeños pero muy reconocibles.
-- Siluetas claras.
-- Volúmenes sugeridos mediante grupos de píxeles.
-- Paletas cuidadas y sombras coherentes.
-- Escenarios con detalle, pero sin movimiento constante.
-- Animaciones muy cortas, reservadas para acciones importantes.
-- Interfaz minimalista con ornamentación moderada y subordinada a la acción.
+## 3. Lenguaje de forma y materiales
 
-La calidad debe provenir de la consistencia, la composición y las decisiones de pixel art, no de acumular cuadros de animación.
+### Criaturas
 
-## 3. Principio de animación: pocos movimientos
-
-**Preferencia de producción:** los personajes deben permanecer mayormente quietos durante el combate. No buscamos un juego de plataformas ni un RPG de acción con movimiento continuo.
-
-La pantalla de combate presenta a las criaturas enfrentadas en posiciones fijas. Los movimientos aparecen solo cuando comunican una acción o dan feedback al jugador.
-
-### Animaciones que sí necesitamos
-1. **Ataque:** una sola pose de ataque; anticipación, desplazamiento y recuperación por código.
-2. **Daño:** efecto de impacto y retroceso por código; una pose alternativa solo si resulta necesaria.
-3. **Idle:** preferentemente una imagen fija con un pequeño movimiento programado, como subir y bajar unos píxeles.
-
-### Efectos que se pueden resolver por código
-- Pequeño rebote o respiración.
-- Desplazamiento hacia adelante durante un ataque.
-- Regreso a la posición original.
-- Sacudida al recibir daño.
-- Destello breve al recibir un golpe.
-- Escala comprimida y recuperación (*squash and stretch*).
-- Movimiento corto de celebración.
-- Desplazamiento o vibración de elementos accesorios.
-
-### Movimientos que no necesitamos para el MVP
-- Caminar.
-- Correr.
-- Saltar como movimiento independiente.
-- Esquivar con una secuencia extensa.
-- Ciclos de movimiento continuo.
-- Animaciones de locomoción en ocho direcciones.
-- Una animación diferente para cada combinación de símbolos.
-
-Un salto ocasional de victoria o ataque especial puede realizarse con movimiento programado, sin crear una secuencia completa de salto.
-
-## 4. Lenguaje visual del mundo
+- Volúmenes claros, con curvas y uniones intencionales.
+- Diferencias anatómicas visibles entre especies.
+- Asimetría controlada para evitar figuras excesivamente perfectas.
+- Pocos elementos secundarios.
+- Siluetas legibles desde el encuadre real de juego.
 
 ### Materiales
-Usar patrones visuales coherentes para:
-- Pasta seca o cocida.
-- Queso.
-- Salsa.
-- Harina y masa.
-- Hierbas y especias.
-- Madera, piedra y metal de las arenas.
 
-Cada material debe tener una paleta y un patrón reconocible. Por ejemplo, el queso puede usar luces cálidas y cortes de sombra amarillos; el metal de los rodillos puede usar reflejos fríos y bordes definidos.
+Crear familias reutilizables:
+- Pasta cocida, pasta seca y masa.
+- Queso fresco, queso curado y corteza.
+- Salsa, tomate, vegetales y hierbas.
+- Harina, pan y migas.
+- Madera, piedra y metales de arenas y edificios.
 
-### Formas
-- Criaturas: siluetas redondeadas y expresivas, con diferencias de especie.
-- Arquitectura: construcciones fantásticas que incorporen formas gastronómicas sin perder lógica arquitectónica.
-- Interfaz: pocos marcos de madera, metal, piedra o cerámica; la ornamentación gastronómica es un acento, no el foco.
-- Símbolos: formas simples y de alto contraste.
+Los reflejos deben ayudar a explicar el material, no convertir cada objeto en plástico brillante. La rugosidad, el brillo y el color se revisan por separado para no cambiar demasiadas variables a la vez.
 
 ### Color
-La paleta general puede ser cálida y saturada, pero cada zona debe tener una identidad cromática. No usar todos los colores saturados al mismo tiempo.
 
-Las señales de combate deben diferenciarse también por forma, icono y movimiento; no depender únicamente del color.
+Usar paletas cálidas, saturadas y controladas. Mantener contraste suficiente entre personajes, escenario y UI. Las paletas son recursos de coherencia, no límites de cantidad de colores como ocurría en pixel art.
 
-## 5. Personajes
+## 4. Cámaras y composición
 
-### Reglas de diseño
-- Silueta reconocible en tamaño reducido.
-- Anatomía basada en la forma de la pasta o ingrediente.
-- Ojos y expresiones visibles.
-- Accesorios que apoyen el rol, no que oculten la especie.
-- Detalles suficientes para transmitir personalidad, pero sin ruido visual.
-- Diferencia de escala entre criatura normal y jefe.
-- Pose neutral que se entienda sin animación.
+La cámara pertenece al tipo de escena:
 
-### Guía de lectura
-Al reducir un sprite, deben seguir identificándose:
-1. La especie.
-2. La dirección hacia la que mira.
-3. Su estado (normal, atacando, defendiendo o recibiendo daño).
-4. Su personalidad.
+**Combate:** cámara fija de tres cuartos o perspectiva equivalente. El jugador y el enemigo permanecen en posiciones legibles. La prioridad es leer la cara, la silueta, la intención enemiga y la acción.
 
-### Consistencia
-Cada criatura debe tener una hoja de referencia con:
-- Vista principal.
-- Paleta.
-- Proporciones.
-- Expresiones.
-- Accesorios.
-- Pose neutral.
-- Una pose de ataque.
-- Pose de daño opcional.
-- Movimientos programados aprobados.
+**Exploración:** mundo 3D. La cámara, proyección, distancia y seguimiento del jugador se deciden al probar un blockout tridimensional; no se hereda automáticamente el plano 2D anterior.
 
-No producir variantes nuevas sin revisar la hoja maestra.
+**Model Studio:** cámara orbital para revisar el modelo desde frente, perfil, espalda y tres cuartos. Esta cámara es una herramienta de inspección y no determina la cámara del juego.
 
-## 6. Cantidad objetivo de cuadros
+## 5. Animación: pocos movimientos
 
-Los siguientes valores son orientativos para limitar el trabajo artístico. Los movimientos programados no cuentan como cuadros nuevos.
+Pasar a 3D no significa construir rigs complejos ni ciclos largos.
 
-| Acción | Arte dibujado | Movimiento adicional |
-|---|---:|---|
-| Idle | 1 imagen neutral | leve rebote o respiración por código |
-| Ataque | 1 pose de ataque | anticipación, avance, impacto y regreso por código |
-| Daño | 0–1 pose opcional | sacudida, destello y breve retroceso por código |
-| Defensa | 0 poses nuevas | efecto de escudo y pequeño desplazamiento |
-| Victoria | 0 poses nuevas al inicio | rebote breve usando poses existentes |
-| Derrota | 0 poses nuevas al inicio | inclinación, caída simple o desvanecimiento |
+Objetivo inicial:
+1. Una pose neutral o rig base.
+2. Una acción de ataque.
+3. Hurt o Victory solo si los efectos programados no alcanzan.
 
-El objetivo es que cada criatura requiera muy pocos dibujos distintos. No se deben generar seis animaciones completas por personaje.
+Resolver por código cuando sea suficiente:
+- Respiración o rebote corto.
+- Inclinación y anticipación.
+- Desplazamiento hacia el rival.
+- Squash/stretch moderado.
+- Retroceso, sacudida y destello de impacto.
+- Recuperación a la pose base.
 
-## 7. Escenarios
+No crear locomoción continua antes de que la exploración 3D la necesite.
 
-El MVP necesita una arena principal. Debe tener suficiente detalle para dar contexto, pero no competir con el combate.
+## 6. Escenarios y objetos
 
-### Composición propuesta
-- Fondo lejano: arquitectura o paisaje del reino.
-- Plano medio: elementos que agregan profundidad.
-- Plano de combate: superficie clara y limpia donde se posicionan las criaturas.
-- Elementos decorativos preferentemente estáticos.
-- Solo uno o dos detalles ambientales con movimiento muy sutil, si aportan vida.
+El mundo se construirá con geometría, materiales y módulos 3D reutilizables. Los documentos de Tierras de Trigo siguen siendo útiles para rutas, distribución, puntos de interés, proporciones relativas y composición; sus tiles 2D y píxeles no son requisitos activos.
 
-### Reglas
-- Mantener espacio libre detrás de los rodillos.
-- Evitar contrastes muy fuertes bajo la información de vida.
-- No esconder las criaturas con decoraciones.
-- Los fondos deben funcionar en la relación de aspecto elegida.
-- Los elementos animados no deben competir con los efectos del combate.
+Separar:
+- Terreno y caminos.
+- Vegetación y cultivos.
+- Edificios y prefabs.
+- Props e interactivos.
+- Colisiones.
+- Capas de fondo y elementos de escena.
 
-## 8. Interfaz y rodillos
+La grilla lógica puede seguir usándose para posicionar contenido, pero no implica que la producción final sea un tileset de sprites.
 
-Los rodillos son el elemento visual central del juego. La interfaz de combate debe ser limpia y no competir con los personajes.
+## 7. Referencia maestra y aprobación
 
-### Dirección
-- Marco sencillo inspirado en metal, madera o cerámica.
-- Ventana central clara donde se ve el símbolo seleccionado.
-- Movimiento vertical o de carrete consistente.
-- Detención con un pequeño impacto visual.
-- Estado de cada rodillo claramente visible.
-- Cada ventana de rodillo funciona como su propio control de detención; no sumar una fila externa de botones si la ventana ya es interactiva.
-- Un solo botón general GIRAR antes de iniciar el turno.
+Cada personaje debe tener:
+- ID estable.
+- Brief e identidad.
+- Variantes comparables.
+- Historial de iteraciones.
+- Modelo neutral seleccionado.
+- Materiales y paleta.
+- Escala y cámara de validación.
+- Registro de procedencia y licencia.
+- Exportación GLB y backup de parámetros.
 
-### Símbolos
-Los cinco símbolos iniciales deben tener:
-- Silueta distinta.
-- Versión normal y destacada.
-- Lectura clara en tamaño pequeño.
-- Efecto breve al activarse.
-- Mismo lenguaje de píxeles que los personajes.
+Una versión solo se aprueba después de una revisión humana. Que un modelo se vea, se exporte o complete sus campos no significa que sea un diseño terminado.
 
-Los rodillos se animan principalmente por código; no necesitan spritesheets de movimiento para cada símbolo.
+## 8. Dirección de referencia para Spaghetti
 
-## 9. HUD y legibilidad
+Spaghetti es una criatura de hebras de pasta larga agrupadas en un único cuerpo. Las hebras son su anatomía, no cabello sobre un cuerpo humano. La cara se integra a la masa; los brazos nacen como prolongaciones de pasta y los apoyos son cortos.
 
-El HUD de combate muestra únicamente la información necesaria para decidir:
-- Vida del jugador y del enemigo, en barras compactas.
-- Intención enemiga, con icono y frase breve.
-- Los tres rodillos y sus símbolos.
-- Carga especial, solo como tres marcas pequeñas junto a la vida del jugador.
+Spaghetti Monster es otra entidad: gigante y extradimensional, jefe definitivo futuro. No debe confundirse con el protagonista.
 
-No mostrar paneles laterales, tablas de símbolos, historiales, estadísticas ni recursos que no intervengan en la decisión del turno. Las ayudas aparecen de forma contextual o fuera del combate.
+El primer estudio 3D compara tres hipótesis de silueta:
+- Nudo vertical.
+- Haz suelto.
+- Espiral enrollada.
 
-## 10. Producción de arte para un equipo de una persona
+Ninguna se considera aprobada por anticipado.
 
-Priorizar:
-- Una imagen maestra por criatura.
-- Muy pocas poses alternativas.
-- Sprites reutilizables.
-- Movimientos programados.
-- Efectos compartidos.
-- Fondos mayormente estáticos.
-- Paletas controladas.
-- Documentos de referencia de cada personaje.
+## 9. Herramienta central
 
-No producir una ilustración diferente para cada ataque si el mismo efecto puede reutilizarse.
+La creación, comparación e iteración se realiza primero en [DENTOPIA 3D Model Studio](45-3d-model-studio.md). El taller utiliza Three.js y geometría procedural con parámetros editables. El formato de entrega preferido para modelos es GLB.
 
-Se pueden evaluar herramientas gratuitas y flujos de trabajo asistidos para generar ideas o referencias. Los assets finales deben mantener consistencia, ser legibles y tener permisos de uso adecuados. La generación de una imagen no garantiza por sí sola una animación coherente entre poses.
+La antigua herramienta 2D permanece como referencia histórica. No debe ser la base de nuevos personajes ni de la producción de arte 3D.
 
-## 11. Resolución y especificaciones técnicas pendientes
+## 10. Criterio de calidad
 
-No fijar una resolución base ni un tamaño de sprite hasta hacer una escena de prueba con el HUD y los rodillos.
+Antes de aprobar un asset:
+- ¿La silueta se reconoce desde la cámara real?
+- ¿Se entiende la especie y el material?
+- ¿Las piezas se unen anatómicamente?
+- ¿La cara y los detalles siguen integrados?
+- ¿La escala funciona junto a otros personajes?
+- ¿El modelo se mantiene legible en el tamaño de combate?
+- ¿La geometría y los materiales son razonables para navegador?
+- ¿Existe una versión fuente/backup?
+- ¿La procedencia y la licencia están registradas?
 
-Pendientes:
-- Resolución interna.
-- Relación de aspecto objetivo.
-- Tamaño de sprite de cada criatura.
-- Escala de los rodillos.
-- Tamaño de tile, si se usan mapas modulares.
-- Paleta maestra.
-- Tipografía.
-- Método de escalado sin blur.
-- Compatibilidad con pantallas táctiles.
-- Formato final de imágenes y spritesheets.
-
-## 12. Prueba visual de dirección
-
-Antes de producir todo el arte, crear una escena que contenga:
-1. Spaghetti en pose neutral.
-2. Spaghetti con una única pose de ataque.
-3. Una pose de daño opcional, solo si hace falta.
-4. Soldado Tomate en pose neutral y ataque.
-5. Arena principal.
-6. HUD de ambas criaturas.
-7. Tres rodillos.
-8. Cinco símbolos.
-9. Un combo triple con efecto programado.
-
-Esta escena debe servir para aprobar la dirección visual y descubrir problemas de escala y legibilidad.
-
-
-## 13. Escenarios modulares y tilesets
-
-Para producir regiones explorables sin dibujar cada pantalla como una ilustración única, utilizar kits modulares de suelo, caminos, vegetación, arquitectura y objetos. Los tilesets deben conservar la dirección de pixel art moderno y priorizar la lectura del personaje y de las rutas.
-
-La primera aplicación está definida en [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). El documento separa piezas repetibles, prefabs de edificios, objetos interactivos y elementos con colisión.
-
-El tamaño de tile en píxeles, la resolución interna y el formato de exportación permanecen pendientes hasta probar una escena con la escala del personaje. La grilla lógica de blockout no debe confundirse con una resolución de arte final.
-
-Reglas para los escenarios regionales:
-- Repetir materiales y piezas de forma controlada, con variantes suficientes para evitar patrones obvios.
-- Usar prefabs para edificios grandes y mantener su colisión ajustada a la base.
-- Separar suelo, decoración, obstáculos, interacciones y primer plano.
-- Mantener los objetos interactivos visualmente distinguibles.
-- Resolver pequeños movimientos ambientales con código o muy pocas variantes de imagen.
-
-
-## 14. Guía visual regional
-
-La primera guía de aplicación concreta está en [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md). Define una paleta de trabajo con valores HEX, perspectiva superior 3/4, dirección de luz, agrupación de píxeles, escala relativa y reglas de composición para las cuatro pantallas.
-
-Los colores son una propuesta para validar en contexto. No fijan la paleta definitiva de todas las regiones ni la resolución del juego.
-
-## 15. Herramienta de producción
-
-Se propone centralizar briefs, prompts, biblioteca, edición de píxeles, revisión, tilesets y exportación en [DENTOPIA Asset Studio](31-dentopia-asset-studio.md). Su MVP debe funcionar sin backend ni API paga y conservar un flujo de aprobación manual.
+La guía de transición y sus decisiones están en [Dirección artística 3D](44-3d-art-direction-decision.md).
