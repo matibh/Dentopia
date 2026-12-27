@@ -1,6 +1,6 @@
 # 43. Sprite Factory — Generación y comparación multiestilo
 
-**Estado:** IMPLEMENTADO EN DENTOPIA ASSET STUDIO 0.2  
+**Estado:** IMPLEMENTADO EN DENTOPIA ASSET STUDIO 0.3  
 **Fecha:** 27 de diciembre de 2026  
 **Alcance:** producción de conceptos de sprites 2D mediante prompts documentados, comparación de estilos y proveedores externos opcionales.
 
@@ -132,3 +132,36 @@ Criterios de aceptación:
 - Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
 - Cloudflare FLUX.1 schnell: https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
 - Hugging Face Inference Provider pricing: https://huggingface.co/docs/inference-providers/pricing
+
+
+## 10. Selectores de variantes para Spaghetti
+
+La fábrica ahora permite elegir por separado las alternativas descritas en los estudios originales. No se mezclan todas las alternativas en un único prompt; solo se incorpora la opción seleccionada para cada variable.
+
+### Silueta — documento 36
+- **A. Nudo vertical:** cuerpo compacto, vertical y ligeramente asimétrico, con hebras agrupadas y pocos extremos reconocibles.
+- **B. Haz suelto:** masa central más ancha o equilibrada, algunos extremos grandes y abiertos, asimetría deliberada y sin ruido de decenas de fideos.
+- **C. Espiral enrollada:** flujo de hebras curvo o en S, conectado al cuerpo; no debe confundirse con Fusilli ni parecer un adorno separado.
+
+### Rostro — documento 38
+- **A. Simple y expresivo:** dos ojos ovalados legibles, pupilas dirigidas hacia el enemigo y boca pequeña integrada.
+- **B. Mínimo:** dos ojos pequeños y boca casi imperceptible, siempre legibles a tamaño real de combate.
+- **C. Integrado entre hebras:** cara situada en un espacio natural del cruce de hebras, sin máscara ni parche facial.
+
+### Material — documento 39
+- **A. Pasta cocida satinada:** superficie cálida y lisa, brillo muy controlado y sombras de contacto cálidas.
+- **B. Pasta seca mate:** acabado firme, mate y con variación tonal discreta.
+- **C. Pasta fresca suave:** curvas compactas, sombras redondeadas y brillo mínimo, sin parecer masa, goma o gelatina.
+
+### Paleta — documento 40
+- **A. Dorada cocida:** `#FFF0B8`, `#F6D77A`, `#DDA642`, `#A96B2D`, `#70452B`, `#38251F`.
+- **B. Crema:** `#FFF4D8`, `#F2DDAA`, `#D8B879`, `#A98250`, `#654A35`, `#30231D`.
+- **C. Ámbar:** `#FFE0A0`, `#F4B95F`, `#C98235`, `#8F512A`, `#593323`, `#2C1E1A`.
+
+Las tres paletas están disponibles también en Palette Manager como muestras editables. Sus seis colores siguen siendo provisionales.
+
+### Registro y comparación
+
+Cada imagen guarda las claves de silueta, rostro, material y paleta junto al estilo, pose, proveedor, modelo y prompt. La tarjeta del historial muestra la combinación aplicada. Así se puede comparar una sola variable cada vez o explorar combinaciones nuevas sin perder la trazabilidad.
+
+Para la selección final, seguir el orden controlado del documento 42. Una combinación generada no se convierte en canon ni modifica la identidad guardada en Character Workshop.
