@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 2.5  
+**Versión:** 2.6  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -265,3 +265,12 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se documentan metadatos de procedencia/licencia, backups del Studio y una estructura recomendada para exportar el paquete del personaje.
 - Se limita el entregable a referencia neutral y pose de ataque; animaciones adicionales se resuelven por código o quedan fuera de esta etapa.
 - La aprobación sigue dependiendo de Quality Review y de los seis controles de Character Workshop; las propuestas visuales no se convierten en canon por estar documentadas.
+
+
+### 2026-12-27 — Sprite Factory multiestilo
+- Se amplía DENTOPIA Asset Studio con una sección Sprite Factory para producir conceptos de sprites 2D desde prompts construidos con la ficha de Character Workshop y las reglas documentadas de identidad.
+- Se incorpora un preset guiado de Spaghetti con información de los documentos 35–42 y paleta dorada provisional en Palette Manager.
+- Se habilitan ocho direcciones visuales para comparación; Pixel Art moderno sigue siendo la dirección artística vigente y las demás opciones son estudios experimentales.
+- Se integran proveedores opcionales: AI Horde sin clave con workers voluntarios, Pollinations Classic sin clave en modo best effort y Cloudflare Workers AI con token propio y cuota gratuita diaria.
+- Se registran límites: resultados como Concept, ausencia de referencia visual adjunta automáticamente, transparencia no garantizada, colas/cuotas/caídas posibles y revisión manual de licencias.
+- Se mantiene la restricción de USD 0: no se habilitan proveedores que requieran consumo pago ni se guardan tokens personales en IndexedDB o backups.
