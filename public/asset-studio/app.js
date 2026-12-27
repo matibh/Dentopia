@@ -904,7 +904,7 @@
       else if(action==="view-generated-asset"){selectedAssetId=id;navigate("library");}
       else if(action==="editor-tool"){editorTool=el.dataset.tool;render();}
       else if(action==="editor-new"){newEditorDocument(32,32);render();}
-      else if(action==="resize-canvas"){const w=Math.max(8,Math.min(512,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(512,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
+      else if(action==="resize-canvas"){const w=Math.max(8,Math.min(1024,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(1024,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
       else if(action==="editor-undo"){if(editorUndo.length){editorRedo.push({width:editorDoc.width,height:editorDoc.height,imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)});const snapshot=editorUndo.pop();const restored=document.createElement("canvas");restored.width=snapshot.width;restored.height=snapshot.height;restored.getContext("2d").putImageData(snapshot.imageData,0,0);editorDoc=restored;drawEditorToCanvas();}}
       else if(action==="editor-redo"){if(editorRedo.length){editorUndo.push({width:editorDoc.width,height:editorDoc.height,imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)});const snapshot=editorRedo.pop();const restored=document.createElement("canvas");restored.width=snapshot.width;restored.height=snapshot.height;restored.getContext("2d").putImageData(snapshot.imageData,0,0);editorDoc=restored;drawEditorToCanvas();}}
       else if(action==="pixelate-canvas")pixelateEditorCanvas();
