@@ -366,6 +366,15 @@ El Studio debe permitir cambiar la carpeta raíz y las categorías sin alterar l
 9. Exportación ZIP con PNG, JSON y créditos.
 10. Generación experimental de conceptos con Pollinations Free API Classic, guardados en estado Concept y sin aprobación automática.
 
+### MVP 0.1.1 — Character Workshop
+- Biblia visual de personajes separada de la biblioteca de imágenes.
+- Referencia maestra por personaje y reglas de identidad.
+- Control de consistencia y aprobación con referencia aprobada.
+- Cuatro poses estáticas iniciales: neutral, ataque, daño y victoria.
+- Briefs de pose vinculados al ID del personaje.
+- Hoja visual y Character Pack exportables.
+- Backup compatible con la estructura previa del Studio.
+
 ### MVP 0.2 — Escenarios
 - Editor de tileset.
 - Compositor de mapas.
@@ -479,6 +488,7 @@ El Studio demuestra su valor cuando:
 - [Primera región explorable](27-first-playable-region-wheatlands.md)
 - [Arquitectura técnica](12-technical-design.md)
 - [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md)
+- [Character Workshop — Biblia visual y producción](34-character-workshop-production.md)
 
 
 La primera implementación funcional, su ubicación en el repositorio, funciones verificadas y limitaciones actuales están registradas en [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md).
