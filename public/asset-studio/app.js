@@ -1460,7 +1460,7 @@
         (SPAGHETTI_MATERIALS[a.materialKey]||{}).name,
         (palettes.find(p=>p.id===a.paletteKey)||{}).name
       ].filter(Boolean).join(" · ");
-      return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(studyMeta)+' · '+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+linkAction+'</div></div></article>';
+      return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(studyMeta)+' · '+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+btn("factory-add-to-sprite-lab","Usar como frame","small ghost","data-id=\""+esc(a.id)+"\"")+linkAction+'</div></div></article>';
     }).join("")+'</div>':'<div class="empty-state compact"><div class="empty-icon">✦</div><h3>Todavía no hay sprites de prueba</h3><p>Los resultados de todos los proveedores y estilos aparecerán aquí, guardados como Concept.</p></div>';
     const selectedCharacterId=spriteFactoryCharacterId==="__spaghetti_docs__"?"__spaghetti_docs__":spriteFactoryCharacterId;
     const charactersOptions=['<option value="__spaghetti_docs__" '+(selectedCharacterId==="__spaghetti_docs__"?"selected":"")+'>Spaghetti · preset de documentos 35–42</option>'].concat(characters.filter(c=>c.status!=="archived").map(c=>'<option value="'+esc(c.id)+'" '+(selectedCharacterId===c.id?"selected":"")+'>'+esc(c.name)+' · '+esc(c.species||c.kind||"Character")+'</option>')).join("");
@@ -2218,6 +2218,7 @@
       else if(action==="factory-link-pose")await linkSpriteFactoryAsset(id,"pose");
       else if(action==="go-characters")navigate("characters");
       else if(action==="view-generated-asset"){selectedAssetId=id;navigate("library");}
+      else if(action==="factory-add-to-sprite-lab"){if(!spriteFrameIds.includes(id))spriteFrameIds.push(id);navigate("sprites");toast("Imagen agregada a Sprite Lab. Ordená los frames y exportá la hoja.");}
 
       else if(action==="new-character"){selectedCharacterId=null;navigate("characters");}
       else if(action==="select-character"){selectedCharacterId=id;render();}
