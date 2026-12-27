@@ -1112,7 +1112,7 @@
     const payload={
       taskType:"imageInference",taskUUID,model:"bfl:flux@3-image-klein",
       positivePrompt:job.prompt,width:job.width,height:job.height,
-      numberResults:remaining,outputFormat:"PNG",outputType:"URL",
+      numberResults:remaining,outputFormat:"PNG",outputType:"base64Data",
       deliveryMethod:"sync",includeCost:true,ttl:86400
     };
     if(job.referenceAssetId){
@@ -1129,7 +1129,7 @@
       body:JSON.stringify(tasks)
     });
     const data=await response.json().catch(()=>null);
-    if(!response.ok||!data||data.errors?.length){
+    if(!response.ok||!data||(!Array.isArray(data.data)||!data.data.length)){
       const errorText=data?.errors?.map(e=>e.message).join("; ")||"Comprobá la API key y los créditos disponibles.";
       throw new Error("Runware respondió "+response.status+": "+errorText);
     }
