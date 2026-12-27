@@ -56,6 +56,8 @@
   let libraryCategory = "all";
   let activePaletteId = "wheatlands-v01";
   let currentPrompt = "";
+  let lastGeneratedAssetId = null;
+  let freeGeneratorBusy = false;
   let objectUrls = [];
   let editorDoc = null;
   let editorTool = "pencil";
@@ -287,7 +289,11 @@
   }
   function renderCreate() {
     const selectedPalette=palettes.find(p=>p.id===activePaletteId)||palettes[0];
-    return pageHeading("CREATE / BRIEF BUILDER","Crear un asset","Definí primero qué necesita el juego. El Studio arma una ficha y un prompt consistente; después podés importar el resultado o dibujarlo.", "")+
+    const generatedAsset=lastGeneratedAssetId?assets.find(a=>a.id===lastGeneratedAssetId):null;
+    const generatedPreview=generatedAsset&&generatedAsset.image
+      ? '<div class="generator-preview"><img src="'+imgUrl(generatedAsset.image)+'" alt="Concepto generado"><div class="generator-preview-copy"><strong>'+esc(generatedAsset.title)+'</strong><small>'+esc(generatedAsset.dimensions?generatedAsset.dimensions.width+" × "+generatedAsset.dimensions.height+" px":"Imagen importada")+' · Concepto no aprobado</small><div class="heading-actions">'+btn("open-editor","Abrir en Pixel Editor","small","data-id=\""+esc(generatedAsset.id)+"\"")+btn("view-generated-asset","Ver en biblioteca","small ghost","data-id=\""+esc(generatedAsset.id)+"\"")+'</div></div></div>'
+      : "";
+    return pageHeading("CREATE / BRIEF BUILDER","Crear un asset","Definí qué necesita el juego. El Studio arma la ficha, prepara el prompt y puede generar un primer concepto visual.", "")+
       '<div class="split-grid"><section class="panel"><div class="panel-head"><div><h3>Asset brief</h3><p>Una ficha clara antes de producir el arte</p></div><span class="pill">STEP 01</span></div><div class="panel-body"><form id="asset-form"><div class="form-grid">'+
       '<div class="form-group full"><label class="field-label">Nombre del asset *</label><input class="field" id="brief-title" required placeholder="Ej. Bruno Trigal · Neutral"></div>'+
       '<div class="form-group"><label class="field-label">Categoría</label><select class="select" id="brief-category">'+CATEGORIES.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join("")+'</select></div>'+
@@ -297,12 +303,22 @@
       '<div class="form-group full"><label class="field-label">Descripción y función *</label><textarea class="textarea" id="brief-description" required placeholder="Qué es, para qué se usa y qué debe comunicar visualmente..."></textarea></div>'+
       '<div class="form-group full"><label class="field-label">Restricciones / elementos que no deben cambiar</label><textarea class="textarea" id="brief-constraints" placeholder="Silueta, accesorios, proporciones, orientación, elementos prohibidos..."></textarea></div>'+
       '<div class="form-group full"><div class="heading-actions"><button type="button" class="btn" id="refresh-prompt">Actualizar prompt</button><button type="submit" class="btn primary">Guardar brief en biblioteca</button></div></div></div></form></div></section>'+
-      '<section class="panel"><div class="panel-head"><div><h3>Prompt Builder</h3><p>Base en inglés para generadores externos</p></div><span class="pill blue">STEP 02</span></div><div class="panel-body"><div class="prompt-box" id="prompt-preview">Completá el brief para generar un prompt con las reglas visuales de DENTOPIA.</div><div class="heading-actions" style="margin-top:12px">'+btn("copy-prompt","Copiar prompt","small")+btn("download-prompt","Descargar .txt","small")+'</div><div class="notice" style="margin-top:16px">El Studio no genera imágenes por sí mismo en esta versión. Prepara el prompt para que uses el generador que prefieras y después importes el PNG. No hay consumo de API ni claves.</div></div></section></div>';
+      '<section class="panel"><div class="panel-head"><div><h3>Prompt & Image Generator</h3><p>Preparación y generación asistida</p></div><span class="pill blue">STEP 02</span></div><div class="panel-body"><div class="prompt-box" id="prompt-preview">Completá el brief para generar un prompt con las reglas visuales de DENTOPIA.</div><div class="heading-actions" style="margin-top:12px">'+btn("copy-prompt","Copiar prompt","small")+btn("download-prompt","Descargar .txt","small")+'</div>'+
+      '<div class="generator-box"><div class="generator-title"><div><strong>Free Image Generator</strong><small>Pollinations · Free API Classic · Modelo Sana</small></div><span class="pill orange">EXPERIMENTAL</span></div>'+
+      '<div class="generator-controls"><div class="form-group"><label class="field-label">Formato de salida</label><select class="select" id="free-generator-format"><option value="768x768">Cuadrado · 768 × 768</option><option value="768x512">Horizontal · 768 × 512</option><option value="512x768">Vertical · 512 × 768</option></select></div><button class="btn primary" id="generate-free-concept" data-action="generate-free-concept">✦ Generar concepto gratis</button></div>'+
+      '<div id="generator-status" class="generator-status">Sin clave ni registro. Límite del servicio: una imagen nueva cada 45 segundos por IP.</div>'+
+      '<div class="notice generator-notice">Al generar, el brief y el prompt se envían a Pollinations. La imagen puede incluir una marca de agua incrustada, fondo opaco y detalles imperfectos. Se guarda como <strong>Concept</strong>, nunca como asset aprobado. Revisá la licencia del modelo antes de usarla comercialmente.</div>'+
+      '<div id="free-generator-result">'+generatedPreview+'</div></div>'+
+      '<div class="notice" style="margin-top:14px">La generación es opcional. El Studio sigue funcionando sin conexión y permite crear o corregir assets manualmente e importar imágenes externas.</div></div></section></div>';
   }
 
   function snapshotEditor() {
     if (!editorDoc) return;
-    editorUndo.push(editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height));
+    editorUndo.push({
+      width:editorDoc.width,
+      height:editorDoc.height,
+      imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)
+    });
     if(editorUndo.length>40) editorUndo.shift();
     editorRedo=[];
   }
@@ -326,8 +342,58 @@
     if(!editorDoc)return;
     const fresh=document.createElement("canvas");fresh.width=w;fresh.height=h;
     const ctx=fresh.getContext("2d");ctx.imageSmoothingEnabled=false;ctx.drawImage(editorDoc,0,0,w,h);
-    editorDoc=fresh;editorUndo=[];editorRedo=[];drawEditorToCanvas();
+    editorDoc=fresh;drawEditorToCanvas();
   }
+  function pixelateEditorCanvas() {
+    if(!editorDoc)return;
+    const width=Math.max(8,Math.min(512,Number($("#pixel-target-width").value)||32));
+    const height=Math.max(8,Math.min(512,Number($("#pixel-target-height").value)||32));
+    const paletteId=$("#pixel-target-palette").value;
+    const palette=palettes.find(p=>p.id===paletteId)||palettes.find(p=>p.id===activePaletteId)||palettes[0];
+    if(!palette||!palette.colors.length){
+      toast("La paleta seleccionada no tiene colores.",true);
+      return;
+    }
+    snapshotEditor();
+    const fresh=document.createElement("canvas");
+    fresh.width=width;fresh.height=height;
+    const ctx=fresh.getContext("2d",{willReadFrequently:true});
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(editorDoc,0,0,width,height);
+    const image=ctx.getImageData(0,0,width,height);
+    const data=image.data;
+    const colors=palette.colors
+      .filter(color=>/^#[0-9a-fA-F]{6}$/.test(color.hex))
+      .map(color=>({
+        r:parseInt(color.hex.slice(1,3),16),
+        g:parseInt(color.hex.slice(3,5),16),
+        b:parseInt(color.hex.slice(5,7),16)
+      }));
+    if(!colors.length){
+      editorUndo.pop();
+      toast("La paleta no contiene colores HEX válidos.",true);
+      return;
+    }
+    for(let i=0;i<data.length;i+=4){
+      const alpha=data[i+3];
+      if(alpha===0)continue;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      let nearest=colors[0],best=Infinity;
+      for(let j=0;j<colors.length;j++){
+        const candidate=colors[j];
+        const dr=r-candidate.r,dg=g-candidate.g,db=b-candidate.b;
+        const distance=dr*dr+dg*dg+db*db;
+        if(distance<best){best=distance;nearest=candidate;}
+      }
+      data[i]=nearest.r;data[i+1]=nearest.g;data[i+2]=nearest.b;
+      data[i+3]=alpha;
+    }
+    ctx.putImageData(image,0,0);
+    editorDoc=fresh;
+    drawEditorToCanvas();
+    toast("Pixel art procesado: "+width+" × "+height+" px · "+colors.length+" colores de "+palette.name+". Deshacé si querés recuperar el original.");
+  }
+
   async function loadAssetIntoEditor(id) {
     const asset=assets.find(a=>a.id===id);
     if(!asset||!asset.image)return;
@@ -342,12 +408,18 @@
     image.src=url;
   }
   function renderEditor() {
-    return pageHeading("CREATE / PIXEL EDITOR","Pixel Editor","Dibujá desde cero o corregí un PNG con control de píxel, paleta y transparencia.",'<span class="pill">Canvas 2D · Offline</span>')+
+    const suggestedWidth=editorDoc?Math.max(8,Math.min(512,Math.min(64,editorDoc.width))):32;
+    const suggestedHeight=editorDoc?Math.max(8,Math.min(512,Math.min(64,editorDoc.height))):32;
+    return pageHeading("CREATE / PIXEL EDITOR","Pixel Editor","Dibujá desde cero, corregí imágenes y convertí conceptos grandes en pixel art de menor resolución usando una paleta controlada.",'<span class="pill">Canvas 2D · Offline</span>')+
       '<div class="editor-layout"><section class="panel editor-tools"><div class="tool-group"><div class="tool-group-title">TOOLS</div><div class="tool-grid">'+
       ["pencil","eraser","fill","line","rect","picker"].map((tool,i)=>'<button class="tool-btn '+(editorTool===tool?"active":"")+'" data-action="editor-tool" data-tool="'+tool+'">'+["✎ Lápiz","⌫ Borrar","▨ Relleno","／ Línea","□ Rect","◉ Color"][i]+'</button>').join("")+
-      '</div></div><div class="tool-group"><div class="tool-group-title">CANVAS</div><div class="heading-actions">'+btn("editor-new","Nuevo lienzo","small")+'<button class="btn small" id="editor-import">Importar PNG</button></div><div class="form-grid" style="margin-top:10px"><div><label class="field-label">Ancho</label><input class="field" id="canvas-width" type="number" min="8" max="512" value="'+(editorDoc?editorDoc.width:32)+'"></div><div><label class="field-label">Alto</label><input class="field" id="canvas-height" type="number" min="8" max="512" value="'+(editorDoc?editorDoc.height:32)+'"></div></div><button class="btn small" style="margin-top:8px;width:100%" data-action="resize-canvas">Redimensionar</button></div><div class="tool-group"><div class="tool-group-title">HISTORY</div><div class="heading-actions">'+btn("editor-undo","↶ Deshacer","small")+btn("editor-redo","↷ Rehacer","small")+'</div></div><div class="tool-group"><div class="tool-group-title">VIEW</div><label class="check-item"><input type="checkbox" id="editor-grid" '+(editorGrid?"checked":"")+'> Mostrar grilla</label></div></section>'+
+      '</div></div><div class="tool-group"><div class="tool-group-title">CANVAS</div><div class="heading-actions">'+btn("editor-new","Nuevo lienzo","small")+'<button class="btn small" id="editor-import">Importar PNG</button></div><div class="form-grid" style="margin-top:10px"><div><label class="field-label">Ancho</label><input class="field" id="canvas-width" type="number" min="8" max="1024" value="'+(editorDoc?editorDoc.width:32)+'"></div><div><label class="field-label">Alto</label><input class="field" id="canvas-height" type="number" min="8" max="1024" value="'+(editorDoc?editorDoc.height:32)+'"></div></div><button class="btn small" style="margin-top:8px;width:100%" data-action="resize-canvas">Redimensionar</button></div><div class="tool-group"><div class="tool-group-title">HISTORY</div><div class="heading-actions">'+btn("editor-undo","↶ Deshacer","small")+btn("editor-redo","↷ Rehacer","small")+'</div></div><div class="tool-group"><div class="tool-group-title">VIEW</div><label class="check-item"><input type="checkbox" id="editor-grid" '+(editorGrid?"checked":"")+'> Mostrar grilla</label></div></section>'+
       '<section class="panel editor-center"><div class="editor-toolbar"><div class="small-text" id="canvas-dimensions">32 × 32 px</div><div class="heading-actions"><button class="btn small" data-action="editor-export">Exportar PNG</button><button class="btn primary small" data-action="editor-save">Guardar en biblioteca</button></div></div><div class="editor-stage"><div class="pixel-canvas-wrap"><canvas id="pixel-canvas" class="pixel-canvas" width="32" height="32"></canvas></div></div></section>'+
-      '<section class="panel editor-inspector"><div class="panel-head"><div><h3>Inspector</h3><p>Color activo y herramientas</p></div></div><div class="panel-body"><label class="field-label">Color activo</label><div style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="color" id="editor-color" value="'+editorColor+'" style="width:42px;height:38px;background:none;border:0"><input class="field" id="editor-color-hex" value="'+editorColor+'" maxlength="7"></div><div class="tool-group-title">PALETA RÁPIDA</div><div class="map-brushes">'+(palettes.find(p=>p.id===activePaletteId)||palettes[0]).colors.slice(0,12).map(c=>'<button class="swatch-button" data-action="set-editor-color" data-color="'+esc(c.hex)+'"><span class="color-swatch" style="width:16px;height:16px;background:'+esc(c.hex)+'"></span>'+esc(c.hex)+'</button>').join("")+'</div><div class="notice" style="margin-top:16px">Tip: trabajá con zoom alto y revisá siempre el arte a tamaño real. El canvas del editor es configurable; no determina el tamaño final de sprite o tile.</div></div></section></div>'+
+      '<section class="panel editor-inspector"><div class="panel-head"><div><h3>Inspector</h3><p>Color, paleta y procesador pixel art</p></div></div><div class="panel-body">'+
+      '<label class="field-label">Color activo</label><div style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="color" id="editor-color" value="'+editorColor+'" style="width:42px;height:38px;background:none;border:0"><input class="field" id="editor-color-hex" value="'+editorColor+'" maxlength="7"></div>'+
+      '<div class="tool-group-title">PALETA RÁPIDA</div><div class="map-brushes">'+(palettes.find(p=>p.id===activePaletteId)||palettes[0]).colors.slice(0,12).map(color=>'<button class="swatch-button" data-action="set-editor-color" data-color="'+esc(color.hex)+'"><span class="color-swatch" style="width:16px;height:16px;background:'+esc(color.hex)+'"></span>'+esc(color.hex)+'</button>').join("")+'</div>'+
+      '<div class="pixel-processor"><div class="tool-group-title">PIXEL ART PROCESSOR</div><p class="small-text">Reduce una imagen grande con vecino más cercano y limita los colores a una paleta DENTOPIA.</p><div class="form-grid"><div><label class="field-label">Ancho final</label><input class="field" id="pixel-target-width" type="number" min="8" max="512" value="'+suggestedWidth+'"></div><div><label class="field-label">Alto final</label><input class="field" id="pixel-target-height" type="number" min="8" max="512" value="'+suggestedHeight+'"></div><div class="form-group full"><label class="field-label">Paleta de color</label><select class="select" id="pixel-target-palette">'+palettes.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===activePaletteId?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></div></div><button class="btn primary small" style="width:100%;margin-top:10px" data-action="pixelate-canvas">Convertir a pixel art</button><div class="helper">Operación destructiva sobre el lienzo actual. Podés deshacerla con ↶ Deshacer. Requiere revisión manual: el procesador no convierte automáticamente una ilustración en pixel art final.</div></div>'+
+      '<div class="notice" style="margin-top:16px">Tip: revisá siempre el resultado a tamaño real. El canvas es configurable y no determina el tamaño definitivo de sprites o tiles del juego.</div></div></section></div>'+
       '<input type="file" id="editor-file" accept="image/png,image/jpeg,image/webp" hidden>';
   }
 
@@ -673,6 +745,111 @@
     const box=$("#prompt-preview");if(box)box.textContent=currentPrompt;
   }
 
+  async function generateFreeConcept() {
+    if(freeGeneratorBusy)return;
+    const title=$("#brief-title")?.value.trim();
+    const category=$("#brief-category")?.value||"prop";
+    const region=$("#brief-region")?.value||"global";
+    const description=$("#brief-description")?.value.trim();
+    const constraints=$("#brief-constraints")?.value.trim();
+    if(!title||!description){
+      toast("Completá nombre y descripción antes de generar.",true);
+      return;
+    }
+    updatePromptPreview();
+    const paletteId=$("#brief-palette")?.value||activePaletteId;
+    const palette=palettes.find(p=>p.id===paletteId)||palettes[0];
+    const size=$("#free-generator-format")?.value||"768x768";
+    const dimensions=size.split("x").map(Number);
+    const width=dimensions[0],height=dimensions[1];
+    const seed=Math.floor(Math.random()*2147483647);
+    const classicPrompt=currentPrompt+" Create one single centered concept image with clear margins. Keep the visual design faithful to the brief. This is a concept reference for later manual pixel-art cleanup, not a finished production sprite.";
+    const url=new URL("https://image.pollinations.ai/prompt/"+encodeURIComponent(classicPrompt));
+    url.searchParams.set("width",String(width));
+    url.searchParams.set("height",String(height));
+    url.searchParams.set("seed",String(seed));
+    const button=$("#generate-free-concept");
+    const status=$("#generator-status");
+    freeGeneratorBusy=true;
+    if(button){button.disabled=true;button.textContent="Generando concepto…";}
+    if(status)status.textContent="Conectando con Pollinations Free Classic. Puede tardar unos segundos…";
+    try{
+      const response=await fetch(url.toString(),{method:"GET",mode:"cors",credentials:"omit",cache:"no-store"});
+      const contentType=(response.headers.get("content-type")||"").toLowerCase();
+      if(!response.ok||!contentType.startsWith("image/")){
+        let detail="";
+        try{
+          const payload=await response.clone().json();
+          detail=payload.error?.message||payload.message||payload.code||"";
+        }catch(_){
+          try{detail=(await response.clone().text()).slice(0,180);}catch(__){}
+        }
+        const retryAfter=response.headers.get("retry-after");
+        if(response.status===402||detail.includes("FREE_LIMIT")){
+          throw new Error("Se alcanzó el límite gratuito de Pollinations (una imagen cada 45 segundos por IP)."+(retryAfter?" Reintentá en "+retryAfter+" segundos.":""));
+        }
+        if(response.status===401||response.status===403){
+          throw new Error("El endpoint Classic no está disponible o fue restringido ("+response.status+"). Podés seguir usando el Prompt Builder y la importación manual.");
+        }
+        throw new Error("Pollinations respondió "+response.status+". "+detail);
+      }
+      const blob=await response.blob();
+      if(!blob.size)throw new Error("El proveedor devolvió una imagen vacía.");
+      if(blob.size>15*1024*1024)throw new Error("La imagen generada supera el límite de 15 MB.");
+      const bitmap=await createImageBitmap(blob);
+      const actualWidth=bitmap.width,actualHeight=bitmap.height;
+      bitmap.close&&bitmap.close();
+      const pose=$("#brief-pose")?.value.trim();
+      const assetId=await uniqueAssetId(title+"-pollinations-concept");
+      const asset={
+        id:assetId,
+        title:title+" · Concepto IA",
+        category,
+        region,
+        status:"concept",
+        description:description+(pose?" Pose: "+pose:""),
+        prompt:currentPrompt,
+        paletteId,
+        tags:["ai-generated","pollinations-classic","concept"],
+        image:blob,
+        dimensions:{width:actualWidth,height:actualHeight},
+        source:{
+          kind:"ai-generated",
+          tool:"Pollinations Free API Classic",
+          model:"sana",
+          seed,
+          endpoint:"https://image.pollinations.ai/prompt/",
+          requestUrl:url.toString(),
+          license:"Verificar la licencia específica del modelo antes de uso comercial. Puede incluir marca de agua incrustada.",
+          prompt:currentPrompt,
+          generatedAt:now()
+        },
+        checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
+        reviewNotes:"Concepto generado automáticamente. Revisar marca de agua, fondo, licencia, silueta y consistencia antes de cualquier uso.",
+        createdAt:now(),
+        updatedAt:now(),
+        version:1
+      };
+      await storeRequest("assets","put",asset);
+      await refreshData();
+      selectedAssetId=asset.id;
+      lastGeneratedAssetId=asset.id;
+      const resultBox=$("#free-generator-result");
+      if(resultBox){
+        resultBox.innerHTML='<div class="generator-preview"><img src="'+imgUrl(asset.image)+'" alt="Concepto generado"><div class="generator-preview-copy"><strong>'+esc(asset.title)+'</strong><small>'+actualWidth+' × '+actualHeight+' px · Concepto no aprobado</small><div class="heading-actions"><button class="btn small" data-action="open-editor" data-id="'+esc(asset.id)+'">Abrir en Pixel Editor</button><button class="btn small ghost" data-action="view-generated-asset" data-id="'+esc(asset.id)+'">Ver en biblioteca</button></div></div></div>';
+      }
+      if(status)status.textContent="Concepto guardado en Asset Library. La marca de agua del proveedor puede venir incrustada; revisalo antes de continuar.";
+      toast("Concepto generado y guardado como Concept.");
+    }catch(error){
+      if(status)status.textContent=error.message||"No se pudo generar la imagen. El Prompt Builder y la importación siguen disponibles.";
+      toast(error.message||"Falló la generación gratuita.",true);
+    }finally{
+      freeGeneratorBusy=false;
+      const currentButton=$("#generate-free-concept");
+      if(currentButton){currentButton.disabled=false;currentButton.textContent="✦ Generar otro concepto";}
+    }
+  }
+
   async function importImageFile(file,targetId) {
     if(!file||!file.type.startsWith("image/"))throw new Error("Seleccioná un PNG, JPG o WebP válido.");
     if(file.size>15*1024*1024)throw new Error("El archivo supera el límite de 15 MB del importador.");
@@ -723,11 +900,14 @@
       else if(action==="import-new-image"){window.pendingImportAsset=null;$("#image-import").click();}
       else if(action==="copy-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}await navigator.clipboard.writeText(currentPrompt);toast("Prompt copiado.");}
       else if(action==="download-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}downloadBlob(new Blob([currentPrompt],{type:"text/plain"}),"dentopia-asset-prompt.txt");}
+      else if(action==="generate-free-concept")await generateFreeConcept();
+      else if(action==="view-generated-asset"){selectedAssetId=id;navigate("library");}
       else if(action==="editor-tool"){editorTool=el.dataset.tool;render();}
       else if(action==="editor-new"){newEditorDocument(32,32);render();}
-      else if(action==="resize-canvas"){const w=Math.max(8,Math.min(512,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(512,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
-      else if(action==="editor-undo"){if(editorUndo.length){editorRedo.push(editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height));editorDoc.getContext("2d").putImageData(editorUndo.pop(),0,0);drawEditorToCanvas();}}
-      else if(action==="editor-redo"){if(editorRedo.length){editorUndo.push(editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height));editorDoc.getContext("2d").putImageData(editorRedo.pop(),0,0);drawEditorToCanvas();}}
+      else if(action==="resize-canvas"){const w=Math.max(8,Math.min(1024,Number($("#canvas-width").value)||32)),h=Math.max(8,Math.min(1024,Number($("#canvas-height").value)||32));snapshotEditor();resizeEditor(w,h);toast("Lienzo redimensionado.");}
+      else if(action==="editor-undo"){if(editorUndo.length){editorRedo.push({width:editorDoc.width,height:editorDoc.height,imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)});const snapshot=editorUndo.pop();const restored=document.createElement("canvas");restored.width=snapshot.width;restored.height=snapshot.height;restored.getContext("2d").putImageData(snapshot.imageData,0,0);editorDoc=restored;drawEditorToCanvas();}}
+      else if(action==="editor-redo"){if(editorRedo.length){editorUndo.push({width:editorDoc.width,height:editorDoc.height,imageData:editorDoc.getContext("2d").getImageData(0,0,editorDoc.width,editorDoc.height)});const snapshot=editorRedo.pop();const restored=document.createElement("canvas");restored.width=snapshot.width;restored.height=snapshot.height;restored.getContext("2d").putImageData(snapshot.imageData,0,0);editorDoc=restored;drawEditorToCanvas();}}
+      else if(action==="pixelate-canvas")pixelateEditorCanvas();
       else if(action==="editor-save")await saveEditorAsset();
       else if(action==="editor-export")await exportEditorPNG();
       else if(action==="set-editor-color"){editorColor=el.dataset.color;syncEditorColor();toast("Color activo actualizado.");}

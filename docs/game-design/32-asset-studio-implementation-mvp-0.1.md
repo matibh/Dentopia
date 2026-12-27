@@ -41,6 +41,7 @@ La app no se conecta a servicios externos, no transmite archivos y no necesita c
 ### Brief Builder y Prompt Builder
 - Ficha de nuevo asset con categoría, región, paleta, pose, descripción y restricciones.
 - Prompt de referencia en inglés según la categoría y las reglas regionales.
+- Generador experimental Pollinations Free API Classic: genera conceptos bajo demanda, sin cuenta ni clave, y los guarda como Concept con metadatos. Límite documentado de una imagen por 45 segundos/IP, tamaño máximo 768×768 y marca de agua incrustada; ver [documento 33](33-free-image-generation-pollinations-classic.md).
 - Copiar prompt y descargarlo como TXT.
 - Guardar briefs en la biblioteca antes de disponer de arte final.
 
@@ -52,6 +53,7 @@ La app no se conecta a servicios externos, no transmite archivos y no necesita c
 - Deshacer/rehacer con historial limitado.
 - Importación de imagen, edición sobre el lienzo y guardado como PNG en la biblioteca.
 - Exportación PNG.
+- Procesador Pixel Art: redimensionado con vecino más cercano, reducción de resolución y cuantización al color más cercano de una paleta del proyecto, conservando transparencia. Undo/Redo restaura también las dimensiones anteriores.
 
 ### Palette Manager
 - Paletas iniciales Dentopia Core y Tierras de Trigo.
@@ -98,12 +100,12 @@ No incluir tokens personales ni claves secretas en archivos públicos. El Studio
 
 El MVP 0.1 ofrece un flujo de producción real, pero todavía no equivale a todas las funciones de un editor profesional:
 
-- Pixel Editor de una sola capa; no hay sistema de capas múltiples, máscaras o selección avanzada.
+- Pixel Editor de una sola capa; no hay sistema de capas múltiples, máscaras o selección avanzada. El Pixel Art Processor es una aproximación automática que necesita corrección manual; no reemplaza el dibujo o limpieza profesional.
 - No hay herramientas avanzadas de recorte, cuantización de paleta ni limpieza automática de pixel art.
 - Sprite Lab es una tira simple; no tiene timeline por capas, onion skin, eventos ni animación avanzada.
 - Tileset & Maps es un compositor de blockout; faltan autotiling, atlas de tiles, prefabs editables y máscaras de colisión detalladas.
 - No hay vista comparativa automática contra una referencia maestra.
-- No hay integración directa de IA; el flujo actual prepara prompts y luego importa el resultado.
+- La única generación integrada es Pollinations Free API Classic en modalidad experimental; no hay un generador multi-modelo ni una integración autenticada estable. El Prompt Builder y la importación manual siguen disponibles si el proveedor falla.
 - No hay integración directa con GitHub para enviar assets al repositorio.
 - No hay sincronización multi-dispositivo o colaboración.
 
@@ -128,7 +130,7 @@ Después de probar esta versión en Pages:
 3. Convertir Map Lab en editor de tileset/autotiling y colisiones.
 4. Añadir una timeline básica con onion skin.
 5. Incorporar comparación lado a lado con referencias maestras.
-6. Evaluar adaptadores externos de generación solamente si tienen acceso estable y condiciones compatibles con USD 0.
+6. Validar estabilidad, calidad y condiciones de Pollinations Classic; evaluar integraciones adicionales solo si mantienen un presupuesto real de USD 0 y autorización segura.
 
 No sumar integraciones externas antes de comprobar el circuito completo con los assets reales de Tierras de Trigo.
 

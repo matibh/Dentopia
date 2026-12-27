@@ -52,7 +52,7 @@ El Studio combina tres vías, sin confundirlas:
 - Importación posterior de la imagen generada.
 - Registro del proveedor, modelo, fecha, prompt y condiciones de uso.
 
-En la primera versión, la generación externa será un flujo manual: el Studio prepara el brief y el prompt; el usuario genera la imagen fuera e importa el resultado. Las conexiones directas con APIs se agregan solo después de comprobar que existe un servicio compatible con presupuesto cero, condiciones de uso adecuadas y acceso estable.
+El flujo base prepara el brief y el prompt para que el usuario genere la imagen fuera e importe el resultado. Además, la primera implementación incorpora una conexión experimental y opcional a Pollinations Free API Classic, sin cuenta ni clave, para generar conceptos con límites estrictos. No se considera una integración estable ni un sustituto de la revisión manual; sus condiciones y restricciones están en [Generación de imágenes experimental — Pollinations Free Classic](33-free-image-generation-pollinations-classic.md).
 
 ### C. Preparar y validar assets importados
 - Recortar y limpiar transparencias.
@@ -364,6 +364,7 @@ El Studio debe permitir cambiar la carpeta raíz y las categorías sin alterar l
 7. Vista previa de sprites y spritesheets.
 8. Estados de revisión y aprobación.
 9. Exportación ZIP con PNG, JSON y créditos.
+10. Generación experimental de conceptos con Pollinations Free API Classic, guardados en estado Concept y sin aprobación automática.
 
 ### MVP 0.2 — Escenarios
 - Editor de tileset.
