@@ -1,4 +1,4 @@
-/* DENTOPIA Asset Studio — local-first MVP 0.1 */
+/* DENTOPIA Asset Studio — local-first MVP 0.2 */
 (() => {
   "use strict";
 
@@ -954,7 +954,7 @@
     let check=null;
     while(Date.now()-started<300000){
       await new Promise(resolve=>setTimeout(resolve,2400));
-      const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(queued.id),{headers:{"Client-Agent":headers["Client-Agent"]},cache:"no-store"});
+      const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(queued.id),{headers:{"apikey":"0000000000","Client-Agent":headers["Client-Agent"]},cache:"no-store"});
       if(!poll.ok)throw new Error("No se pudo consultar la cola de AI Horde ("+poll.status+").");
       check=await poll.json();
       const queue=check.queue_position!=null?" · posición en cola "+check.queue_position:"";
@@ -1033,7 +1033,7 @@
       const id=await uniqueAssetId(character.name+"-"+spriteFactoryPose+"-"+style.key);
       const characterId=characters.some(c=>c.id===spriteFactoryCharacterId)?spriteFactoryCharacterId:null;
       const asset={
-        id,title:character.name+" · "+pose.name+" · "+style.name,category:character.kind==="enemy"?"enemy":"creature",
+        id,title:character.name+" · "+pose.name+" · "+style.name,category:characterCategory(character),
         region:character.region||"global",status:"concept",
         description:"Sprite Factory · "+style.name+" · "+pose.name+". Variante visual experimental; no representa una decisión aprobada del diseño.",
         prompt:promptText,paletteId:character.paletteId||"spaghetti-golden-study-v01",
