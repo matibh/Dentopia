@@ -33,7 +33,9 @@ Borrar los datos del sitio o cambiar de navegador/perfil puede eliminar el works
 
 ## Generación asistida
 
-El Prompt Builder prepara prompts para generadores externos. La creación de imágenes por IA no está integrada en esta versión y no se necesita ninguna API para usar el Studio. No agregues claves privadas al código público.
+El Prompt Builder prepara prompts para distintos generadores. También hay una integración experimental opcional con Pollinations Free API Classic: no requiere cuenta ni clave, permite una imagen nueva cada 45 segundos por IP y limita la salida a un área de 768×768. El servicio usa el modelo Sana y puede incrustar una marca de agua. Los resultados quedan guardados como Concept, nunca como Approved. Revisá la licencia específica del modelo antes de uso comercial. El endpoint puede cambiar o dejar de estar disponible; la importación manual sigue funcionando.
+
+La generación envía el prompt a Pollinations. No incluyas información privada o confidencial.
 
 ## Límites conocidos de MVP 0.1
 
