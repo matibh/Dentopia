@@ -9,7 +9,7 @@
 
 F utiliza el **mismo constructor y los mismos parámetros de la variante A — Nudo vertical**. El cuerpo, el rostro, las hebras, los brazos, los apoyos y la paleta base no se rediseñan para esta opción.
 
-El único elemento nuevo es un tenedor metálico añadido como accesorio al costado del personaje. Esta alternativa permite evaluar el modelo A acompañado por un tenedor sin alterar la identidad de A ni reemplazar la E.
+El único elemento nuevo es un tenedor metálico grande, integrado dentro de la silueta del conjunto de spaghetti. El tenedor ya no debe quedar apoyado al costado: su eje entra entre las hebras y queda visualmente rodeado por la pasta, manteniendo visible el mango que sobresale por arriba y las púas que continúan hacia abajo. A no cambia y E se conserva como otra alternativa.
 
 ## 2. Orientación obligatoria del tenedor
 
@@ -22,7 +22,16 @@ El tenedor debe estar parado, en posición vertical:
 
 No invertir la orientación: las púas nunca deben quedar arriba. No inclinar el tenedor en diagonal en la pose neutral inicial.
 
-El accesorio se ubica junto al lado derecho del personaje, cerca de su brazo, procurando que no tape los ojos ni la boca. Debe parecer un utensilio de mesa plateado sencillo, no un arma ni una pieza fantástica.
+El tenedor queda centrado hacia el frente-derecho del cuerpo, pero dentro de la silueta de pasta y no separado como un objeto lateral. Debe parecer un utensilio de mesa de acero inoxidable cromado, de gran pulido, no un arma ni una pieza fantástica.
+
+### Acabado metálico
+
+- Mango más largo y grueso, con terminación ovalada suave.
+- Cabezal más ancho y cuatro púas más largas y claramente separadas.
+- Acero tipo cromo: metalness alto, rugosidad muy baja y clearcoat casi perfecto.
+- El visor utiliza un entorno de reflexión HDR/PMREM para que el tenedor refleje paneles claros y oscuros, y no quede como una pieza gris mate.
+- La comparación entre variantes usa el mismo entorno de reflexión.
+- Los brillos deben formar reflejos definidos y elegantes sin quemar toda la superficie a blanco.
 
 ## 3. Conservación de la variante A
 
@@ -42,11 +51,13 @@ Comprobar:
 2. El mango queda claramente arriba.
 3. Las cuatro púas apuntan hacia abajo.
 4. El accesorio se entiende como tenedor a primera vista.
-5. La ubicación del tenedor parece natural junto al brazo y no tapa el rostro.
-6. La composición completa sigue siendo legible en cámara de tres cuartos y a escala de combate.
+5. El tenedor parece insertado dentro del spaghetti, no separado al costado.
+6. El acabado refleja el entorno como acero cromado pulido, con reflejos visibles y sin apariencia plástica.
+7. La ubicación no tapa los ojos ni la boca.
+8. La composición completa sigue siendo legible en cámara de tres cuartos y a escala de combate.
 
 F es una opción nueva de presentación, no una aprobación de A ni de Spaghetti como identidad maestra.
 
 ## 5. Historial
 
-El historial de F es independiente. Cada nueva iteración guarda sus parámetros y estado bajo F sin reemplazar los registros de A, B, C, D o E. La geometría del personaje procede de A; la diferencia de F reside en el accesorio y su colocación.
+El historial de F es independiente. Cada nueva iteración guarda sus parámetros y estado bajo F sin reemplazar los registros de A, B, C, D o E. La geometría del personaje procede de A; la diferencia de F reside en la posición, tamaño y acabado reflectante del tenedor.
