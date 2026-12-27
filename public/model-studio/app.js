@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "dentopia-model-studio-v1";
@@ -133,6 +134,7 @@ let activeParams = clone(state.drafts[state.activeVariant]);
 let silhouetteMode = false;
 let gridVisible = true;
 let renderer, scene, camera, modelRoot, gridHelper, floor;
+let studioEnvironmentTarget = null;
 let frameHandle = 0;
 let toastHandle = 0;
 let compareRenderers = [];
@@ -795,57 +797,100 @@ function buildSpaghettiForkTwirl(params, silhouette = false) {
 
 
 function buildSpaghettiForkUpright(params, silhouette = false) {
-  // F deliberately reuses the exact A character builder. Only the fork is new.
+  // F reuses A's body unchanged. The fork is inserted into the pasta silhouette, not parked beside it.
   const root = buildSpaghetti(params, "vertical-knot", silhouette ? "silhouette" : "color");
-  root.name = "Spaghetti · A + Upright Fork F";
-  root.userData.designVariant = "F · Modelo A + tenedor vertical";
+  root.name = "Spaghetti · A + Polished Embedded Fork F";
+  root.userData.designVariant = "F · Modelo A + tenedor vertical pulido";
 
   const fork = new THREE.Group();
-  fork.name = "Upright fork · handle up, tines down";
-  // The handle aligns with A's right noodle arm, as if Spaghetti is holding it.
-  fork.position.set(0.64, 0, 0.28);
+  fork.name = "Embedded upright polished fork · handle up, tines down";
+  fork.position.set(0.24, 0, 0.34);
   root.add(fork);
 
-  const metalMat = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#c7d0da",
-    metalness: silhouette ? 0 : 0.82,
-    roughness: silhouette ? 1 : 0.23
+  // Bright chrome needs an actual environment to reflect. The viewer and comparison scenes
+  // receive the same PMREM room map during setupRenderer().
+  const chromeMat = new THREE.MeshPhysicalMaterial({
+    color: silhouette ? "#24262d" : "#f1f5fa",
+    metalness: silhouette ? 0 : 1,
+    roughness: silhouette ? 1 : 0.045,
+    clearcoat: silhouette ? 0 : 1,
+    clearcoatRoughness: 0.018,
+    envMapIntensity: 3.2
   });
-  const highlightMat = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#edf1f5",
-    metalness: silhouette ? 0 : 0.86,
-    roughness: silhouette ? 1 : 0.19
+  const chromeHighlightMat = new THREE.MeshPhysicalMaterial({
+    color: silhouette ? "#24262d" : "#ffffff",
+    metalness: silhouette ? 0 : 1,
+    roughness: silhouette ? 1 : 0.028,
+    clearcoat: silhouette ? 0 : 1,
+    clearcoatRoughness: 0.012,
+    envMapIntensity: 4
+  });
+  const chromeShadowMat = new THREE.MeshPhysicalMaterial({
+    color: silhouette ? "#24262d" : "#aebdce",
+    metalness: silhouette ? 0 : 1,
+    roughness: silhouette ? 1 : 0.075,
+    clearcoat: silhouette ? 0 : 1,
+    clearcoatRoughness: 0.025,
+    envMapIntensity: 2.7
   });
 
-  // The neck and long handle rise above the character.
+  // Long, thicker handle emerges from the top of the pasta bundle.
   const handlePoints = [
-    point(0, 0.44, 0),
-    point(0.005, 0.78, 0),
-    point(-0.005, 1.28, 0),
-    point(0, 1.66, 0),
-    point(0, 2.02, 0),
-    point(0, 2.17, 0)
+    point(0, 0.61, 0),
+    point(0.006, 0.88, 0),
+    point(-0.004, 1.22, 0),
+    point(0, 1.62, 0),
+    point(0.004, 2.02, 0),
+    point(0, 2.36, 0),
+    point(0, 2.48, 0)
   ];
-  addTube(fork, handlePoints, 0.048, metalMat, 64, 14).name = "Long upright fork handle";
-  addMesh(fork, new THREE.SphereGeometry(1, 22, 16), highlightMat, [
-    0, 2.17, 0
-  ], [0.073, 0.145, 0.058]).name = "Rounded handle end";
+  addTube(fork, handlePoints, 0.067, chromeMat, 76, 18).name = "Polished steel fork handle";
+  addMesh(fork, new THREE.SphereGeometry(1, 28, 20), chromeHighlightMat, [
+    0, 2.43, 0
+  ], [0.095, 0.19, 0.073]).name = "Polished oval handle cap";
 
-  // The crossbar sits near the bottom. Four clearly visible tines point all the way down.
-  addMesh(fork, new THREE.BoxGeometry(0.29, 0.065, 0.075), metalMat, [
-    0, 0.44, 0
-  ]).name = "Fork tine bridge";
+  // A short reflective collar gives the neck a forged, finished-metal transition.
+  [0.77, 0.88].forEach((y, index) => {
+    const collar = new THREE.Mesh(
+      new THREE.TorusGeometry(index === 0 ? 0.077 : 0.072, 0.012, 12, 40),
+      index === 0 ? chromeShadowMat : chromeHighlightMat
+    );
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, y, 0);
+    collar.name = "Polished fork collar " + (index + 1);
+    collar.castShadow = true;
+    collar.receiveShadow = true;
+    fork.add(collar);
+  });
 
+  // Broad rounded head and four individually tapered tines. Their points remain downward.
+  addMesh(fork, new THREE.BoxGeometry(0.45, 0.09, 0.115), chromeMat, [
+    0, 0.72, 0
+  ]).name = "Wide polished fork tine bridge";
   [-1.5, -0.5, 0.5, 1.5].forEach((slot, index) => {
-    const x = slot * 0.071;
+    const x = slot * 0.105;
     const tinePoints = [
-      point(x * 0.88, 0.42, 0),
-      point(x, 0.30, 0.008),
-      point(x * 1.04, 0.16, 0.018),
-      point(x * 1.08, 0.06, 0.025)
+      point(x * 0.9, 0.70, 0),
+      point(x, 0.53, 0.006),
+      point(x * 1.04, 0.32, 0.014),
+      point(x * 1.08, 0.12, 0.02),
+      point(x * 1.08, 0.055, 0.022)
     ];
-    addTube(fork, tinePoints, 0.018, index % 2 ? highlightMat : metalMat, 34, 9)
-      .name = "Downward fork tine " + (index + 1);
+    addNoodle(
+      fork,
+      tinePoints,
+      0.031,
+      index % 2 ? chromeHighlightMat : chromeMat,
+      "Long downward polished fork tine " + (index + 1),
+      48
+    );
+  });
+
+  // Soft metallic end details make the fork head read as a single polished utensil.
+  [-0.215, 0.215].forEach((x, index) => {
+    addMesh(fork, new THREE.SphereGeometry(1, 18, 14), chromeHighlightMat, [
+      x, 0.72, 0
+    ], [0.052, 0.052, 0.065]).name = "Rounded fork head edge " + (index + 1);
   });
 
   return root;
@@ -869,6 +914,13 @@ function setupRenderer() {
 
   scene = new THREE.Scene();
   scene.background = null;
+
+  const roomEnvironment = new RoomEnvironment();
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  studioEnvironmentTarget = pmremGenerator.fromScene(roomEnvironment, 0.04);
+  scene.environment = studioEnvironmentTarget.texture;
+  scene.environmentIntensity = 1.15;
+  pmremGenerator.dispose();
   renderer.setClearColor("#172438", 0);
   scene.fog = new THREE.Fog("#172438", 8, 19);
   camera = new THREE.PerspectiveCamera(33, 1, 0.1, 60);
@@ -1128,6 +1180,8 @@ function renderCompare() {
     miniRenderer.setSize(card.querySelector(".compare-preview").clientWidth, card.querySelector(".compare-preview").clientHeight, false);
     const miniScene = new THREE.Scene();
     miniScene.background = new THREE.Color("#1a293d");
+    miniScene.environment = scene.environment;
+    miniScene.environmentIntensity = scene.environmentIntensity || 1.15;
     miniScene.add(new THREE.HemisphereLight("#dce8ff", "#735d40", 2.0));
     const keyLight = new THREE.DirectionalLight("#fff0d1", 2.8);
     keyLight.position.set(-3, 5, 4); miniScene.add(keyLight);
