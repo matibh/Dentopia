@@ -1696,6 +1696,13 @@
     }
     return response;
   }
+  async function spriteFactoryFetchMedia(url) {
+    const base=spriteFactoryProxyUrl.trim().replace(/\/+$/,"");
+    if(!base)throw new Error("Falta la URL del Worker seguro.");
+    const response=await fetch(base+"/media?url="+encodeURIComponent(url),{cache:"no-store"});
+    if(!response.ok)throw new Error("No se pudo descargar el archivo de imagen ("+response.status+").");
+    return response.blob();
+  }
   async function checkSpriteFactoryProxy() {
     spriteFactoryProxyStatus="Verificando conexión segura…";const el=$("#factory-specialist-status");if(el)el.textContent=spriteFactoryProxyStatus;
     try{
@@ -1792,9 +1799,8 @@
       if(!entries.length)throw new Error("SpriteAI terminó, pero no encontré URLs de imagen en la ficha. Revisá el personaje "+characterId+" en tu cuenta.");
       let saved=0;
       for(let i=0;i<entries.length;i++){
-        const imageResponse=await fetch(entries[i].url,{mode:"cors",credentials:"omit",cache:"no-store"});
-        if(!imageResponse.ok)throw new Error("No se pudo descargar el candidato "+(i+1)+" de SpriteAI ("+imageResponse.status+").");
-        const asset=await spriteFactorySaveExternalAsset(await imageResponse.blob(),{provider:"spriteai",providerLabel:"SpriteAI.io",title:"Candidato "+(i+1),prompt,poseKey:"neutral",spriteAiCharacterId:characterId,lookId:entries[i].lookId,candidateIndex:i+1,endpoint:"https://spriteai.io/api/v1/characters/"+characterId});
+        const imageBlob=await spriteFactoryFetchMedia(entries[i].url);
+        const asset=await spriteFactorySaveExternalAsset(imageBlob,{provider:"spriteai",providerLabel:"SpriteAI.io",title:"Candidato "+(i+1),prompt,poseKey:"neutral",spriteAiCharacterId:characterId,lookId:entries[i].lookId,candidateIndex:i+1,endpoint:"https://spriteai.io/api/v1/characters/"+characterId});
         selectedAssetId=asset.id;saved++;
         setSpriteFactoryStatus("SpriteAI · "+saved+"/"+entries.length+" candidatos guardados.");
       }
@@ -1826,9 +1832,8 @@
         let event;try{event=JSON.parse(raw);}catch(_){return;}
         if(event.type==="progress")setSpriteFactoryStatus("Sprite Fusion · "+(event.message||"Generando")+" · "+saved+" resultados recibidos.");
         if(event.type==="output"&&event.asset?.assetUrl){
-          const img=await fetch(event.asset.assetUrl,{mode:"cors",credentials:"omit",cache:"no-store"});
-          if(!img.ok)throw new Error("No se pudo descargar el resultado de Sprite Fusion ("+img.status+").");
-          const asset=await spriteFactorySaveExternalAsset(await img.blob(),{provider:"spritefusion",providerLabel:"Sprite Fusion",title:(mode==="edit"?"Attack":"Neutral")+" · candidato "+(saved+1),prompt,poseKey:mode==="edit"?"attack":"neutral",externalAssetId:event.asset.id,endpoint:"https://www.spritefusion.com/api/v1/generate"});
+          const imageBlob=await spriteFactoryFetchMedia(event.asset.assetUrl);
+          const asset=await spriteFactorySaveExternalAsset(imageBlob,{provider:"spritefusion",providerLabel:"Sprite Fusion",title:(mode==="edit"?"Attack":"Neutral")+" · candidato "+(saved+1),prompt,poseKey:mode==="edit"?"attack":"neutral",externalAssetId:event.asset.id,endpoint:"https://www.spritefusion.com/api/v1/generate"});
           selectedAssetId=asset.id;saved++;setSpriteFactoryStatus("Sprite Fusion · "+saved+" candidatos guardados…");
         }
         if(event.type==="completed"){completed=true;if(event.status!=="succeeded")throw new Error("Sprite Fusion finalizó con estado "+event.status+".");}
