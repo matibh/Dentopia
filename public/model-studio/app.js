@@ -802,7 +802,8 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
 
   const fork = new THREE.Group();
   fork.name = "Upright fork · handle up, tines down";
-  fork.position.set(0.72, 0, 0.28);
+  // The handle aligns with A's right noodle arm, as if Spaghetti is holding it.
+  fork.position.set(0.64, 0, 0.28);
   root.add(fork);
 
   const metalMat = new THREE.MeshStandardMaterial({
@@ -818,8 +819,8 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
 
   // The neck and long handle rise above the character.
   const handlePoints = [
-    point(0, 0.73, 0),
-    point(0.005, 0.96, 0),
+    point(0, 0.44, 0),
+    point(0.005, 0.78, 0),
     point(-0.005, 1.28, 0),
     point(0, 1.66, 0),
     point(0, 2.02, 0),
@@ -830,18 +831,18 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
     0, 2.17, 0
   ], [0.073, 0.145, 0.058]).name = "Rounded handle end";
 
-  // The crossbar is at the bottom of the handle. Four tines extend down from it.
+  // The crossbar sits near the bottom. Four clearly visible tines point all the way down.
   addMesh(fork, new THREE.BoxGeometry(0.29, 0.065, 0.075), metalMat, [
-    0, 0.72, 0
+    0, 0.44, 0
   ]).name = "Fork tine bridge";
 
   [-1.5, -0.5, 0.5, 1.5].forEach((slot, index) => {
     const x = slot * 0.071;
     const tinePoints = [
-      point(x * 0.88, 0.70, 0),
-      point(x, 0.57, 0.008),
-      point(x * 1.04, 0.39, 0.018),
-      point(x * 1.08, 0.24, 0.025)
+      point(x * 0.88, 0.42, 0),
+      point(x, 0.30, 0.008),
+      point(x * 1.04, 0.16, 0.018),
+      point(x * 1.08, 0.06, 0.025)
     ];
     addTube(fork, tinePoints, 0.018, index % 2 ? highlightMat : metalMat, 34, 9)
       .name = "Downward fork tine " + (index + 1);
