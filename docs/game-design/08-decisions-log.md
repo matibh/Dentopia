@@ -17,13 +17,15 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | ID | Tema | Estado | Decisión |
 |---|---|---|---|
 | D-001 | Nombre | DECIDIDO | DENTOPIA. |
-| D-002 | Arte | DECIDIDO como dirección | Pixel art moderno. Falta definir resolución, escala, paleta y estilo final de sprites. |
+| D-002 | Arte | DECIDIDO | 3D estilizado, colorido y de aspecto artesanal. Los modelos se aprueban individualmente; no se usará pixel art como dirección activa. |
 | D-003 | Combate | DECIDIDO | El jugador interviene activamente; el autobattle no será el núcleo del nuevo diseño. |
 | D-004 | Mecánica distintiva | DECIDIDO | Cada criatura tiene sus propios rodillos y el jugador puede manipularlos para buscar combos. |
 | D-005 | Desarrollo | DECIDIDO como restricción | Alcance viable para una persona; priorizar herramientas y recursos gratuitos. |
 | D-006 | Inicio | DECIDIDO | Planificación de desarrollo orientada a 2027. |
 | D-007 | Jefe final definitivo | DECIDIDO como concepto | Spaghetti Monster gigante, procedente del espacio y de otra dimensión. Es distinto del Spaghetti jugable y queda fuera del MVP. Los detalles narrativos siguen pendientes. |
 | D-008 | Interfaz de combate | DECIDIDO como dirección | HUD minimalista: vida, intención enemiga y tres rodillos. Evitar paneles laterales, leyendas, estadísticas y explicaciones permanentes. |
+| D-009 | Producción 3D | DECIDIDO | Crear los modelos principales uno por uno en DENTOPIA 3D Model Studio, generar varias variantes, conservar el historial e iterar antes de aprobar. |
+| D-010 | Tecnología web | DECIDIDO para el prototipo | React + TypeScript + Vite + Three.js, GitHub Pages para publicación estática y GLB como formato principal de intercambio de modelos. |
 
 ## 3. Propuestas de diseño
 
@@ -47,7 +49,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-016 | Detención integrada | VALIDAR | Cada ventana de rodillo funciona como su propio control, evitando una fila extra de botones DETENER. |
 | P-017 | Temporizador visual | VALIDAR | Una barra fina compartida reemplaza el contador grande durante el giro. |
 | P-018 | Diseño de especies | PROPUESTA | Distinguir especie, personaje y rol; diseñar cada criatura desde su silueta, material, personalidad y verbo de combate. Ver Biblia de especies y criaturas. |
-| P-019 | Presupuesto de sprites | PROPUESTA | Empezar con una pose neutral y una pose de ataque; una tercera pose de daño solo si resulta necesaria. Los demás movimientos se programan. |
+| P-019 | Presupuesto de animación 3D | PROPUESTA | Aprobar un modelo neutral y una acción de ataque por personaje; Hurt queda opcional. Los demás movimientos se resuelven por código cuando sea suficiente. |
 | P-020 | Origen mítico | PROPUESTA | Explorar El Primer Caldero como leyenda fundacional: agua, harina, calor y sal despiertan la vida en distintas regiones. No está aprobado como verdad histórica. |
 | P-021 | Organización social | PROPUESTA | Favorecer comunidades mixtas y oficios compartidos; especie, profesión y alineamiento no son equivalentes. |
 | P-022 | Geografía general | PROPUESTA | Organizar las regiones alrededor de un Valle del Caldero central con Ciudad del Caldero y cinco zonas exteriores. Ver Regiones y geografía del mundo. |
@@ -56,7 +58,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-025 | Arena del campeonato | PROPUESTA | Usar la Arena del Gran Caldero como escenario reutilizable del primer recorrido en la Ciudad del Caldero. |
 | P-026 | Elenco de NPCs | PROPUESTA | Mantener un elenco inicial acotado de 6 a 8 NPCs recurrentes para la primera expansión; no más de dos NPCs interactivos en la primera ruta del MVP. El presentador de la Arena es suficiente para introducir el torneo. Ver Personajes secundarios y NPCs. |
 | P-027 | Misiones y encargos | PROPUESTA | Separar el objetivo principal de la aventura de los encargos opcionales. Para la primera implementación futura, probar una misión opcional activa a la vez; no incluir misiones, inventario ni economía persistente en el MVP. Ver Sistema de misiones y encargos. |
-| P-028 | Exploración del mundo | PROPUESTA | Organizar Dentopia con Ciudad del Caldero como centro y regiones conectadas por rutas; usar zonas 2D compactas y transiciones en vez de un mundo abierto continuo. Probar primero una única región exterior y mantener la exploración fuera del MVP. Ver Exploración y estructura del mundo. |
+| P-028 | Exploración del mundo | PROPUESTA | Organizar Dentopia con Ciudad del Caldero como centro y regiones conectadas por rutas; reinterpretar las zonas compactas como áreas 3D conectadas, sin construir un mundo abierto continuo. Probar una única región exterior y mantener la exploración fuera del MVP. Ver Exploración y estructura del mundo. |
 | P-029 | Primera región explorable | PROPUESTA | Probar primero una excursión compacta desde Ciudad del Caldero hacia las Tierras de Trigo: Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Usar a Bruno Trigal, una misión breve, un encuentro visible y un atajo como cambio del mundo. Esta expansión queda después de validar el combate del MVP. Ver [Primera región explorable: Tierras de Trigo](27-first-playable-region-wheatlands.md). |
 | P-030 | Planos de la primera región | PROPUESTA | Usar cuatro pantallas de cámara fija con una grilla lógica provisional de 24×14 para bloquear Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Registrar coordenadas, colisiones y transiciones; no fijar aún resolución, tamaño de tile ni cámara global. Ver [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md). |
 | P-031 | Tileset de Tierras de Trigo | PROPUESTA | Producir un kit modular de suelo, caminos, cultivos, cercos, vegetación, props, edificios y objetos interactivos, con colisiones y estados visuales separados. Reutilizar piezas y prefabs; mantener pendientes resolución, tamaño de tile y formato de exportación. Ver [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md). |
@@ -75,9 +77,9 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 
 | ID | Tema | Estado | Observación |
 |---|---|---|---|
-| T-001 | Motor | PENDIENTE | Comparar Phaser 3, Godot u otra opción según el prototipo. |
-| T-002 | Plataforma | PENDIENTE | Definir si el primer objetivo será web, desktop o ambos. |
-| T-003 | Resolución interna | PENDIENTE | Resolver junto con escala de sprites y HUD. |
+| T-001 | Motor | DECIDIDO para el prototipo web | Three.js, dentro de React + TypeScript + Vite. Revalidar solo si una limitación concreta aparece durante la implementación. |
+| T-002 | Plataforma | DECIDIDO para el prototipo | Web, alojado en GitHub Pages; escritorio como objetivo inicial de pruebas y adaptación táctil a validar. |
+| T-003 | Resolución interna | NO APLICA COMO REGLA DE PIXEL ART | Definir dimensiones del viewport, relación de aspecto y escala de cámara 3D según la escena. |
 | T-004 | Persistencia | PENDIENTE | El prototipo puede no necesitar guardado; el MVP puede usar almacenamiento local mínimo. |
 | T-005 | Audio | PENDIENTE | Definir herramientas, formatos y licencias de recursos. |
 
@@ -104,7 +106,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 5. ¿Qué recompensa genera una decisión interesante después de cada combate?
 6. ¿El Campeonato del Caldero será lineal o tendrá bifurcaciones?
 7. ¿Qué motor y plataforma simplifican más la producción en solitario?
-8. ¿Qué parámetros de pixel art producen una escena legible?
+8. ¿Qué proporciones, materiales, iluminación y cámara producen una escena 3D legible?
 9. ¿Cómo se anticipará al Spaghetti Monster sin revelar demasiado pronto su presencia?
 10. ¿El origen de la vida será un mito común, un proceso natural o una receta perdida?
 11. ¿Qué comunidades, oficios y organizaciones aparecerán en el primer arco?
@@ -113,12 +115,12 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 14. ¿Qué asentamientos y nombres provisionales se conservan?
 15. ¿La Ciudad del Caldero es neutral, capital o sede de una autoridad regional?
 16. ¿Una misión opcional activa a la vez alcanza para la primera versión del sistema?
-17. ¿La cámara superior y las zonas 2D compactas son la mejor solución para recorrer Dentopia?
+17. ¿Qué cámara y estructura de áreas 3D ofrecen una exploración cómoda sin ampliar demasiado el alcance?
 18. ¿Las Tierras de Trigo son la mejor primera región exterior para validar la exploración?
-19. ¿La grilla lógica 24×14 y las cuatro pantallas fijas resultan cómodas al probar el blockout?
+19. ¿Qué medidas físicas y módulos 3D permiten probar el blockout de Tierras de Trigo con un recorrido claro?
 20. ¿El kit modular mantiene variedad visual suficiente sin producir demasiadas piezas?
 21. ¿La paleta regional comunica bien las Tierras de Trigo y mantiene contraste suficiente a tamaño real?
-22. ¿El flujo local-first del Asset Studio cubre el ciclo de producción sin backend ni API paga?
+22. ¿El flujo local-first del 3D Model Studio cubre el ciclo de producción y la conservación de variantes sin backend ni API paga?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -128,7 +130,7 @@ La nueva dirección:
 - Abandona el autobattle como mecánica central.
 - Propone combate manual por turnos.
 - Pone los tres rodillos de cada criatura en el centro.
-- Prioriza pixel art moderno.
+- Prioriza modelos 3D estilizados.
 - Reduce el primer objetivo a una criatura y un enemigo.
 - No asume muerte permanente ni multijugador.
 - Separa al Spaghetti jugable del Spaghetti Monster gigante de otra dimensión.
