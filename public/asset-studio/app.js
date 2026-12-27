@@ -1286,8 +1286,8 @@
     if(spriteFactoryBatchCancelled){job.status="cancelled";job.statusText="Cancelado antes de iniciar.";persistBatchAndRefresh();return;}
     if(!spriteFactoryProviderConfigured(job.provider)){
       job.status="blocked";
-      job.error=job.provider==="cloudflare"?"Ingresá Account ID y token de Cloudflare en la configuración.":"Ingresá una API key de Runware en la configuración.";
-      job.statusText="Falta configuración del proveedor.";
+      job.error=job.provider==="cloudflare"?"Ingresá Account ID y token de Cloudflare en la configuración.":job.provider==="runware"?"Ingresá una API key de Runware.":"Ingresá una API key de NVIDIA NIM.";
+      job.statusText="Falta configurar el proveedor.";
       persistBatchAndRefresh();return;
     }
     job.status="running";job.startedAt=job.startedAt||Date.now();job.error="";
@@ -1297,13 +1297,14 @@
       else if(job.provider==="cloudflare")await requestSpriteFactoryCloudflareBatch(job);
       else if(job.provider==="pollinations")await requestSpriteFactoryPollinationsBatch(job);
       else if(job.provider==="runware")await requestSpriteFactoryRunwareBatch(job);
-      if(job.status!=="cancelled"){
-        if(job.completed>=job.count){
-          job.status="done";job.statusText="Lote finalizado: "+job.completed+" imágenes guardadas.";
-        }else{
-          job.status="failed";job.error="Se guardaron "+job.completed+" de "+job.count+" imágenes solicitadas.";
-          job.statusText="Lote incompleto; podés reintentarlo.";
-        }
+      else if(job.provider==="nvidia")await requestSpriteFactoryNvidiaBatch(job);
+      if(spriteFactoryBatchCancelled){
+        job.status="cancelled";job.statusText="Cancelado. Se conservaron los resultados ya recibidos.";
+      }else if(job.completed>=job.count){
+        job.status="done";job.statusText="Lote finalizado: "+job.completed+" imágenes guardadas.";
+      }else{
+        job.status="failed";job.error="Se guardaron "+job.completed+" de "+job.count+" imágenes solicitadas.";
+        job.statusText="Lote incompleto; podés reintentar solo las imágenes faltantes.";
       }
     }catch(error){
       job.status=spriteFactoryBatchCancelled?"cancelled":"failed";
@@ -1321,13 +1322,18 @@
     const providers=[...new Set(spriteFactoryBatch.jobs.filter(j=>["queued","waiting","running"].includes(j.status)).map(j=>j.provider))];
     await Promise.all(providers.map(async provider=>{
       const jobs=spriteFactoryBatch.jobs.filter(j=>j.provider===provider);
-      for(const job of jobs){
-        while(spriteFactoryBatchPaused&&!spriteFactoryBatchCancelled)await sleepSpriteFactory(1000);
-        if(spriteFactoryBatchCancelled)break;
-        if(["done","cancelled"].includes(job.status))continue;
-        if(job.status==="failed"||job.status==="blocked")continue;
-        await processSpriteFactoryBatchJob(job);
-      }
+      const concurrency=provider==="aihorde"?Math.min(4,jobs.length):provider==="runware"?Math.min(2,jobs.length):1;
+      let cursor=0;
+      const worker=async()=>{
+        while(cursor<jobs.length&&!spriteFactoryBatchCancelled){
+          while(spriteFactoryBatchPaused&&!spriteFactoryBatchCancelled)await sleepSpriteFactory(1000);
+          if(spriteFactoryBatchCancelled)break;
+          const job=jobs[cursor++];
+          if(["done","cancelled","failed","blocked"].includes(job.status))continue;
+          await processSpriteFactoryBatchJob(job);
+        }
+      };
+      await Promise.all(Array.from({length:Math.max(1,concurrency)},()=>worker()));
     }));
     spriteFactoryBatchRunner=false;
     const allTerminal=spriteFactoryBatch.jobs.every(j=>["done","failed","blocked","cancelled"].includes(j.status));
