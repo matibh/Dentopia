@@ -1177,8 +1177,7 @@
       else if(check.might_stall)job.statusText="Hay presión sostenida en la cola; ETA no confiable.";
       else job.statusText="Esperando worker disponible.";
       persistBatchAndRefresh();
-      if(check.done)break;
-      if(check.faulted)break;
+      if(check.done||check.faulted)break;
       await sleepSpriteFactory(2200);
     }
     if(spriteFactoryBatchCancelled){
@@ -1249,7 +1248,12 @@
       else if(job.provider==="pollinations")await requestSpriteFactoryPollinationsBatch(job);
       else if(job.provider==="runware")await requestSpriteFactoryRunwareBatch(job);
       if(job.status!=="cancelled"){
-        job.status="done";job.statusText="Lote finalizado: "+job.completed+" imágenes guardadas.";
+        if(job.completed>=job.count){
+          job.status="done";job.statusText="Lote finalizado: "+job.completed+" imágenes guardadas.";
+        }else{
+          job.status="failed";job.error="Se guardaron "+job.completed+" de "+job.count+" imágenes solicitadas.";
+          job.statusText="Lote incompleto; podés reintentarlo.";
+        }
       }
     }catch(error){
       job.status=spriteFactoryBatchCancelled?"cancelled":"failed";
@@ -2259,6 +2263,7 @@
       spriteFactoryCharacterId=event.target.value;
       const nextCharacter=spriteFactoryCharacter();
       spriteFactoryPaletteId=isSpaghettiFactoryCharacter(nextCharacter)?"spaghetti-golden-study-v01":(nextCharacter.paletteId||activePaletteId);
+      spriteFactoryReferenceAssetId=nextCharacter.masterAssetId||"";
       render();
     }
     if(event.target.id==="factory-silhouette"){spriteFactorySilhouette=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
