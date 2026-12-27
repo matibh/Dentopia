@@ -4,7 +4,7 @@ Aplicación web estática y local-first incluida en el repositorio DENTOPIA.
 
 ## Abrir
 
-Después de que GitHub Pages publique la rama principal:
+La aplicación está publicada en GitHub Pages:
 
 - URL: https://matibh.github.io/Dentopia/asset-studio/
 - Código fuente: `public/asset-studio/`
