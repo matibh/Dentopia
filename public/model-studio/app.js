@@ -41,6 +41,7 @@ function createInitialState() {
   const history = {};
   const drafts = {};
   const activeIndex = {};
+  const checklists = {};
   Object.entries(VARIANTS).forEach(([key, variant]) => {
     const entry = {
       version: 1, status: "concept", notes: "Primera construcción paramétrica. Aún no aprobada.",
@@ -49,12 +50,13 @@ function createInitialState() {
     history[key] = [entry];
     drafts[key] = clone(variant.params);
     activeIndex[key] = 0;
+    checklists[key] = [false, false, false, false, false];
   });
   return {
     schema: "dentopia-model-studio", schemaVersion: 1,
     characterId: "spaghetti", activeVariant: "vertical-knot",
-    history, drafts, activeIndex,
-    checklist: [false, false, false, false, false],
+    history, drafts, activeIndex, checklists,
+    iterationNote: "",
     characterApproved: false
   };
 }
@@ -70,7 +72,21 @@ function loadState() {
       if (!saved.drafts[key]) saved.drafts[key] = clone(saved.history[key][saved.history[key].length - 1].params);
       if (!Number.isInteger(saved.activeIndex[key])) saved.activeIndex[key] = saved.history[key].length - 1;
     });
-    return { ...base, ...saved, checklist: Array.isArray(saved.checklist) ? saved.checklist : base.checklist };
+    if (!saved.checklists || typeof saved.checklists !== "object") {
+      saved.checklists = clone(base.checklists);
+      if (Array.isArray(saved.checklist)) {
+        const legacyKey = VARIANTS[saved.activeVariant] ? saved.activeVariant : "vertical-knot";
+        saved.checklists[legacyKey] = saved.checklist.slice(0, 5);
+      }
+    }
+    Object.keys(VARIANTS).forEach((key) => {
+      if (!Array.isArray(saved.checklists[key])) saved.checklists[key] = [false, false, false, false, false];
+      saved.checklists[key] = Array.from({ length: 5 }, (_, i) => !!saved.checklists[key][i]);
+    });
+    if (!VARIANTS[saved.activeVariant]) saved.activeVariant = "vertical-knot";
+    saved.iterationNote = typeof saved.iterationNote === "string" ? saved.iterationNote : "";
+    delete saved.checklist;
+    return { ...base, ...saved };
   } catch {
     return createInitialState();
   }
@@ -88,6 +104,7 @@ let dragState = null;
 function persist(showState = true) {
   try {
     state.drafts[state.activeVariant] = clone(activeParams);
+    state.iterationNote = $("iterationNote")?.value ?? state.iterationNote ?? "";
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     if (showState) {
       $("saveState").innerHTML = '<span class="save-dot"></span> Guardado local';
@@ -130,8 +147,10 @@ function updateStageStatus() {
   $("stageStatus").className = "status-pill" + (status === "approved" ? " approved-pill" : status === "candidate" ? " candidate-pill" : "");
   $("viewportLabel").textContent = VARIANTS[state.activeVariant].label;
   $("selectCandidateBtn").textContent = status === "candidate" ? "✓ Candidata seleccionada" : "Marcar como candidata";
-  $("approveBtn").disabled = !state.checklist.every(Boolean) || status === "approved";
-  $("approveBtn").textContent = status === "approved" ? "✓ Identidad aprobada" : "✓ Aprobar identidad maestra";
+  const checks = state.checklists[state.activeVariant] || [];
+  const savedVersionMatchesDraft = JSON.stringify(currentEntry()?.params || {}) === JSON.stringify(activeParams);
+  $("approveBtn").disabled = !checks.every(Boolean) || status === "approved" || !savedVersionMatchesDraft;
+  $("approveBtn").textContent = status === "approved" ? "✓ Identidad aprobada" : !savedVersionMatchesDraft ? "Guardá la versión antes de aprobar" : "✓ Aprobar identidad maestra";
 }
 function disposeGroup(group) {
   if (!group) return;
@@ -445,13 +464,15 @@ function bindControls() {
     });
   });
   document.querySelectorAll(".review-check").forEach((checkbox, index) => {
-    checkbox.checked = !!state.checklist[index];
+    checkbox.checked = !!(state.checklists[state.activeVariant] || [])[index];
     checkbox.addEventListener("change", () => {
-      state.checklist[index] = checkbox.checked;
+      if (!state.checklists[state.activeVariant]) state.checklists[state.activeVariant] = [false, false, false, false, false];
+      state.checklists[state.activeVariant][index] = checkbox.checked;
       updateStageStatus();
       persist();
     });
   });
+  $("iterationNote").value = state.iterationNote || "";
   $("iterationNote").addEventListener("input", () => persist(false));
 }
 function renderVariantCards() {
@@ -468,8 +489,9 @@ function selectVariant(key) {
   const list = state.history[key];
   const index = Math.min(state.activeIndex[key] || 0, list.length - 1);
   activeParams = clone(state.drafts[key] || list[index].params);
-  state.checklist = state.checklist || [false, false, false, false, false];
-  document.querySelectorAll(".review-check").forEach((checkbox, i) => checkbox.checked = !!state.checklist[i]);
+  if (!state.checklists[key]) state.checklists[key] = [false, false, false, false, false];
+  document.querySelectorAll(".review-check").forEach((checkbox, i) => checkbox.checked = !!state.checklists[key][i]);
+  $("iterationNote").value = state.iterationNote || "";
   renderVariantCards();
   updateControlValues();
   drawModel();
@@ -522,6 +544,10 @@ function createVersion() {
 function markCandidate() {
   const entry = currentEntry();
   if (!entry) return;
+  if (JSON.stringify(entry.params) !== JSON.stringify(activeParams)) {
+    showToast("Primero guardá los cambios como una nueva versión. La candidata debe corresponder al historial.");
+    return;
+  }
   if (entry.status === "approved") {
     showToast("La versión maestra aprobada está protegida.");
     return;
@@ -531,8 +557,13 @@ function markCandidate() {
   showToast("Candidata seleccionada para revisión. Todavía no es la identidad final.");
 }
 function approveMaster() {
-  if (!state.checklist.every(Boolean)) return;
   const entry = currentEntry();
+  const checks = state.checklists[state.activeVariant] || [];
+  if (!checks.every(Boolean)) return;
+  if (!entry || JSON.stringify(entry.params) !== JSON.stringify(activeParams)) {
+    showToast("Guardá los cambios como una nueva versión antes de aprobarla.");
+    return;
+  }
   const confirmed = window.confirm("¿Aprobar esta versión como identidad maestra de Spaghetti? Esta decisión puede revertirse creando una nueva revisión, pero la versión aprobada se conservará en el historial.");
   if (!confirmed) return;
   entry.status = "approved";
@@ -651,15 +682,22 @@ function restoreBackup(file) {
       const imported = JSON.parse(String(reader.result));
       if (imported.schema !== "dentopia-model-studio" || !imported.history || !imported.drafts) throw new Error("Este archivo no es un backup válido de DENTOPIA 3D Model Studio.");
       state = imported;
+      const initial = createInitialState();
       Object.keys(VARIANTS).forEach((key) => {
-        if (!Array.isArray(state.history[key]) || !state.history[key].length) state.history[key] = createInitialState().history[key];
-        if (!state.drafts[key]) state.drafts[key] = currentLatestParams(key);
+        if (!Array.isArray(state.history[key]) || !state.history[key].length) state.history[key] = initial.history[key];
+        if (!state.drafts[key]) state.drafts[key] = clone(state.history[key][state.history[key].length - 1].params);
         if (!Number.isInteger(state.activeIndex?.[key])) state.activeIndex[key] = state.history[key].length - 1;
+        if (!Array.isArray(state.checklists?.[key])) state.checklists = { ...(state.checklists || {}), [key]: [false, false, false, false, false] };
       });
+      if (Array.isArray(state.checklist) && !state.checklists?.[state.activeVariant]) {
+        state.checklists[state.activeVariant] = state.checklist.slice(0, 5);
+      }
+      delete state.checklist;
       if (!VARIANTS[state.activeVariant]) state.activeVariant = "vertical-knot";
+      if (typeof state.iterationNote !== "string") state.iterationNote = "";
       activeParams = clone(state.drafts[state.activeVariant]);
-      document.querySelectorAll(".review-check").forEach((box, i) => box.checked = !!state.checklist[i]);
-      $("iterationNote").value = "";
+      document.querySelectorAll(".review-check").forEach((box, i) => box.checked = !!(state.checklists[state.activeVariant] || [])[i]);
+      $("iterationNote").value = state.iterationNote;
       renderVariantCards(); updateControlValues(); drawModel(); renderHistory(); updateStageStatus(); persist();
       showToast("Backup restaurado correctamente.");
     } catch (error) {
