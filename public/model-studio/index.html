@@ -69,7 +69,7 @@
           <h1>Spaghetti <span id="stageStatus" class="status-pill">CONCEPT</span></h1>
         </div>
         <div class="stage-actions">
-          <button id="compareBtn" class="soft-button"><span>◫</span> Comparar A / B / C / D / E</button>
+          <button id="compareBtn" class="soft-button"><span>◫</span> Comparar A / B / C / D / E / F</button>
           <button id="resetViewBtn" class="icon-button" title="Restablecer cámara">⌖</button>
           <button id="silhouetteBtn" class="icon-button" title="Vista de silueta">◐</button>
           <button id="gridBtn" class="icon-button selected" title="Mostrar grilla">▦</button>
@@ -93,7 +93,7 @@
       <div class="variant-section">
         <div class="section-head">
           <div><span class="eyebrow">CHARACTER DESIGN STUDY</span><h2>Variantes de Spaghetti</h2></div>
-          <span class="section-note">A–D conservadas · E es una nueva construcción independiente</span>
+          <span class="section-note">A–E conservadas · F usa el cuerpo A y añade un tenedor vertical</span>
         </div>
         <div id="variantCards" class="variant-cards">
           <button class="variant-card active" data-variant="vertical-knot"><span class="variant-letter">A</span><span><strong>Nudo vertical</strong><small>Compacto · recomendado para probar</small></span><b>↗</b></button>
@@ -101,11 +101,12 @@
           <button class="variant-card" data-variant="spiral-wrap"><span class="variant-letter">C</span><span><strong>Espiral enrollada</strong><small>Curva dominante · más dinámica</small></span><b>↗</b></button>
           <button class="variant-card new-variant" data-variant="noodle-nest"><span class="variant-letter">D</span><span><strong>Nido de hebras</strong><small>Fideos definidos · cara caricaturesca 3D</small></span><b>NUEVA</b></button>
           <button class="variant-card new-variant" data-variant="fork-twirl"><span class="variant-letter">E</span><span><strong>Enroscado en tenedor</strong><small>Hebras enrolladas en las púas · rostro integrado</small></span><b>NUEVA</b></button>
+          <button class="variant-card new-variant" data-variant="fork-upright"><span class="variant-letter">F</span><span><strong>Modelo A + tenedor vertical</strong><small>El cuerpo A · mango arriba · púas abajo</small></span><b>NUEVA</b></button>
         </div>
       </div>
 
       <div class="history-section">
-        <div class="section-head history-head"><div><span class="eyebrow">ITERATION TRACKER</span><h2>Historial de versiones</h2></div><span id="historyCount" class="section-note">5 variantes iniciales</span></div>
+        <div class="section-head history-head"><div><span class="eyebrow">ITERATION TRACKER</span><h2>Historial de versiones</h2></div><span id="historyCount" class="section-note">6 variantes iniciales</span></div>
         <div id="versionHistory" class="version-history"></div>
       </div>
     </section>
@@ -171,7 +172,7 @@
     <div class="modal-card compare-dialog">
       <div class="modal-heading"><div><span class="eyebrow">SIDE-BY-SIDE REVIEW</span><h2>Comparación de siluetas</h2><p>La cámara, escala e iluminación se mantienen iguales para evaluar solo la forma.</p></div><button class="close-button" id="closeCompareBtn" aria-label="Cerrar">×</button></div>
       <div id="compareGrid" class="compare-grid"></div>
-      <div class="modal-foot"><span>Las cinco opciones son conceptos provisionales. D y E son construcciones nuevas; ninguna está aprobada.</span><button id="closeCompareFooter" class="soft-button">Volver al modelo</button></div>
+      <div class="modal-foot"><span>Las seis opciones son conceptos provisionales. D, E y F son variantes añadidas; ninguna está aprobada.</span><button id="closeCompareFooter" class="soft-button">Volver al modelo</button></div>
     </div>
   </div>
 
