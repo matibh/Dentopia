@@ -47,7 +47,9 @@ La generación envía el prompt y el brief al proveedor elegido. AI Horde utiliz
 
 ## Límites conocidos de MVP 0.3
 
-- **Referencia real:** solo Runware recibe la imagen maestra como `inputs.referenceImages` en esta versión. AI Horde, Cloudflare y Pollinations trabajan desde texto; el endpoint Preview de NVIDIA solo permite imágenes de ejemplo predefinidas, no el archivo del usuario.
+- **Referencia real:** solo Runware recibe la imagen maestra como `inputs.referenceImages` en esta versión.
+- Los proveedores se invocan directamente desde el navegador. Las claves BYOK quedan en memoria, pero siguen siendo visibles en el tráfico de red y DevTools; esta modalidad es para uso personal, no para publicar un Studio con claves compartidas. Runware recomienda llamar su API desde un servidor.
+- Cloudflare y NVIDIA pueden rechazar llamadas directas desde GitHub Pages por políticas CORS/preflight o restricciones de su endpoint. En ese caso la tarea fallará con un mensaje de conexión; se necesita un gateway propio en un Worker/servidor con secretos para una integración pública más robusta. AI Horde, Cloudflare y Pollinations trabajan desde texto; el endpoint Preview de NVIDIA solo permite imágenes de ejemplo predefinidas, no el archivo del usuario.
 - Los trabajos activos necesitan que la pestaña permanezca abierta para consultar y almacenar resultados. El estado del lote se conserva localmente; al reabrir, las solicitudes asíncronas de AI Horde pueden retomarse por ID. Las llamadas síncronas interrumpidas deben reintentarse.
 - La galería de Sprite Factory muestra todos los resultados guardados con la etiqueta `sprite-factory`; un lote grande puede consumir memoria del navegador al mostrar miniaturas.
 - No se garantiza transparencia real en las salidas de IA; comprobar y limpiar el fondo en Pixel Editor.
