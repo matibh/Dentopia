@@ -487,6 +487,7 @@
       const complete=CHARACTER_CHECKS.every(row=>character.checks[row[0]]);
       const master=assets.find(a=>a.id===character.masterAssetId&&a.image);
       if(!master){toast("No se puede aprobar sin una referencia maestra con imagen.",true);return;}
+      if(master.status!=="approved"){toast("Primero aprobá la referencia maestra en Quality Review; después aprobá la identidad del personaje.",true);return;}
       if(!complete){toast("Completá los seis controles de identidad antes de aprobar.",true);return;}
       character.status="approved";character.approvedAt=now();
     }
