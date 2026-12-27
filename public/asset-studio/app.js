@@ -916,6 +916,8 @@
       "No text, captions, logos, signatures or watermark. Do not show a second character.",
       "Maintain the selected silhouette and anatomy in this single image. Optimize for strong readability at small game-sprite scale."
     ].filter(Boolean);
+    const reference=assets.find(a=>a.id===spriteFactoryReferenceAssetId&&a.image);
+    if(reference)base.push("A visual master reference is attached as Reference Image 1 for reference-capable providers. Preserve the exact same character identity, silhouette, strand layout, face placement, proportions, material and colors. Only change the requested pose or view; do not redesign.");
     if(spriteFactoryExtra.trim())base.push("Additional art direction requested by the user: "+spriteFactoryExtra.trim());
     return base.join("\n\n");
   }
@@ -1688,6 +1690,7 @@
     if(activeView==="maps")drawMap();
     if(activeView==="sprites")drawSpritePreview();
     if(activeView==="create")updatePromptPreview();
+    if(activeView==="factory"){updateSpriteFactoryBatchEstimate();updateSpriteFactoryBatchMonitor();}
   }
   function navigate(view) {
     activeView=view;$("#sidebar").classList.remove("open");$("#sidebar-backdrop").classList.remove("show");
@@ -2089,8 +2092,25 @@
       else if(action==="copy-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}await navigator.clipboard.writeText(currentPrompt);toast("Prompt copiado.");}
       else if(action==="download-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}downloadBlob(new Blob([currentPrompt],{type:"text/plain"}),"dentopia-asset-prompt.txt");}
       else if(action==="generate-free-concept")await generateFreeConcept();
-      else if(action==="factory-style"){spriteFactoryStyleId=el.dataset.style||"modern-pixel";render();}
-      else if(action==="factory-generate")await generateSpriteFactory();
+      else if(action==="factory-style"){
+        const key=el.dataset.style||"modern-pixel";
+        if(spriteFactoryBatchStyles.includes(key))spriteFactoryBatchStyles=spriteFactoryBatchStyles.filter(x=>x!==key);
+        else spriteFactoryBatchStyles.push(key);
+        if(spriteFactoryBatchStyles.length===0)spriteFactoryBatchStyles=[key];
+        spriteFactoryStyleId=key;
+        render();
+      }
+      else if(action==="factory-start-batch"||action==="factory-generate")await startSpriteFactoryBatch();
+      else if(action==="factory-select-all-styles"){spriteFactoryBatchStyles=SPRITE_FACTORY_STYLES.map(s=>s.key);render();}
+      else if(action==="factory-select-all-providers"){
+        spriteFactoryBatchProviders=["aihorde","pollinations","cloudflare","runware"];
+        $("[data-factory-provider]").forEach(input=>input.checked=true);
+        updateSpriteFactoryBatchEstimate();
+      }
+      else if(action==="factory-pause-batch")pauseSpriteFactoryBatch();
+      else if(action==="factory-resume-batch")resumeSpriteFactoryBatch();
+      else if(action==="factory-cancel-batch")await cancelSpriteFactoryBatch();
+      else if(action==="factory-retry-batch")retrySpriteFactoryBatch();
       else if(action==="factory-refresh-models")await loadSpriteFactoryModels();
       else if(action==="factory-create-spaghetti")await createSpaghettiDraft();
       else if(action==="factory-copy-prompt"){await navigator.clipboard.writeText(spriteFactoryPrompt());toast("Prompt completo copiado.");}
@@ -2224,6 +2244,7 @@
     if(event.target.id==="factory-extra"){spriteFactoryExtra=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-cf-account")spriteFactoryCloudflareAccount=event.target.value;
     if(event.target.id==="factory-cf-token")spriteFactoryCloudflareToken=event.target.value;
+    if(event.target.id==="factory-runware-key")spriteFactoryRunwareApiKey=event.target.value;
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
     if(event.target.id==="library-search"){
       libraryQuery=event.target.value;
@@ -2244,10 +2265,15 @@
     if(event.target.id==="factory-face"){spriteFactoryFace=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-material"){spriteFactoryMaterial=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-palette"){spriteFactoryPaletteId=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
-    if(event.target.id==="factory-provider"){spriteFactoryProvider=event.target.value;render();}
     if(event.target.id==="factory-pose"){spriteFactoryPose=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-reference"){spriteFactoryReferenceAssetId=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-size"){spriteFactorySize=event.target.value;}
+    if(event.target.id==="factory-batch-count"){spriteFactoryBatchCount=Math.max(1,Math.min(20,Number(event.target.value)||4));updateSpriteFactoryBatchEstimate();}
     if(event.target.id==="factory-horde-model"){spriteFactoryHordeModel=event.target.value;}
+    if(event.target.matches("[data-factory-provider]")){
+      spriteFactoryBatchProviders=$("[data-factory-provider]").filter(input=>input.checked).map(input=>input.dataset.factoryProvider);
+      updateSpriteFactoryBatchEstimate();
+    }
     if(event.target.id==="library-status"){libraryStatus=event.target.value;render();}
     if(event.target.id==="library-category"){libraryCategory=event.target.value;render();}
     if(event.target.id==="editor-grid"){editorGrid=event.target.checked;drawEditorToCanvas();}
@@ -2299,7 +2325,8 @@
 
   async function boot() {
     try{
-      db=await openDatabase();await seedDatabase();await refreshData();render();
+      db=await openDatabase();await seedDatabase();await refreshData();loadSpriteFactoryBatchState();render();
+      if(spriteFactoryBatch)restoreSpriteFactoryBatch();
       if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
       if(location.hash==="#library")navigate("library");
     }catch(error){
