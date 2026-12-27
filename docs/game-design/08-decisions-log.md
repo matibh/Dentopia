@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 1.6  
+**Versión:** 1.7  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -63,8 +63,8 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-032 | Guía visual de Tierras de Trigo | PROPUESTA | Usar una paleta regional HEX, perspectiva superior 3/4, luz desde arriba a la izquierda y escala relativa consistente. Validar los colores dentro de una escena antes de declararlos definitivos. Ver [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md). |
 | P-033 | DENTOPIA Asset Studio | PROPUESTA | Diseñar una herramienta web estática y local-first para crear, importar, corregir, catalogar, aprobar y exportar todos los assets. Presupuesto objetivo USD 0; generación externa mediante prompts/importación inicialmente, sin depender de APIs pagas ni guardar claves en frontend público. Ver [DENTOPIA Asset Studio — Visión y MVP](31-dentopia-asset-studio.md). |
 | P-034 | Implementación Asset Studio MVP 0.1 | IMPLEMENTADO Y PUBLICADO | Alojar el Studio en `public/asset-studio/` dentro del repositorio DENTOPIA para que el workflow de GitHub Pages lo sirva en `/Dentopia/asset-studio/`. Usar HTML/CSS/JS local, IndexedDB, editor Canvas, biblioteca, prompts, paletas, sprite lab, blockout 24×14, checklist, backup y ZIP. La generación por IA es opcional; el flujo manual de prompts e importación siempre queda disponible. Ver [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md). |
-| P-035 | Generación de imágenes sin clave | IMPLEMENTADO EN CÓDIGO / PENDIENTE DE PUBLICACIÓN | Integrar Pollinations Free API Classic de forma experimental y bajo acción explícita; una imagen por 45 segundos/IP, salida máxima dentro de 768×768, modelo Sana y marca de agua incrustada. Guardar toda salida como Concept, nunca aprobarla automáticamente y exigir revisión de licencia antes de uso comercial. Mantener Prompt Builder e importación manual si el endpoint falla. Ver [Generación experimental con Pollinations](33-free-image-generation-pollinations-classic.md). |
-| P-036 | Pixel Art Processor | IMPLEMENTADO EN CÓDIGO / PENDIENTE DE PUBLICACIÓN | Agregar al Pixel Editor una conversión local que reduzca dimensiones con vecino más cercano y cuantice los colores al valor más cercano de una paleta DENTOPIA, conservando transparencia y permitiendo deshacer/restaurar dimensiones. La conversión es un punto de partida, no aprobación de arte final. |
+| P-035 | Generación de imágenes sin clave | IMPLEMENTADO Y PUBLICADO / DISPONIBILIDAD EXPERIMENTAL | Integrar Pollinations Free API Classic de forma experimental y bajo acción explícita; una imagen por 45 segundos/IP, salida máxima dentro de 768×768, modelo Sana y marca de agua incrustada. Guardar toda salida como Concept, nunca aprobarla automáticamente y exigir revisión de licencia antes de uso comercial. Mantener Prompt Builder e importación manual si el endpoint falla. Ver [Generación experimental con Pollinations](33-free-image-generation-pollinations-classic.md). |
+| P-036 | Pixel Art Processor | IMPLEMENTADO Y PUBLICADO | Agregar al Pixel Editor una conversión local que reduzca dimensiones con vecino más cercano y cuantice los colores al valor más cercano de una paleta DENTOPIA, conservando transparencia y permitiendo deshacer/restaurar dimensiones. La conversión es un punto de partida, no aprobación de arte final. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -192,6 +192,7 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se integra Pollinations Free API Classic como proveedor opcional sin clave.
 - La salida se guarda como Concept con metadatos, semilla, prompt, proveedor y advertencias; no se aprueba automáticamente.
 - Se informa el límite de una imagen cada 45 segundos por IP, el tamaño máximo documentado de 768×768 y la marca de agua incrustada.
+- Se registra la contradicción entre el Quick Start que aún anuncia Classic y el comentario oficial que señala el hostname antiguo como retirado; el botón queda documentado como best effort sin disponibilidad garantizada.
 - Se requiere revisar la licencia de modelo antes de uso comercial y se mantiene el flujo manual como alternativa.
 
 
