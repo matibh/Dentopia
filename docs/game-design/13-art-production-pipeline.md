@@ -240,3 +240,27 @@ Antes de aprobar un recurso:
 ## 14. Regla de producción
 
 No producir animaciones completas para cada estado. Primero crear Spaghetti y Soldado Tomate con pocas poses, probarlos dentro del combate y utilizar el mismo sistema para el resto del elenco.
+
+
+## 15. Pipeline de escenarios regionales
+
+Los mapas explorables se construyen con tilesets reutilizables y prefabs, separados de los sprites de criaturas y del arte de combate.
+
+Orden de trabajo:
+1. Construir el blockout con grilla lógica y formas provisionales.
+2. Confirmar caminos, salidas, puntos de interacción y colisiones.
+3. Producir únicamente el paquete mínimo de tiles para ese recorrido.
+4. Montar las pantallas con el kit modular.
+5. Revisar la lectura a tamaño real y corregir repeticiones evidentes.
+6. Agregar variantes decorativas solo si mejoran el resultado.
+7. Registrar procedencia y licencia de los recursos.
+
+Para la primera región, seguir [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md) y [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md).
+
+Los assets de escenario se guardan en una carpeta por región. Personajes y enemigos mantienen sus carpetas propias. No hornear NPCs o criaturas dentro de una imagen de fondo si deben moverse, interactuar o cambiar de estado.
+
+Mantener dos capas de fuente cuando sea posible:
+- Proyecto editable o archivos fuente.
+- Exportaciones optimizadas que utiliza el juego.
+
+El formato final depende del motor elegido y permanece pendiente.
