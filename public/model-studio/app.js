@@ -489,8 +489,11 @@ function buildSpaghettiNoodleNest(params, silhouette = false) {
     addNoodle(body, footPoints, params.strandRadius * 0.74, lightMat, side < 0 ? "Left pasta support" : "Right pasta support", 40);
   });
 
-  // The face sits on the front of the noodle bundle and has its own 3D depth.
+  // A small pasta cushion makes the face feel embedded rather than floating in front of the strands.
   const faceZ = params.width * 0.43 + 0.075;
+  addMesh(body, new THREE.SphereGeometry(1, 32, 24), lightMat, [
+    0, 1.12, faceZ - 0.03
+  ], [0.29, 0.28, 0.07]).name = "Integrated pasta face cushion";
   const eyeY = 1.29;
   [-1, 1].forEach((side) => {
     const x = side * params.eyeSpread;
@@ -536,7 +539,7 @@ function buildSpaghettiNoodleNest(params, silhouette = false) {
 
   // An open, smiling mouth: dark cavity, soft lip edge, two front teeth and a small tongue.
   const mouthY = 0.96;
-  const mouthZ = faceZ + 0.11;
+  const mouthZ = faceZ + 0.07;
   const mouthScale = params.mouthSize ?? 1;
   addMesh(body, new THREE.SphereGeometry(1, 32, 24), mouthMat, [
     0, mouthY, mouthZ
