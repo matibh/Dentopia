@@ -926,11 +926,11 @@
   }
 
   const SPRITE_FACTORY_PROVIDER_META = {
-    aihorde:{name:"AI Horde",note:"Gratis y sin cuenta. Workers voluntarios; puede tener colas muy largas.",kind:"free"},
-    pollinations:{name:"Pollinations Classic",note:"Endpoint antiguo sin clave, experimental y sujeto a límites/caídas.",kind:"legacy"},
-    cloudflare:{name:"Cloudflare Workers AI",note:"10.000 Neurons diarios en el plan Free; requiere cuenta, Account ID y token.",kind:"daily"},
-    runware:{name:"Runware · FLUX 3 Image Klein",note:"Referencia visual y hasta 20 resultados por llamada. Crédito promocional inicial limitado; después es pago.",kind:"trial"},
-    nvidia:{name:"NVIDIA NIM · FLUX 3 Image Klein",note:"API Preview para desarrollo y pruebas; requiere clave y puede tener límites/indisponibilidad por cuenta.",kind:"prototype"}
+    aihorde:{name:"AI Horde",note:"Gratis y sin cuenta; GPUs de voluntarios en la nube comunitaria. La cola puede ser extensa.",kind:"free",location:"GPU voluntaria remota"},
+    pollinations:{name:"Pollinations Classic",note:"Endpoint remoto legado sin clave, experimental y sujeto a límites/caídas.",kind:"legacy",location:"Servicio remoto Pollinations"},
+    cloudflare:{name:"Cloudflare Workers AI",note:"10.000 Neurons diarios en el plan Free; requiere cuenta, Account ID y token.",kind:"daily",location:"Infraestructura Cloudflare"},
+    runware:{name:"Runware · FLUX 3 Image Klein",note:"Referencia visual y hasta 20 resultados por llamada. Crédito promocional inicial limitado; después es pago.",kind:"trial",location:"Infraestructura Runware"},
+    nvidia:{name:"NVIDIA NIM · FLUX 3 Image Klein",note:"API Preview para desarrollo y pruebas; requiere clave y puede tener límites/indisponibilidad por cuenta.",kind:"prototype",location:"NVIDIA NIM cloud preview"}
   };
   function spriteFactoryProviderConfigured(provider) {
     if(provider==="aihorde"||provider==="pollinations")return true;
@@ -1100,6 +1100,9 @@
     };
     await storeRequest("assets","put",asset);
     await refreshData();
+    job.lastModel=result.model||job.lastModel||"";
+    job.lastWorker=result.worker||job.lastWorker||"";
+    if(result.cost!=null)job.totalCost=(Number(job.totalCost)||0)+Number(result.cost);
     job.completed=(job.completed||0)+1;
     job.assetIds=job.assetIds||[];job.assetIds.push(asset.id);
     persistBatchAndRefresh();
