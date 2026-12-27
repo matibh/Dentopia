@@ -1,6 +1,6 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 0.8  
+**Versión documental:** 0.9  
 **Última actualización:** 2026-12-27
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
@@ -47,6 +47,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 26 | [Exploración y estructura del mundo](26-exploration-and-world-traversal.md) | Navegación, mapa general, zonas 2D, encuentros visibles, rutas, desbloqueos y límites de producción |
 | 27 | [Primera región explorable: Tierras de Trigo](27-first-playable-region-wheatlands.md) | Recorrido inicial, Molino Alto, NPC principal, encuentro visible, primera misión, secreto y atajo |
 | 28 | [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md) | Cuatro pantallas, grilla provisional, coordenadas, colisiones, transiciones, puntos de interacción y atajo |
+| 29 | [Tileset modular — Tierras de Trigo](29-wheatlands-modular-tileset.md) | Kit reutilizable de terrenos, caminos, cultivos, cercos, vegetación, edificios, props, interacciones, colisiones y variantes |
 
 ## Documentación histórica
 
@@ -65,4 +66,4 @@ Los números, probabilidades, ventanas de timing y parámetros de balance no deb
 
 **Validar primero una batalla divertida con Spaghetti y Soldado Tomate.** El siguiente entregable es implementar una batalla funcional y provisional siguiendo [Battle Screen Layout v1.1](18-battle-screen-layout.md), sin producir arte final todavía. Después se valida el recorrido propuesto en [Estructura del primer recorrido](19-first-route-structure.md).
 
-La exploración regional, incluida la propuesta de [Tierras de Trigo](27-first-playable-region-wheatlands.md), queda para una etapa posterior a la validación del combate. Los [planos de pantalla de Tierras de Trigo](28-wheatlands-screen-layouts.md) son un blockout futuro y mantienen pendientes la resolución y el tamaño real de los tiles.
+La exploración regional, incluida la propuesta de [Tierras de Trigo](27-first-playable-region-wheatlands.md), queda para una etapa posterior a la validación del combate. Los [planos de pantalla de Tierras de Trigo](28-wheatlands-screen-layouts.md) son un blockout futuro y mantienen pendientes la resolución y el tamaño real de los tiles. El [tileset modular de Tierras de Trigo](29-wheatlands-modular-tileset.md) define las familias de assets sin fijar todavía su tamaño en píxeles.
