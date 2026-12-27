@@ -1,227 +1,178 @@
-# DENTOPIA — Arquitectura técnica propuesta
+# DENTOPIA — Arquitectura técnica para el prototipo 3D
 
-**Versión:** 0.1  
-**Estado:** guía de evaluación; motor pendiente
+**Versión:** 1.0  
+**Estado:** dirección técnica elegida para el prototipo web; migración del juego en curso  
+**Fecha:** 27 de diciembre de 2026
 
 ---
 
 ## 1. Objetivo
 
-Definir una arquitectura pequeña y mantenible para construir el prototipo de combate y, si funciona, transformarlo en el MVP.
+Construir un RPG web 3D que pueda alojarse en GitHub Pages, con una arquitectura mantenible para una persona y un presupuesto objetivo USD 0.
 
-El diseño debe permitir cambiar probabilidades, símbolos, criaturas y enemigos sin reescribir la lógica central.
+El juego debe separar reglas de combate, datos, modelos 3D, animación y presentación. El Studio de modelos es una aplicación estática separada del runtime del juego.
 
-## 2. Principios técnicos
+## 2. Stack de trabajo
 
-- Separar reglas del combate de la presentación visual.
-- Mantener símbolos, criaturas y enemigos como datos configurables.
-- Evitar dependencias pagas.
-- Reutilizar animaciones y componentes.
-- Hacer que cada turno sea reproducible durante las pruebas.
-- Mantener el código simple hasta que exista una necesidad real de complejidad.
+- **Three.js:** renderizado 3D del prototipo web.
+- **React + TypeScript + Vite:** estructura de la aplicación de juego existente.
+- **GitHub Pages:** alojamiento estático y despliegue desde GitHub Actions.
+- **glTF/GLB:** formato preferido para modelos, materiales y futuras animaciones.
+- **localStorage / IndexedDB:** persistencia local solo donde sea necesaria; no se requiere backend en el primer MVP.
 
-## 3. Motor: decisión pendiente
+El proyecto ya utiliza Vite, React, TypeScript y Three.js. El prototipo anterior no es el diseño de juego definitivo y debe migrarse por etapas.
 
-Candidatos principales:
+## 3. Separación de responsabilidades
 
-### Phaser 3
-Puede ser una buena opción si la prioridad es:
-- Juego 2D web.
-- Distribución en navegador.
-- Integración directa con HTML y JavaScript/TypeScript.
-- Escenas, sprites, input, tweens y audio 2D.
+### Reglas y estado del juego
 
-### Godot
-Puede ser una buena opción si la prioridad es:
-- Herramientas integradas de juego 2D.
-- Escenas y nodos visuales.
-- Exportaciones de juego más tradicionales.
-- Un editor centralizado para organizar contenido.
-
-### Criterio de elección
-No seleccionar el motor por preferencia abstracta. Crear una prueba mínima con:
-- Tres rodillos independientes.
-- Un sprite animado.
-- Una intención enemiga.
-- Resolución de un turno.
-- Escalado correcto en la pantalla objetivo.
-
-Elegir el motor que permita implementar y depurar ese caso con menos fricción para el desarrollador.
-
-## 4. Separación de responsabilidades
-
-### Capa de reglas
-Debe resolver:
-- Fases de combate.
-- Turnos.
-- Estado de jugador y enemigo.
-- Símbolos obtenidos.
-- Efectos individuales.
-- Detección de combos.
-- Daño, protección y curación.
+Resolver:
+- Fases y turnos.
+- Símbolos y resultados de rodillos.
+- Efectos, combos y habilidades.
+- Vida, daño, defensa y curación.
+- Intención enemiga.
 - Victoria y derrota.
 
-Esta capa no debe depender de animaciones ni de elementos visuales.
+Las reglas no deben depender de geometría, animaciones ni componentes visuales.
 
-### Capa de presentación
-Debe resolver:
-- Dibujar personajes.
-- Animar rodillos.
-- Mostrar símbolos.
-- Reproducir efectos.
-- Actualizar barras y textos.
-- Gestionar botones, teclado o toque.
+### Presentación 3D
 
-La animación presenta un resultado ya resuelto, no decide el resultado.
+Resolver:
+- Carga de modelos GLB.
+- Escena, cámara, luces y materiales.
+- Posición, orientación y escala de personajes.
+- Animaciones y efectos.
+- HUD, botones y feedback.
+- Transiciones entre pantallas y estados.
 
-### Capa de datos
-Debe contener configuraciones de:
+La presentación muestra el resultado de las reglas; no decide daño ni resultados.
+
+### Datos y assets
+
+Contener definiciones de:
 - Criaturas.
-- Distribuciones de rodillos.
-- Símbolos.
-- Habilidades.
-- Enemigos.
-- Patrones.
-- Mejoras.
-- Escenarios.
+- Enemigos y jefes.
+- Modelos GLB y metadatos.
+- Materiales y paletas.
+- Símbolos, efectos y UI.
+- Escenarios y prefabs.
 
-## 5. Modelo conceptual de datos
+Los identificadores de criaturas no deben depender del nombre del archivo GLB.
 
-Ejemplo conceptual, no contrato definitivo de código:
+## 4. Modelos 3D
+
+El runtime debe cargar modelos mediante GLTFLoader y mantener cada criatura en una entidad lógica propia. Separar el modelo visible de sus datos de combate.
+
+Estructura conceptual:
 
 ```ts
-type SymbolId =
-  | "sword"
-  | "shield"
-  | "fire"
-  | "heart"
-  | "star";
-
-type CreatureDefinition = {
+type CreatureAsset = {
   id: string;
-  name: string;
-  maxHp: number;
-  reelStrips: SymbolId[][];
-  passiveId: string;
-  specialId: string;
-};
-
-type EnemyDefinition = {
-  id: string;
-  name: string;
-  maxHp: number;
-  pattern: EnemyAction[];
-};
-
-type ReelResult = {
-  reelIndex: number;
-  symbolId: SymbolId;
-};
-
-type BattleState = {
-  phase: "enemy-intent" | "player-spin" | "player-resolve"
-      | "enemy-resolve" | "victory" | "defeat";
-  turn: number;
-  playerHp: number;
-  enemyHp: number;
-  results: ReelResult[];
+  model: string;       // Ruta al GLB
+  scale: number;
+  pivot: [number, number, number];
+  materialOverrides?: Record<string, string>;
+  animations?: {
+    idle?: string;
+    attack?: string;
+    hurt?: string;
+  };
 };
 ```
 
-La estructura puede cambiar según el motor elegido. Lo importante es que los datos no queden mezclados con los componentes visuales.
+El contrato se ajustará al integrar el primer GLB real.
 
-## 6. Máquina de estados
+No asumir que todos los personajes tienen la misma geometría, pivote, tamaño ni número de materiales. La escala debe validarse en la composición real de combate.
 
-El combate debe tener fases explícitas para evitar acciones fuera de orden.
+## 5. Animación
 
-Estados conceptuales:
-1. `INTRO` — presentación del rival.
-2. `ENEMY_INTENT` — mostrar qué hará el enemigo.
-3. `PLAYER_SPIN` — permitir iniciar y detener rodillos.
-4. `PLAYER_RESOLVE` — calcular efectos del jugador.
-5. `ENEMY_RESOLVE` — ejecutar intención enemiga.
-6. `TURN_END` — actualizar estados y preparar el siguiente turno.
-7. `VICTORY` — combate ganado.
-8. `DEFEAT` — combate perdido.
+Para el primer combate, priorizar animaciones breves:
+- Ataque: anticipación, desplazamiento, impacto y retorno.
+- Daño: retroceso, pequeña sacudida y destello.
+- Idle: movimiento mínimo.
+- Defensa y curación: efectos reutilizables.
 
-Cada transición debe validar que las acciones permitidas correspondan al estado actual.
+Usar transformaciones programadas mientras alcancen. Introducir AnimationMixer, esqueletos, clips o morph targets solo cuando haya un modelo que realmente los necesite.
 
-## 7. Aleatoriedad y reproducibilidad
+## 6. Arquitectura de escenas
 
-El prototipo debe permitir registrar la secuencia o semilla aleatoria utilizada durante una prueba. Esto facilita reproducir un resultado inesperado y comparar cambios de balance.
+Separar escenas o módulos para:
+- Menú y navegación.
+- Selección de criatura.
+- Combate.
+- Escenario de prueba.
+- Exploración 3D futura.
+- Herramientas de desarrollo.
 
-La interfaz no debe poder modificar el estado interno de un combate directamente. Debe enviar acciones, por ejemplo:
-- Iniciar giro.
-- Detener rodillo 0.
-- Detener rodillo 1.
-- Detener rodillo 2.
-- Confirmar repetición, si existe.
+La escena de combate puede utilizar una cámara fija de tres cuartos. La cámara de exploración se definirá con un blockout 3D independiente.
 
-La lógica devuelve el nuevo estado y los efectos que deben mostrarse.
+## 7. Estructura de assets
 
-## 8. Animación y sincronización
+Propuesta:
 
-- La lógica registra el resultado cuando se pulsa detener.
-- La animación termina mostrando exactamente ese resultado.
-- Los efectos visuales se disparan por eventos de resolución.
-- Un efecto no debe cambiar vida ni aplicar daño por su cuenta.
-- Saltar o acelerar una animación no debe alterar el resultado del turno.
+```
+public/
+  assets/
+    characters/
+      playable/
+        spaghetti/
+          spaghetti-master.glb
+          metadata.json
+      enemies/
+        tomato-soldier/
+      bosses/
+        king-meatball/
+    world/
+      regions/
+      buildings/
+      props/
+    materials/
+    effects/
+    ui/
+  model-studio/
+```
+
+Los archivos fuente y los backups del Model Studio se conservan por separado de los modelos exportados para el runtime.
+
+## 8. Rendimiento
+
+- Mantener geometría y materiales moderados.
+- Reutilizar materiales cuando sea apropiado.
+- Evitar luces y sombras costosas en cada objeto.
+- Cargar únicamente los modelos necesarios para la escena.
+- Evitar generar mallas nuevas por frame.
+- Disponer geometrías, materiales y texturas al descargar escenas.
+- Probar en navegador de escritorio y hardware integrado.
+
+La optimización se ajustará después de tener dos modelos reales y una escena de combate.
 
 ## 9. Persistencia
 
-El prototipo de combate puede funcionar completamente en memoria.
+El primer prototipo puede guardar preferencias y progreso local. No construir cuentas, multijugador, backend ni sincronización en nube sin una necesidad validada.
 
-En el MVP, si se necesita guardar:
-- Configuración.
-- Preferencias de sonido y velocidad.
-- Récords o progreso local mínimo.
-
-No construir backend, cuentas ni sincronización en la nube sin una necesidad validada.
+El Model Studio guarda iteraciones en el navegador y permite exportar backup JSON. El GLB exportado se incorpora al repositorio como archivo de producción cuando la versión sea aprobada.
 
 ## 10. Pruebas técnicas
 
-Pruebas mínimas:
-- Cada símbolo produce su efecto correcto.
-- Un triple se detecta solo cuando los tres símbolos coinciden.
-- Un resultado mixto resuelve todos sus efectos.
-- El enemigo no actúa antes de que termine la resolución del jugador.
-- No se puede detener un rodillo dos veces.
-- La victoria o derrota bloquea nuevas acciones.
-- Acelerar una animación no cambia el estado.
-- La misma secuencia de prueba reproduce el mismo resultado.
+Antes de ampliar el roster:
+- Cargar Spaghetti.glb sin errores.
+- Cargar SoldadoTomate.glb sin errores.
+- Comparar escala, pivote y orientación.
+- Mostrar ambos modelos en la cámara de combate.
+- Reproducir ataque y daño mediante movimientos cortos.
+- Verificar rendimiento y memoria.
+- Comprobar que las reglas de rodillos no dependen del renderer.
+- Confirmar despliegue en GitHub Pages.
 
-## 11. Organización sugerida
+## 11. Qué no construir todavía
 
-La estructura final dependerá del motor, pero se recomienda separar:
-- `battle/` — reglas y estado.
-- `data/creatures/` — fichas de criaturas.
-- `data/enemies/` — fichas y patrones.
-- `data/symbols/` — efectos de símbolos.
-- `data/upgrades/` — mejoras.
-- `scenes/` o `screens/` — pantallas.
-- `ui/` — HUD y controles.
-- `assets/characters/` — sprites.
-- `assets/enemies/` — enemigos.
-- `assets/reels/` — marcos y símbolos.
-- `assets/backgrounds/` — escenarios.
-- `assets/audio/` — música y efectos.
-- `tests/` — pruebas de reglas y balance.
+- Backend, cuentas o multijugador.
+- Mundo abierto de gran tamaño.
+- Rigging avanzado para todos los personajes.
+- Simulación física compleja.
+- Destructibilidad.
+- Editor de niveles completo.
+- Generación 3D por IA como dependencia obligatoria.
 
-## 12. Lo que no se debe construir todavía
-
-- Backend.
-- Multijugador.
-- Inventario online.
-- Mercado.
-- Servidor de partidas.
-- Sincronización de progreso.
-- Herramientas de administración de contenido.
-- Un editor de criaturas dentro del juego.
-
-## 13. Exploración futura
-
-La arquitectura del prototipo de combate no necesita incluir movimiento ni mapas. Si se desarrolla la exploración en una etapa posterior, mantener las zonas recorribles separadas de la lógica de combate y describir sus conexiones mediante datos: identificador de zona, salidas, destino, requisitos y punto de retorno. La propuesta de navegación está en [Exploración y estructura del mundo](26-exploration-and-world-traversal.md).
-
-## 14. Criterio de decisión técnica
-
-La arquitectura es suficiente cuando permite agregar un símbolo, una criatura o un enemigo editando datos y reglas acotadas, sin tener que duplicar la escena completa.
+El primer objetivo sigue siendo un combate 3D manual por turnos que funcione con dos personajes bien construidos.
