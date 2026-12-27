@@ -1,6 +1,6 @@
 # 33. Generación de imágenes experimental — Pollinations Free Classic
 
-**Estado:** integración experimental en Asset Studio; pendiente de publicación  
+**Estado:** integración de código publicada en Pages; disponibilidad del proveedor no garantizada  
 **Versión:** 0.1  
 **Fecha:** 27 de diciembre de 2026  
 **Objetivo:** permitir generar conceptos visuales desde el navegador con un servicio gratuito opcional, sin almacenar claves ni añadir backend
@@ -25,6 +25,18 @@ Referencias del proveedor:
 - [Quick start oficial de Pollinations](https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/docs/quick-start.md)
 - [Términos de Pollinations](https://pollinations.ai/terms)
 - [Ayuda y límites de uso](https://enter.pollinations.ai/help)
+
+## 1.1. Advertencia de disponibilidad y contradicción documental
+
+La disponibilidad de esta ruta no debe tratarse como garantizada. La documentación oficial actual mantiene una sección Free API Classic sin clave y continúa describiendo la ruta `image.pollinations.ai/prompt`, el límite de una imagen cada 45 segundos por IP y el modelo Sana. Sin embargo, en el issue oficial #17776 un comentario del mantenedor indicó que el hostname Classic reportado por el usuario era un endpoint antiguo/retirado y que la ruta nueva `gen.pollinations.ai/image/{prompt}` requiere clave. La documentación actual del nuevo endpoint también especifica que, sin clave, solo devuelve una URL exacta que ya está en caché; una generación nueva requiere autorización.
+
+Fuentes oficiales consultadas el 27 de diciembre de 2026:
+- [Quick Start actual — Pollinations](https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/docs/quick-start.md) (todavía enumera Classic sin clave).
+- [Skill REST API — Pollinations](https://github.com/pollinations/pollinations/blob/main/.claude/skills/pollinations-api/SKILL.md) (distingue Classic de las generaciones nuevas en `gen.pollinations.ai`).
+- [Issue #17776 — comentario del mantenedor](https://github.com/pollinations/pollinations/issues/17776) (advierte que el hostname Classic era antiguo/retirado).
+- [Image Generation actual](https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/docs/image-generation.md) (la ruta nueva necesita clave para generar imágenes nuevas; sin clave solo responde desde caché).
+
+Por esa contradicción, el Studio conserva el botón únicamente como **best effort experimental**. No se afirma que esté activo para todas las IPs ni que vaya a permanecer disponible. Si devuelve 401, 403, 404, 410, 402, 429, 503, CORS o una respuesta que no sea imagen, se debe usar el Prompt Builder y la importación manual. No agregar proxies, rotación de IPs ni claves compartidas.
 
 ## 2. Flujo dentro de Asset Studio
 
