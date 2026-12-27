@@ -80,6 +80,8 @@
   let spriteFactoryBatchCount = 4;
   let spriteFactoryReferenceAssetId = "";
   let spriteFactoryRunwareApiKey = ""; // Solo memoria de esta pestaña.
+  let spriteFactoryNvidiaApiKey = ""; // Solo memoria de esta pestaña.
+  let spriteFactoryPollinationsLastRequestAt = 0;
   let spriteFactoryBatch = null;
   let spriteFactoryBatchPaused = false;
   let spriteFactoryBatchCancelled = false;
@@ -926,12 +928,14 @@
     aihorde:{name:"AI Horde",note:"Gratis y sin cuenta. Workers voluntarios; puede tener colas muy largas.",kind:"free"},
     pollinations:{name:"Pollinations Classic",note:"Endpoint antiguo sin clave, experimental y sujeto a límites/caídas.",kind:"legacy"},
     cloudflare:{name:"Cloudflare Workers AI",note:"10.000 Neurons diarios en el plan Free; requiere cuenta, Account ID y token.",kind:"daily"},
-    runware:{name:"Runware · FLUX 3 Image Klein",note:"Referencia visual y hasta 20 resultados por llamada. Crédito promocional inicial limitado; después es pago.",kind:"trial"}
+    runware:{name:"Runware · FLUX 3 Image Klein",note:"Referencia visual y hasta 20 resultados por llamada. Crédito promocional inicial limitado; después es pago.",kind:"trial"},
+    nvidia:{name:"NVIDIA NIM · FLUX 3 Image Klein",note:"API Preview para desarrollo y pruebas; requiere clave y puede tener límites/indisponibilidad por cuenta.",kind:"prototype"}
   };
   function spriteFactoryProviderConfigured(provider) {
     if(provider==="aihorde"||provider==="pollinations")return true;
     if(provider==="cloudflare")return !!(spriteFactoryCloudflareAccount.trim()&&spriteFactoryCloudflareToken.trim());
     if(provider==="runware")return !!spriteFactoryRunwareApiKey.trim();
+    if(provider==="nvidia")return !!spriteFactoryNvidiaApiKey.trim();
     return false;
   }
   function spriteFactoryProviderLabel(provider) {
@@ -992,7 +996,8 @@
     const running=batch.jobs.filter(j=>j.status==="running").length;
     const failed=batch.jobs.filter(j=>["failed","blocked","cancelled"].includes(j.status)).length;
     const done=batch.jobs.filter(j=>j.status==="done").length;
-    const percent=expected?Math.min(100,Math.round(saved/expected*100)):0;
+    const reported=batch.jobs.reduce((sum,j)=>sum+Math.max(j.completed||0,j.remoteFinished||0),0);
+    const percent=expected?Math.min(100,Math.round(reported/expected*100)):0;
     const state=batch.cancelled?"Cancelado":spriteFactoryBatchPaused?"Pausado (terminan los trabajos activos)":failed&&!running&&!inQueue?"Terminado con errores":done===batch.jobs.length?"Completado":running?"En producción":"En cola";
     const buttons='<div class="heading-actions">'+
       (spriteFactoryBatchPaused&&!batch.cancelled?btn("factory-resume-batch","▶ Reanudar","small primary"):btn("factory-pause-batch","Ⅱ Pausar nuevos trabajos","small"))+
@@ -1010,7 +1015,8 @@
       const waiting=job.waiting?" · "+job.waiting+" esperando":"";
       const error=job.error?'<small class="batch-error">'+esc(job.error)+'</small>':"";
       const ref=job.referenceAssetId?" · referencia visual":"";
-      return '<article class="batch-job '+esc(job.status)+'"><div class="batch-job-top"><div><strong>'+esc(spriteFactoryProviderLabel(job.provider))+'</strong><small>'+esc((SPRITE_FACTORY_STYLES.find(s=>s.key===job.styleKey)||{}).name||job.styleKey)+' · '+job.count+' imágenes'+ref+'</small></div><span class="batch-status '+esc(job.status)+'">'+esc(statusLabels[job.status]||job.status)+'</span></div><div class="batch-progress-track"><span style="width:'+progress+'%"></span></div><div class="batch-job-bottom"><small>'+esc(statusText)+esc(queue)+esc(eta)+esc(workers)+esc(phase)+esc(waiting)+'</small><small>'+Math.max(job.completed||0,job.remoteFinished||0)+'/'+job.count+' · '+esc(spriteFactoryJobElapsed(job))+'</small></div>'+error+'</article>';
+      const ttl=job.provider==="aihorde"&&job.ttlRemainingSeconds!=null?" · vence en "+spriteFactoryFormatSeconds(job.ttlRemainingSeconds):"";
+      return '<article class="batch-job '+esc(job.status)+'"><div class="batch-job-top"><div><strong>'+esc(spriteFactoryProviderLabel(job.provider))+'</strong><small>'+esc((SPRITE_FACTORY_STYLES.find(s=>s.key===job.styleKey)||{}).name||job.styleKey)+' · '+job.count+' imágenes'+ref+'</small></div><span class="batch-status '+esc(job.status)+'">'+esc(statusLabels[job.status]||job.status)+'</span></div><div class="batch-progress-track"><span style="width:'+progress+'%"></span></div><div class="batch-job-bottom"><small>'+esc(statusText)+esc(queue)+esc(eta)+esc(workers)+esc(phase)+esc(waiting)+esc(ttl)+'</small><small>'+Math.max(job.completed||0,job.remoteFinished||0)+'/'+job.count+' · '+esc(spriteFactoryJobElapsed(job))+'</small></div>'+error+'</article>';
     }).join("");
     return '<div class="batch-monitor-summary"><div><strong>'+saved+' / '+expected+'</strong><small>imágenes guardadas</small></div><div><strong>'+inQueue+'</strong><small>lotes en espera</small></div><div><strong>'+running+'</strong><small>motores procesando</small></div><div><strong>'+failed+'</strong><small>lotes con error</small></div></div>'+
       '<div class="batch-main-progress"><div><strong>'+esc(state)+'</strong><span>'+percent+'% · '+remote+' resultados reportados por proveedores</span></div><div class="batch-progress-track"><span style="width:'+percent+'%"></span></div></div>'+
