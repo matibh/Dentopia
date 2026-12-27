@@ -1689,7 +1689,7 @@
   }
   async function createSpaghettiDraft() {
     const existing=characters.find(c=>c.name.toLowerCase()==="spaghetti");
-    if(existing){spriteFactoryCharacterId=existing.id;selectedCharacterId=existing.id;render();toast("Ya existe la ficha de Spaghetti; la seleccioné.");return;}
+    if(existing){spriteFactoryCharacterId=existing.id;selectedCharacterId=existing.id;spriteFactoryReferenceAssetId=existing.masterAssetId||"";render();toast("Ya existe la ficha de Spaghetti; la seleccioné.");return;}
     const palette=palettes.find(p=>p.id==="spaghetti-golden-study-v01");
     const character={
       id:await uniqueCharacterId("Spaghetti"),name:SPAGHETTI_DOC_PRESET.name,species:SPAGHETTI_DOC_PRESET.species,kind:"creature",
@@ -1703,7 +1703,7 @@
       createdAt:now(),updatedAt:now(),version:1
     };
     await storeRequest("characters","put",character);await refreshData();
-    spriteFactoryCharacterId=character.id;selectedCharacterId=character.id;
+    spriteFactoryCharacterId=character.id;selectedCharacterId=character.id;spriteFactoryReferenceAssetId="";
     toast("Ficha Draft de Spaghetti creada en Character Workshop.");
     navigate("characters");
   }
@@ -1714,6 +1714,7 @@
     if(asset.characterId&&asset.characterId!==character.id){toast("Este concepto fue generado para otro personaje. No lo vincules a una identidad distinta.",true);return;}
     if(kind==="master"){
       character.masterAssetId=asset.id;
+      spriteFactoryReferenceAssetId=asset.id;
       if(character.status==="approved"){character.status="revision";delete character.approvedAt;}
       character.updatedAt=now();character.version=(character.version||1)+1;
       asset.tags=[...new Set([...(asset.tags||[]),"character-master-candidate",character.id])];
@@ -1923,8 +1924,11 @@
       const asset=frames[index],img=loaded[index];
       const x=index*cellW+Math.floor((cellW-img.width)/2),y=cellH-img.height;
       ctx.drawImage(img,x,y,img.width,img.height);
-      manifest.push({index,assetId:asset.id,name:asset.title,x,y,width:img.width,height:img.height,cellX:index*cellW,cellY:0,cellWidth:cellW,cellHeight:cellH,pose:asset.poseKey||null,style:asset.styleKey||null,provider:asset.providerKey||null});
-      files.push({name:"individual/"+String(index+1).padStart(2,"0")+"-"+slug(asset.title)+".png",data:new Uint8Array(await asset.image.arrayBuffer())});
+      const mime=(asset.image.type||"").toLowerCase();
+      const imageExt=mime.includes("webp")?"webp":(mime.includes("jpeg")||mime.includes("jpg"))?"jpg":"png";
+      const imageFile="individual/"+String(index+1).padStart(2,"0")+"-"+slug(asset.title)+"."+imageExt;
+      manifest.push({index,assetId:asset.id,name:asset.title,imageFile,x,y,width:img.width,height:img.height,cellX:index*cellW,cellY:0,cellWidth:cellW,cellHeight:cellH,pose:asset.poseKey||null,style:asset.styleKey||null,provider:asset.providerKey||null});
+      files.push({name:imageFile,data:new Uint8Array(await asset.image.arrayBuffer())});
     }
     const sheetBlob=await canvasBlob(canvas);
     files.unshift({name:"spritesheet.png",data:new Uint8Array(await sheetBlob.arrayBuffer())});
