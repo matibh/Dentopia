@@ -11,7 +11,7 @@ La aplicación está publicada en GitHub Pages:
 
 También puede abrirse localmente sirviendo esta carpeta con cualquier servidor estático.
 
-## Qué incluye el MVP 0.3
+## Qué incluye el MVP 0.4
 
 - **Sprite Factory**: generación y comparación de sprites 2D en ocho direcciones visuales; preset Spaghetti integrado con documentos 35–42; selectores independientes para las tres siluetas, tres rostros, tres materiales y tres paletas candidatas; selección de pose, proveedor y modelo; historial con metadatos y conexión con Character Workshop / Pixel Editor.
 - Proveedores experimentales: AI Horde (sin cuenta, cola voluntaria), Pollinations Classic (sin clave, best effort) y Cloudflare Workers AI (token personal en memoria de pestaña; cuota gratuita diaria sujeta a límites).
@@ -47,9 +47,11 @@ La generación envía el prompt y el brief al proveedor elegido. AI Horde utiliz
 
 ## Límites conocidos de MVP 0.3
 
-- Los proveedores integrados generan desde texto: todavía no se adjunta automáticamente la Master Reference como imagen de referencia.
+- **Referencia real:** solo Runware recibe la imagen maestra como `inputs.referenceImages` en esta versión. AI Horde, Cloudflare y Pollinations trabajan desde texto; el endpoint Preview de NVIDIA solo permite imágenes de ejemplo predefinidas, no el archivo del usuario.
+- Los trabajos activos necesitan que la pestaña permanezca abierta para consultar y almacenar resultados. El estado del lote se conserva localmente; al reabrir, las solicitudes asíncronas de AI Horde pueden retomarse por ID. Las llamadas síncronas interrumpidas deben reintentarse.
+- La galería de Sprite Factory muestra todos los resultados guardados con la etiqueta `sprite-factory`; un lote grande puede consumir memoria del navegador al mostrar miniaturas.
 - No se garantiza transparencia real en las salidas de IA; comprobar y limpiar el fondo en Pixel Editor.
-- AI Horde puede ser lento, tener pocos workers o no tener disponible un modelo determinado; Pollinations Classic puede cambiar o fallar.
+- AI Horde puede ser lento, tener pocos workers o no tener disponible un modelo determinado. Las solicitudes sin worker asignado tienen una vida normal de cola aproximada de 20 minutos; se cancelan preventivamente cuando la ETA supera la vigencia restante, porque consultar su estado no renueva la vida de la solicitud. Pollinations Classic puede cambiar o fallar.
 - Cloudflare Workers AI es opcional, requiere cuenta y token propio, y la cuota gratuita puede agotarse diariamente. El token solo vive en memoria mientras la pestaña está abierta.
 - Los estilos distintos de Pixel Art moderno son estudios experimentales y no cambian la dirección artística oficial del juego.
 
