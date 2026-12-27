@@ -1,6 +1,6 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 2.7  
+**Versión documental:** 2.8  
 **Última actualización:** 2026-12-27
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
@@ -72,6 +72,7 @@ La dirección actual es un videojuego 3D estilizado. El primer objetivo de produ
 - [46 — Producción 3D de Spaghetti](46-spaghetti-3d-character-production.md): identidad, variantes y criterios de aprobación.
 - [47 — Variante D: Nido de hebras](47-spaghetti-variant-d-noodle-nest.md): nueva anatomía de fideos y rostro de caricatura 3D, conservando A/B/C.
 - [48 — Variante E: Enroscado en tenedor](48-spaghetti-variant-e-fork-twirl.md): Spaghetti enrollado alrededor de las púas de un tenedor, como al preparar un bocado.
+- [49 — Variante F: Modelo A + tenedor vertical](49-spaghetti-variant-f-upright-fork.md): conserva el cuerpo A y añade un tenedor vertical, con el mango arriba y las púas hacia abajo.
 
 **Abrir [DENTOPIA 3D Model Studio](https://matibh.github.io/Dentopia/model-studio/)** · [código](../../public/model-studio/) · [guía](../../public/model-studio/README.md).
 
