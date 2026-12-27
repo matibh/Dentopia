@@ -43,6 +43,10 @@ export default {
         (host === "spriteai.io" || host.endsWith(".spriteai.io") || host === "spritefusion.com" || host.endsWith(".spritefusion.com"));
       if (!trusted) return json({ error: "Media host not allowed." }, 403, origin);
       const upstream = await fetch(target.toString(), { method: "GET", redirect: "follow" });
+      const finalUrl = new URL(upstream.url || target.toString());
+      const finalHost = finalUrl.hostname.toLowerCase();
+      const finalTrusted = finalUrl.protocol === "https:" && (finalHost === "spriteai.io" || finalHost.endsWith(".spriteai.io") || finalHost === "spritefusion.com" || finalHost.endsWith(".spritefusion.com"));
+      if (!finalTrusted) return json({ error: "Media redirect host not allowed." }, 403, origin);
       if (!upstream.ok) return json({ error: "Media download failed.", status: upstream.status }, upstream.status, origin);
       const headers = new Headers(upstream.headers);
       for (const [key, value] of Object.entries(corsHeaders(origin))) headers.set(key, value);
