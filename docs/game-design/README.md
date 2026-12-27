@@ -1,6 +1,6 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 2.0  
+**Versión documental:** 2.1  
 **Última actualización:** 2026-12-27
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
@@ -60,6 +60,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 39 | [Spaghetti — Material y superficie](39-spaghetti-material-surface.md) | Acabados posibles de la pasta, reglas de pixel clusters, luz y sombra, consistencia entre poses y prueba comparativa |
 | 40 | [Spaghetti — Estudio de paleta cromática](40-spaghetti-color-palette.md) | Paletas candidatas, funciones de color, contraste frente al Soldado Tomate y pruebas de validación en combate |
 | 41 | [Spaghetti — Especificación maestra de referencia visual](41-spaghetti-master-visual-reference.md) | Reglas unificadas para la primera referencia neutral, pose de ataque, comparación y aprobación sin convertir propuestas en canon |
+| 42 | [Spaghetti — Plan de producción de la primera referencia](42-spaghetti-reference-production-plan.md) | Procedimiento de variantes, nomenclatura, exportación, comparación, revisión y aprobación en Asset Studio |
 
 ## Documentación histórica
 
