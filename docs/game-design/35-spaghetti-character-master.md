@@ -228,6 +228,7 @@ No ampliar el roster ni producir variantes cosméticas antes de terminar esta pr
 
 ## 11. Relación con otros documentos
 
+- [Estudio de silueta de Spaghetti](36-spaghetti-silhouette-study.md) — tres alternativas comparadas; ninguna está aprobada todavía.
 - [Biblia de especies y criaturas](20-species-and-creature-bible.md) — propuesta original de Spaghetti y reglas generales de criaturas.
 - [Dirección artística](07-art-direction.md) — lenguaje visual del juego.
 - [Character Workshop](34-character-workshop-production.md) — campos, poses, referencias y aprobación.
