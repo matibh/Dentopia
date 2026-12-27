@@ -22,3 +22,8 @@
 .generator-preview-copy strong{font-size:11px;line-height:1.45}
 .generator-preview-copy small{font-size:9px;color:var(--muted)}
 @media(max-width:620px){.generator-controls{grid-template-columns:1fr}.generator-controls .btn{width:100%}.generator-preview{grid-template-columns:1fr}.generator-preview img{max-height:230px}}
+
+.pixel-processor{margin-top:18px;padding:13px;border:1px solid #46513a;background:#20261b;border-radius:10px}
+.pixel-processor .tool-group-title{color:var(--lime);margin-bottom:8px}
+.pixel-processor .small-text{line-height:1.5;margin:0 0 12px}
+.pixel-processor .helper{margin-top:8px;line-height:1.55}
