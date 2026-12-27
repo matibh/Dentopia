@@ -171,6 +171,10 @@ function updateStageStatus() {
   $("stageStatus").textContent = labels[status] || "CONCEPT";
   $("stageStatus").className = "status-pill" + (status === "approved" ? " approved-pill" : status === "candidate" ? " candidate-pill" : "");
   $("viewportLabel").textContent = VARIANTS[state.activeVariant].label;
+  const poseCaption = $("viewportPoseCaption");
+  if (poseCaption) poseCaption.textContent = state.activeVariant === "fork-twirl"
+    ? "Tenedor integrado · Sin animación · Vista de tres cuartos"
+    : "Sin accesorios · Sin animación · Vista de tres cuartos";
   $("selectCandidateBtn").textContent = status === "candidate" ? "✓ Candidata seleccionada" : "Marcar como candidata";
   const checks = state.checklists[state.activeVariant] || [];
   const savedVersionMatchesDraft = JSON.stringify(currentEntry()?.params || {}) === JSON.stringify(activeParams);
