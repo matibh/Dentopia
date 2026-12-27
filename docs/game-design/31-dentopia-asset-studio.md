@@ -477,3 +477,7 @@ El Studio demuestra su valor cuando:
 - [Planos de pantalla — Tierras de Trigo](28-wheatlands-screen-layouts.md)
 - [Primera región explorable](27-first-playable-region-wheatlands.md)
 - [Arquitectura técnica](12-technical-design.md)
+- [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md)
+
+
+La primera implementación funcional, su ubicación en el repositorio, funciones verificadas y limitaciones actuales están registradas en [Implementación MVP 0.1](32-asset-studio-implementation-mvp-0.1.md).
