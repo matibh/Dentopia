@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 2.0  
+**Versión:** 2.1  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -67,6 +67,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-036 | Pixel Art Processor | IMPLEMENTADO Y PUBLICADO | Agregar al Pixel Editor una conversión local que reduzca dimensiones con vecino más cercano y cuantice los colores al valor más cercano de una paleta DENTOPIA, conservando transparencia y permitiendo deshacer/restaurar dimensiones. La conversión es un punto de partida, no aprobación de arte final. |
 | P-037 | Character Workshop | IMPLEMENTADO Y PUBLICADO | Crear fichas maestras separadas de los PNG, con identidad, silueta, proporciones, materiales, rasgos innegociables, paleta, referencia principal, checklist y cuatro poses base mínimas. Vincular los briefs de poses al personaje y exigir que la referencia maestra esté aprobada antes de aprobar la identidad. Exportar JSON, hoja visual y Character Pack ZIP. Ver [Character Workshop](34-character-workshop-production.md). |
 | P-038 | Ficha maestra de Spaghetti | DOCUMENTADA — DRAFT | Registrar en una ficha única los acuerdos generales, propuestas visuales heredadas, restricciones de consistencia y decisiones pendientes de Spaghetti. No aprobar una silueta ni convertir propuestas en canon sin revisión explícita. Ver [Spaghetti — Ficha maestra de identidad](35-spaghetti-character-master.md). |
+| P-039 | Silueta de Spaghetti | EN ESTUDIO | Comparar tres propuestas: nudo vertical, haz suelto y espiral enrollada. Recomendar probar primero el nudo vertical por legibilidad y facilidad de producción, sin aprobarlo hasta revisar una prueba monocromática. Ver [Estudio de silueta de Spaghetti](36-spaghetti-silhouette-study.md). |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -218,3 +219,9 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se mantienen pendientes la silueta definitiva, anatomía, cara, material, paleta, escala y resolución.
 - Se prioriza una referencia neutral y una pose de ataque; el resto de las poses no bloquea el primer combate.
 - La ficha permanece en Draft hasta que exista una referencia visual revisada y aprobada.
+
+
+### 2026-12-27 — Estudio de silueta de Spaghetti
+- Se comparan tres alternativas conceptuales: nudo vertical, haz suelto y espiral enrollada.
+- Se recomienda probar primero el nudo vertical por su lectura a tamaño pequeño, diferenciación frente a Fusilli y facilidad de producción.
+- Ninguna alternativa se aprueba como diseño definitivo. La selección queda pendiente de una prueba monocromática.
