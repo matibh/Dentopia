@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 0.9  
+**Versión:** 1.0  
 **Última actualización:** 2026-12-26
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -57,6 +57,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | P-026 | Elenco de NPCs | PROPUESTA | Mantener un elenco inicial acotado de 6 a 8 NPCs recurrentes para la primera expansión; no más de dos NPCs interactivos en la primera ruta del MVP. El presentador de la Arena es suficiente para introducir el torneo. Ver Personajes secundarios y NPCs. |
 | P-027 | Misiones y encargos | PROPUESTA | Separar el objetivo principal de la aventura de los encargos opcionales. Para la primera implementación futura, probar una misión opcional activa a la vez; no incluir misiones, inventario ni economía persistente en el MVP. Ver Sistema de misiones y encargos. |
 | P-028 | Exploración del mundo | PROPUESTA | Organizar Dentopia con Ciudad del Caldero como centro y regiones conectadas por rutas; usar zonas 2D compactas y transiciones en vez de un mundo abierto continuo. Probar primero una única región exterior y mantener la exploración fuera del MVP. Ver Exploración y estructura del mundo. |
+| P-029 | Primera región explorable | PROPUESTA | Probar primero una excursión compacta desde Ciudad del Caldero hacia las Tierras de Trigo: Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento. Usar a Bruno Trigal, una misión breve, un encuentro visible y un atajo como cambio del mundo. Esta expansión queda después de validar el combate del MVP. Ver Primera región explorable: Tierras de Trigo. |
 
 ## 4. Decisiones técnicas pendientes
 
@@ -73,7 +74,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 | ID | Tema | Estado | Pregunta |
 |---|---|---|---|
 | V-001 | Timing | VALIDAR | ¿La detención se basa en precisión visual, estrategia o una combinación? |
-| V-002 | Temporizador | VALIDAR | ¿Cuatro segundos generan tensión sin apurar demasiado? |
+| V-002 | Temporizador | VALIDAR | ¿Cuatro segundos ofrecen suficiente tiempo para elegir? |
 | V-003 | Repetición | VALIDAR | ¿La repetición agrega decisiones o elimina demasiado el riesgo? |
 | V-004 | Probabilidades | VALIDAR | ¿Qué distribución produce resultados interesantes sin combos demasiado frecuentes? |
 | V-005 | Símbolos mixtos | VALIDAR | ¿Cada símbolo debe ejecutar su efecto de forma independiente? |
@@ -101,6 +102,7 @@ Este documento separa las decisiones confirmadas de las propuestas que todavía 
 15. ¿La Ciudad del Caldero es neutral, capital o sede de una autoridad regional?
 16. ¿Una misión opcional activa a la vez alcanza para la primera versión del sistema?
 17. ¿La cámara superior y las zonas 2D compactas son la mejor solución para recorrer Dentopia?
+18. ¿Las Tierras de Trigo son la mejor primera región exterior para validar la exploración?
 
 ## 7. Cambios respecto al prototipo previo
 
@@ -139,14 +141,12 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se propone un atlas de pueblos, talleres, fortalezas y puntos de interés; la Arena del Gran Caldero queda como escenario reutilizable del primer recorrido.
 - Se diseña un primer elenco de NPCs con funciones de comercio, oficio, exploración, guardia, conocimiento y presentación del campeonato; se limita su presencia en el MVP para no ampliar el alcance.
 
-### 2026-12-26 — Misiones y encargos
+### 2026-12-26 — Misiones y exploración
 - Se define una separación entre objetivos principales del recorrido y encargos locales opcionales.
 - Se proponen misiones breves de combate, recolección, entrega, interacción y descubrimiento.
 - Se propone comenzar con una sola misión opcional activa y sin misiones temporizadas.
-- Se excluye el sistema general de misiones del MVP; el campeonato sigue siendo el objetivo principal directo.
-
-### 2026-12-26 — Exploración y estructura del mundo
-- Se propone una estructura de centro y ramificaciones, con la Ciudad del Caldero como punto de conexión de las regiones.
-- Se propone explorar mediante zonas 2D compactas y transiciones, en vez de construir un mundo abierto continuo.
-- Se separan el mapa general, las zonas explorables y las pantallas de combate.
-- Se recomienda validar primero una sola región exterior antes de producir las cinco.
+- Se propone una estructura de mundo con Ciudad del Caldero como centro y regiones conectadas por rutas.
+- Se recomienda explorar mediante zonas 2D compactas y transiciones, en lugar de construir un mundo abierto continuo.
+- Se define una primera excursión regional propuesta por las Tierras de Trigo, conectando Ciudad del Caldero, Camino de los Molinos, Campos del Viento, Molino Alto y Granero del Viento.
+- Se propone a Bruno Trigal como NPC principal de la excursión y "La pieza del molino" como primer encargo regional de prueba.
+- Se limita la prueba a una criatura regional ya existente, un secreto ambiental y un atajo como recompensa; no se amplía el MVP de combate.
