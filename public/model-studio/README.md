@@ -2,7 +2,7 @@
 
 **Aplicación:** https://matibh.github.io/Dentopia/model-studio/  
 **Ubicación:** `public/model-studio/`  
-**Versión:** 0.3.0
+**Versión:** 0.4.0
 
 ## Para qué sirve
 
@@ -11,8 +11,8 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 ## Funciones incluidas
 
 - Visor 3D interactivo con rotación, zoom, grilla y vista de silueta.
-- Cinco variantes comparables: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada y D — Nido de hebras (conservadas); E — Enroscado en tenedor (nueva construcción independiente).
-- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, separación, tamaño de boca (D/E), rugosidad y colores.
+- Seis variantes comparables: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada y D — Nido de hebras (conservadas); E — Enroscado en tenedor; F — Modelo A + tenedor vertical (reutiliza el cuerpo A y añade un tenedor con mango arriba y púas abajo).
+- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, separación, tamaño de boca (D/E), rugosidad y colores. F conserva la geometría y proporciones base de A; su único elemento nuevo es el tenedor vertical.
 - Guardado local de las variantes y sus versiones.
 - Historial que conserva cada iteración y permite volver a una versión anterior.
 - Comparación lado a lado con cámara e iluminación equivalentes.
@@ -24,18 +24,18 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 ## Cómo trabajar
 
 1. Abrí la aplicación en el mismo navegador y perfil en el que vas a seguir trabajando.
-2. Elegí A, B, C, D o E y revisá la silueta en el visor. D introduce hebras largas y separadas; E muestra el spaghetti enrollado en las púas de un tenedor. Son construcciones independientes y no modifican A/B/C.
+2. Elegí A, B, C, D, E o F y revisá la silueta en el visor. D introduce hebras largas y separadas; E muestra pasta enrollada en el tenedor; F reutiliza exactamente el constructor del cuerpo A y añade un tenedor vertical con el mango hacia arriba y las púas hacia abajo.
 3. Arrastrá el modelo para rotarlo; utilizá la rueda para acercar o alejar.
 4. Cambiá una variable por vez cuando estés comparando una hipótesis visual.
 5. Escribí qué querés probar y usá **Guardar como nueva versión**. Las versiones anteriores se conservan.
-6. Compará A/B/C/D/E y elegí una candidata solo cuando su forma funcione mejor.
+6. Compará A/B/C/D/E/F y elegí una candidata solo cuando su forma funcione mejor.
 7. Exportá GLB para conservar el modelo tridimensional y JSON para respaldar todo el historial.
 
 ## Alcance y límites honestos
 
 - La geometría de esta primera versión se construye de manera procedural con parámetros editables de Three.js. No es un generador de texto-a-3D ni un escultor libre tipo Blender.
 - No requiere API key, backend, cuenta ni servicio pago. El navegador sí necesita conexión para cargar Three.js desde jsDelivr y debe tener WebGL habilitado.
-- Las variantes D y E son conceptos procedurales nuevos: aún no están aprobadas como identidad maestra y pueden necesitar correcciones de proporciones, solapamiento de hebras, expresión facial y lectura del tenedor.
+- Las variantes D, E y F son conceptos de diseño todavía no aprobados. F reutiliza el constructor A y suma únicamente el tenedor como accesorio; aún debe revisarse su posición y legibilidad.
 - Los datos se guardan en el almacenamiento local del navegador. No se sincronizan con GitHub ni con otros dispositivos; exportá backups JSON con frecuencia.
 - Exporta geometría y materiales del modelo como GLB. No incluye rig esquelético ni ciclos de animación en esta primera versión.
 - Una versión marcada Approved es una decisión explícita del usuario; el Studio no certifica automáticamente la calidad del modelo.
@@ -50,7 +50,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 
 ## Próximas mejoras
 
-1. Revisar visualmente D y E: calidad de hebras, rostro, lectura del tenedor y composición.
+1. Revisar visualmente D, E y F: calidad de hebras, rostro, posición del tenedor y lectura de las púas hacia abajo.
 2. Incorporar importación de GLB para revisar o continuar modelos externos.
 3. Construir el modelo del Soldado Tomate con la misma guía visual.
 4. Agregar componentes reutilizables, materiales y presets para las demás criaturas.
