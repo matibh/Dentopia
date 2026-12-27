@@ -1,4 +1,4 @@
-/* DENTOPIA Asset Studio — local-first MVP 0.2 */
+/* DENTOPIA Asset Studio — local-first MVP 0.3 */
 (() => {
   "use strict";
 
@@ -65,6 +65,10 @@
   let spriteFactoryStyleId = "modern-pixel";
   let spriteFactoryProvider = "aihorde";
   let spriteFactoryPose = "neutral";
+  let spriteFactorySilhouette = "vertical-knot";
+  let spriteFactoryFace = "expressive";
+  let spriteFactoryMaterial = "cooked-satin";
+  let spriteFactoryPaletteId = "spaghetti-golden-study-v01";
   let spriteFactorySize = "512x512";
   let spriteFactoryExtra = "";
   let spriteFactoryStatus = "Listo para probar. La salida siempre se guarda como Concept.";
@@ -191,6 +195,19 @@
           {name:"Face Ink",hex:"#38251F"}
         ]
       });
+    }
+    const spaghettiPaletteCandidates = [
+      {id:"spaghetti-cream-study-v01",name:"Spaghetti · Crema provisional",colors:[
+        {name:"Pasta Highlight",hex:"#FFF4D8"},{name:"Pasta Light",hex:"#F2DDAA"},{name:"Pasta Base",hex:"#D8B879"},
+        {name:"Pasta Shadow",hex:"#A98250"},{name:"Deep Shadow",hex:"#654A35"},{name:"Face Ink",hex:"#30231D"}]},
+      {id:"spaghetti-amber-study-v01",name:"Spaghetti · Ámbar provisional",colors:[
+        {name:"Pasta Highlight",hex:"#FFE0A0"},{name:"Pasta Light",hex:"#F4B95F"},{name:"Pasta Base",hex:"#C98235"},
+        {name:"Pasta Shadow",hex:"#8F512A"},{name:"Deep Shadow",hex:"#593323"},{name:"Face Ink",hex:"#2C1E1A"}]}
+    ];
+    for(const candidate of spaghettiPaletteCandidates){
+      if(!existingPalettes.some(p=>p.id===candidate.id)){
+        await storeRequest("palettes","put",{...candidate,region:"global",version:1});
+      }
     }
     const existingAssets = await storeRequest("assets","getAll");
     if (!existingAssets.length) {
@@ -821,25 +838,56 @@
     if(spriteFactoryCharacterId==="__spaghetti_docs__")return SPAGHETTI_DOC_PRESET;
     return characters.find(c=>c.id===spriteFactoryCharacterId)||SPAGHETTI_DOC_PRESET;
   }
+  const SPAGHETTI_SILHOUETTES = {
+    "vertical-knot":{name:"A · Nudo vertical",prompt:"A compact, vertical, slightly asymmetrical living bundle of long pasta strands. The strands cross and gather around one integrated central body. The main volume is taller than wide, no separate head or human torso, few clearly grouped strand ends, short strand-built arms and lower supports. Keep the silhouette like an organized living skein, not a humanoid with noodle hair."},
+    "loose-bundle":{name:"B · Haz suelto",prompt:"A more expressive, loose bundle of long pasta strands with a wider or balanced central mass, a few large strand ends opening in different directions, deliberate asymmetry, and short appendages emerging from the bundle. Avoid dozens of thin loose noodles, visual noise, hair-like bangs or a human torso. Keep a strong compact central mass."},
+    "spiral":{name:"C · Espiral enrollada",prompt:"A dynamic body organized around one broad curved or S-shaped pasta strand flow, with a few connected strands wrapping partially around the central mass. Integrate the face into the body volume and keep appendages simple. It must still read as long pasta creature anatomy, not a decorative coil, fusilli pasta, or a separate spiral shell."}
+  };
+  const SPAGHETTI_FACES = {
+    "expressive":{name:"A · Simple y expresivo",prompt:"Two clearly readable oval eyes with simple pupils directed toward the enemy, plus one small mouth below. Integrate them directly into the upper-front surface of the pasta body. No separate head, no nose, no ears, no teeth and no tongue. It must look embedded in the creature, not like a sticker."},
+    "minimal":{name:"B · Ojos pequeños y rostro mínimo",prompt:"Two small simple eyes and an almost imperceptible tiny mouth. Keep attention on the pasta silhouette and use very few facial pixels/shapes. The eyes must still remain readable at the actual battle scale; do not make them so tiny that they disappear."},
+    "integrated":{name:"C · Rostro entre las hebras",prompt:"Integrate the eyes and small mouth into a natural open area created by crossed pasta strands, without drawing a separate face patch, mask, head or skin area. Keep every strand away from obscuring the eyes and mouth; the expression must remain clear in a small thumbnail."}
+  };
+  const SPAGHETTI_MATERIALS = {
+    "cooked-satin":{name:"A · Pasta cocida satinada",prompt:"Cooked flexible pasta strands with a smooth warm surface and very restrained satin highlights. Rounded strand volumes, a few clean highlight clusters on upper curves, warm contact shadows where strands overlap. Never oily, wet, candy-like, plastic or metallic."},
+    "dry-matte":{name:"B · Pasta seca mate",prompt:"Firm dry uncooked pasta strands with a matte low-reflection finish, subtle value variation and clear firm strand contours. Texture must be very restrained and built from a few deliberate clusters, never pixel noise. Do not resemble wood, cardboard or rigid sticks."},
+    "fresh-soft":{name:"C · Pasta fresca suave",prompt:"Soft fresh pasta strands with smooth compact curves, gentle rounded shadows and barely visible soft highlights. Flexible and alive, but not liquid, dough, putty, rubber or gelatin. Individual grouped strands must remain identifiable."}
+  };
+  function isSpaghettiFactoryCharacter(character) {
+    return character.name==="Spaghetti"||character.species===SPAGHETTI_DOC_PRESET.species;
+  }
+  function spriteFactoryPalette(character) {
+    return palettes.find(p=>p.id===spriteFactoryPaletteId)
+      ||palettes.find(p=>p.id===character.paletteId)
+      ||(isSpaghettiFactoryCharacter(character)?palettes.find(p=>p.id==="spaghetti-golden-study-v01"):palettes.find(p=>p.id===activePaletteId))
+      ||palettes[0];
+  }
   function spriteFactoryPrompt() {
     const character=spriteFactoryCharacter();
     const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
     const pose=SPRITE_FACTORY_POSES[spriteFactoryPose]||SPRITE_FACTORY_POSES.neutral;
-    const palette=palettes.find(p=>p.id===character.paletteId)||palettes.find(p=>p.id==="spaghetti-golden-study-v01")||palettes[0];
+    const spaghetti=isSpaghettiFactoryCharacter(character);
+    const palette=spriteFactoryPalette(character);
     const paletteText=palette&&palette.colors?palette.colors.map(c=>c.name+" "+c.hex).join(", "):(character.palette||[]).map(c=>c[0]+" "+c[1]).join(", ");
+    const silhouette=SPAGHETTI_SILHOUETTES[spriteFactorySilhouette]||SPAGHETTI_SILHOUETTES["vertical-knot"];
+    const face=SPAGHETTI_FACES[spriteFactoryFace]||SPAGHETTI_FACES.expressive;
+    const material=SPAGHETTI_MATERIALS[spriteFactoryMaterial]||SPAGHETTI_MATERIALS["cooked-satin"];
+    const spaghettiAnatomy=spriteFactorySilhouette==="vertical-knot"
+      ? "Relative anatomy guide only (not pixel dimensions): total height 100 imaginary units; upper strand contour 0–15; dominant body mass 15–82; lower supports 82–100. Main mass approximately 68–78 units wide, overall maximum width including strands and arms 90–100. These are proportions to guide shape, not canvas dimensions."
+      : "Keep one unified central mass with short strand-built appendages and lower supports. No human neck, waist, shoulders, long legs, knees or separated human feet. These are anatomy rules, not pixel dimensions.";
     const identity=[
       "Character: "+character.name+". Species: "+(character.species||"Not specified")+". Role: "+(character.role||"Not specified")+".",
       "Identity: "+(character.identity||"Follow the character brief exactly")+".",
-      "Material: "+(character.materials||"Not approved; follow the material study")+".",
-      "Silhouette: "+(character.silhouette||"Not approved; use the current silhouette study only as a proposal")+".",
-      "Anatomy and proportions: "+(character.proportions||"Not approved; keep the anatomy consistent with the design brief")+".",
-      "Face and personality: "+(character.expression||"Keep facial design simple and readable")+".",
+      "Material: "+(spaghetti?material.prompt:(character.materials||"Follow the approved character material"))+".",
+      "Silhouette: "+(spaghetti?silhouette.prompt:(character.silhouette||"Follow the character master reference"))+".",
+      "Anatomy and proportions: "+(character.proportions||"Preserve the character master proportions")+". "+(spaghetti?spaghettiAnatomy:""),
+      "Face and personality: "+(spaghetti?face.prompt:(character.expression||"Keep facial design consistent with the character master"))+".",
       "Signature features: "+(character.signatureFeatures||"Preserve the character identity")+".",
       "Hard rules: "+(character.nonNegotiables||"Do not invent canonical details")+".",
       "Forbidden changes: "+(character.avoid||"No unapproved accessories, clothes, weapons or extra anatomy")+"."
     ].join("\n");
-    const spaghettiGuard=character.name==="Spaghetti"||character.species===SPAGHETTI_DOC_PRESET.species
-      ? "DENTOPIA SPAGHETTI DOCUMENT LOCK (documents 35–42): This playable Spaghetti creature is completely separate from Spaghetti Monster, the gigantic extradimensional final boss. Never depict the monster, its miniature, evolution, relative, fragment or species. Pasta strands form the creature's anatomy; they are not hair on a humanoid body. The vertical-knot silhouette, compact body, integrated oval eyes and small mouth, cooked satin material and golden palette are only candidates under test, not approved canon. No nose, separate human head, clothing, weapon, hat, shoes or decorative accessories unless explicitly approved."
+    const spaghettiGuard=spaghetti
+      ? "DENTOPIA SPAGHETTI DOCUMENT LOCK (documents 35–42): This playable Spaghetti creature is completely separate from Spaghetti Monster, the gigantic extradimensional final boss. Never depict the monster, its miniature, evolution, relative, fragment or species. Pasta strands form the creature's anatomy; they are not hair on a humanoid body. The selected silhouette, face, material and palette are independent test variables, all remain unapproved proposals. Do not blend the three silhouette candidates into one design. No separate human head, nose, ears, clothing, weapon, hat, shoes or decorative accessories."
       : "Use the current Character Workshop fields as the design brief. Do not invent new canonical identity features.";
     const artState=style.key==="modern-pixel"
       ? "This style matches the current DENTOPIA art-direction decision: modern pixel art. Keep crisp pixels, no blur and no antialiasing."
@@ -847,20 +895,28 @@
     const base=[
       "Create ONE single full-body 2D game character sprite, centered and isolated, as a visual production concept for DENTOPIA.",
       identity,spaghettiGuard,
+      spaghetti?"Selected Spaghetti study variables: "+silhouette.name+"; "+face.name+"; "+material.name+". Do not combine unused candidates.":"",
       "Requested pose: "+pose.name+". "+pose.description,
       "Style under test: "+style.name+". "+style.prompt,
       artState,
-      "Palette: "+(palette?palette.name:"Project palette")+": "+paletteText+". Preserve the selected palette where possible; if this style does not support pixel restrictions, preserve the color roles and values.",
-      "Composition: full body visible, consistent front three-quarter view, centered with margin, neutral plain or transparent background, no cast shadow disconnected from the feet.",
+      "Palette: "+(palette?palette.name:"Project palette")+": "+paletteText+". Preserve these color roles and HEX values where possible; for non-pixel styles do not change the chosen color family.",
+      "Composition: full body visible, facing right toward the enemy in a consistent front three-quarter view, centered with margin, transparent background requested, no cast shadow disconnected from the feet.",
       "Output one static image only. NOT a spritesheet, NOT multiple views, NOT a character lineup, NOT a comic panel, NOT a UI mockup.",
       "No text, captions, logos, signatures or watermark. Do not show a second character.",
-      "Maintain the same silhouette and design throughout this single image. Optimize for strong readability at small game-sprite scale."
-    ];
+      "Maintain the selected silhouette and anatomy in this single image. Optimize for strong readability at small game-sprite scale."
+    ].filter(Boolean);
     if(spriteFactoryExtra.trim())base.push("Additional art direction requested by the user: "+spriteFactoryExtra.trim());
     return base.join("\n\n");
   }
+
   function renderSpriteFactory() {
+    if(spriteFactoryCharacterId==="__spaghetti_docs__"){
+      const existingSpaghetti=characters.find(c=>c.name.toLowerCase()==="spaghetti");
+      if(existingSpaghetti)spriteFactoryCharacterId=existingSpaghetti.id;
+    }
     const character=spriteFactoryCharacter();
+    const isSpaghetti=isSpaghettiFactoryCharacter(character);
+    const palette=spriteFactoryPalette(character);
     const spaghettiExists=characters.some(c=>c.name.toLowerCase()==="spaghetti");
     const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
     const providerHelp={
@@ -873,7 +929,18 @@
     const historyHtml=history.length?'<div class="factory-results-grid">'+history.map(a=>{
       const styleName=(SPRITE_FACTORY_STYLES.find(s=>s.key===a.styleKey)||{}).name||a.styleKey||"Estilo";
       const poseName=(SPRITE_FACTORY_POSES[a.poseKey]||{}).name||a.poseKey||"Pose";
-      return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+(a.poseKey==="neutral"?btn("factory-link-master","Usar como Master","small ghost","data-id=\""+esc(a.id)+"\""):btn("factory-link-pose","Vincular pose","small ghost","data-id=\""+esc(a.id)+"\""))+'</div></div></article>';
+      const linkedCharacter=characters.find(c=>c.id===spriteFactoryCharacterId);
+      const canLink=!!linkedCharacter&&(!a.characterId||a.characterId===linkedCharacter.id);
+      const linkAction=canLink
+        ? (a.poseKey==="neutral"?btn("factory-link-master","Usar como Master","small ghost","data-id=\""+esc(a.id)+"\""):btn("factory-link-pose","Vincular pose","small ghost","data-id=\""+esc(a.id)+"\""))
+        : (linkedCharacter?'<small>Creado para otro personaje</small>':btn("factory-create-spaghetti","Crear ficha para vincular","small ghost"));
+      const studyMeta=[
+        (SPAGHETTI_SILHOUETTES[a.silhouetteKey]||{}).name,
+        (SPAGHETTI_FACES[a.faceKey]||{}).name,
+        (SPAGHETTI_MATERIALS[a.materialKey]||{}).name,
+        (palettes.find(p=>p.id===a.paletteKey)||{}).name
+      ].filter(Boolean).join(" · ");
+      return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(studyMeta)+' · '+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+linkAction+'</div></div></article>';
     }).join("")+'</div>':'<div class="empty-state compact"><div class="empty-icon">✦</div><h3>Todavía no hay sprites de prueba</h3><p>Generá una variante por estilo. Todas se guardan como Conceptos para poder compararlas y corregirlas.</p></div>';
     const selectedCharacterId=spriteFactoryCharacterId==="__spaghetti_docs__"?"__spaghetti_docs__":spriteFactoryCharacterId;
     const charactersOptions=['<option value="__spaghetti_docs__" '+(selectedCharacterId==="__spaghetti_docs__"?"selected":"")+'>Spaghetti · preset de documentos 35–42</option>'].concat(characters.filter(c=>c.status!=="archived").map(c=>'<option value="'+esc(c.id)+'" '+(selectedCharacterId===c.id?"selected":"")+'>'+esc(c.name)+' · '+esc(c.species||c.kind||"Character")+'</option>')).join("");
@@ -885,6 +952,14 @@
       : "";
     const styleCards=SPRITE_FACTORY_STYLES.map(s=>'<button type="button" class="factory-style-card '+(s.key===spriteFactoryStyleId?"active":"")+'" data-action="factory-style" data-style="'+esc(s.key)+'"><span class="factory-style-label">'+esc(s.label)+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.desc)+'</small></button>').join("");
     const createDraftButton=!spaghettiExists&&selectedCharacterId==="__spaghetti_docs__"?btn("factory-create-spaghetti","Crear ficha Draft en Character Workshop","small"):"";
+    const studyControls=isSpaghetti
+      ? '<section class="panel"><div class="panel-head"><div><h3>03 · Estudios visuales de Spaghetti</h3><p>Elegí cada variable de los documentos 36–40 por separado. No se aprueban automáticamente.</p></div><span class="pill orange">PROPUESTAS</span></div><div class="panel-body"><div class="form-grid">'+
+        '<div class="form-group"><label class="field-label">Silueta · doc. 36</label><select class="select" id="factory-silhouette">'+Object.entries(SPAGHETTI_SILHOUETTES).map(([key,v])=>'<option value="'+key+'" '+(spriteFactorySilhouette===key?"selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></div>'+
+        '<div class="form-group"><label class="field-label">Rostro · doc. 38</label><select class="select" id="factory-face">'+Object.entries(SPAGHETTI_FACES).map(([key,v])=>'<option value="'+key+'" '+(spriteFactoryFace===key?"selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></div>'+
+        '<div class="form-group"><label class="field-label">Material · doc. 39</label><select class="select" id="factory-material">'+Object.entries(SPAGHETTI_MATERIALS).map(([key,v])=>'<option value="'+key+'" '+(spriteFactoryMaterial===key?"selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select></div>'+
+        '<div class="form-group"><label class="field-label">Paleta · doc. 40</label><select class="select" id="factory-palette">'+palettes.filter(p=>p.id.startsWith("spaghetti-")).map(p=>'<option value="'+esc(p.id)+'" '+(palette&&palette.id===p.id?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></div>'+
+      '</div><div class="notice" style="margin-top:12px">Las opciones A/B/C son estudios independientes. La selección actual se incorpora al prompt y queda guardada en los metadatos de cada sprite. Cambiar una variable no modifica la ficha maestra ni la convierte en canon.</div></div></section>'
+      : '<section class="panel"><div class="panel-head"><div><h3>03 · Identidad del personaje</h3><p>Se usa la ficha de Character Workshop. Los estudios específicos de Spaghetti no se aplican a otros personajes.</p></div></div><div class="panel-body"><div class="notice">Este personaje no usa el preset de Spaghetti. La fábrica respetará su silueta, materiales, proporciones, rostro, paleta y restricciones definidas en Character Workshop.</div></div></section>';
     return pageHeading("SPRITE PRODUCTION / MULTI-STYLE LAB","Sprite Factory","Generá, compará e importá sprites 2D con la identidad, las restricciones y las paletas de DENTOPIA. Probá varios estilos sin convertirlos automáticamente en arte final.",'<span class="pill blue">STYLES · AI · LOCAL</span>')+
       '<div class="factory-layout"><section class="factory-controls">'+
         '<section class="panel"><div class="panel-head"><div><h3>01 · Personaje y documentos</h3><p>La identidad alimenta el prompt de generación.</p></div><span class="pill">DESIGN LOCK</span></div><div class="panel-body">'+
@@ -893,10 +968,11 @@
           '<div class="heading-actions" style="margin-top:12px">'+createDraftButton+btn("go-characters","Abrir Character Workshop","small ghost")+'</div>'+
         '</div></section>'+
         '<section class="panel"><div class="panel-head"><div><h3>02 · Estilos 2D para comparar</h3><p>La dirección oficial sigue siendo pixel art moderno. Los demás son experimentos visuales.</p></div><span class="pill">'+SPRITE_FACTORY_STYLES.length+' estilos</span></div><div class="panel-body"><div class="factory-style-grid">'+styleCards+'</div></div></section>'+
-        '<section class="panel"><div class="panel-head"><div><h3>03 · Generador y salida</h3><p>Elegí proveedor, pose, tamaño y modelo.</p></div><span class="pill orange">CONCEPT ONLY</span></div><div class="panel-body"><div class="form-grid">'+
+        studyControls+
+        '<section class="panel"><div class="panel-head"><div><h3>04 · Generador y salida</h3><p>Elegí proveedor, pose, tamaño y modelo.</p></div><span class="pill orange">CONCEPT ONLY</span></div><div class="panel-body"><div class="form-grid">'+
           '<div class="form-group"><label class="field-label">Proveedor</label><select class="select" id="factory-provider"><option value="aihorde" '+(spriteFactoryProvider==="aihorde"?"selected":"")+'>AI Horde · Gratis, anónimo</option><option value="pollinations" '+(spriteFactoryProvider==="pollinations"?"selected":"")+'>Pollinations Classic · Experimental</option><option value="cloudflare" '+(spriteFactoryProvider==="cloudflare"?"selected":"")+'>Cloudflare Workers AI · Token propio</option></select><small class="small-text">'+esc(providerHelp)+'</small></div>'+
           '<div class="form-group"><label class="field-label">Pose</label><select class="select" id="factory-pose">'+Object.entries(SPRITE_FACTORY_POSES).map(([key,p])=>'<option value="'+key+'" '+(spriteFactoryPose===key?"selected":"")+ '>'+esc(p.name)+'</option>').join("")+'</select></div>'+
-          '<div class="form-group"><label class="field-label">Tamaño de generación</label><select class="select" id="factory-size"><option value="512x512" '+(spriteFactorySize==="512x512"?"selected":"")+'>512 × 512</option><option value="768x768" '+(spriteFactorySize==="768x768"?"selected":"")+'>768 × 768</option><option value="768x512" '+(spriteFactorySize==="768x512"?"selected":"")+'>768 × 512</option></select></div>'+
+          '<div class="form-group"><label class="field-label">Tamaño de generación (AI Horde / Pollinations)</label><select class="select" id="factory-size"><option value="512x512" '+(spriteFactorySize==="512x512"?"selected":"")+'>512 × 512</option><option value="768x768" '+(spriteFactorySize==="768x768"?"selected":"")+'>768 × 768</option><option value="768x512" '+(spriteFactorySize==="768x512"?"selected":"")+'>768 × 512</option></select></div>'+
           modelFields+
           cloudflareFields+
           '<div class="form-group full"><label class="field-label">Indicaciones adicionales (opcional)</label><textarea class="textarea" id="factory-extra" rows="3" placeholder="Ej. probar contorno más grueso, mantener el cuerpo más compacto...">'+esc(spriteFactoryExtra)+'</textarea></div>'+
@@ -904,7 +980,7 @@
         '<div class="factory-generation-bar"><button class="btn primary" data-action="factory-generate" '+(spriteFactoryBusy?"disabled":"")+'>'+ (spriteFactoryBusy?"Generando…":"✦ Generar este estilo")+'</button><span id="factory-status" class="generator-status">'+esc(spriteFactoryStatus)+'</span></div>'+
         '<div class="notice" style="margin-top:12px">Los proveedores integrados trabajan por texto: la referencia maestra se incorpora al prompt, pero no se adjunta automáticamente como imagen de referencia. Comprobá la consistencia en la comparación y en Pixel Editor. No se garantiza fondo transparente real; limpiá el fondo si el modelo lo dibuja.</div>'+
         '</div></section></div>'+
-      '<section class="panel factory-history"><div class="panel-head"><div><h3>04 · Comparador de resultados</h3><p>Historial local de variantes, estilos y proveedores. Todo permanece como Concept hasta revisión.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section></div>';
+      '<section class="panel factory-history"><div class="panel-head"><div><h3>05 · Comparador de resultados</h3><p>Historial local de variantes, estilos y proveedores. Todo permanece como Concept hasta revisión.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section></div>';
   }
   function setSpriteFactoryStatus(message) {
     spriteFactoryStatus=message;
@@ -915,7 +991,7 @@
     spriteFactoryHordeStatus="Consultando modelos con workers activos…";
     const status=$("#factory-status");if(status)status.textContent=spriteFactoryHordeStatus;
     try{
-      const response=await fetch("https://aihorde.net/api/v2/status/models",{method:"GET",headers:{"Client-Agent":"DENTOPIA-Asset-Studio:0.2:https://github.com/matibh/Dentopia"},cache:"no-store"});
+      const response=await fetch("https://aihorde.net/api/v2/status/models",{method:"GET",headers:{"Client-Agent":"DENTOPIA-Asset-Studio:0.3:https://github.com/matibh/Dentopia"},cache:"no-store"});
       if(!response.ok)throw new Error("AI Horde respondió "+response.status);
       const data=await response.json();
       spriteFactoryHordeModels=Array.isArray(data)?data.filter(m=>Number(m.count)>0).sort((a,b)=>Number(b.count)-Number(a.count)).slice(0,80):[];
@@ -941,7 +1017,7 @@
       nsfw:false,censor_nsfw:true,r2:true,replacement_filter:true
     };
     if(spriteFactoryHordeModel)body.models=[spriteFactoryHordeModel];
-    const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.2:https://github.com/matibh/Dentopia"};
+    const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.3:https://github.com/matibh/Dentopia"};
     const submit=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers,body:JSON.stringify(body)});
     if(!submit.ok){
       let message="AI Horde respondió "+submit.status;
@@ -1015,6 +1091,8 @@
     const character=spriteFactoryCharacter();
     const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
     const pose=SPRITE_FACTORY_POSES[spriteFactoryPose]||SPRITE_FACTORY_POSES.neutral;
+    const selectedPalette=spriteFactoryPalette(character);
+    const spaghetti=isSpaghettiFactoryCharacter(character);
     const size=spriteFactorySize.split("x").map(Number);
     const width=size[0]||512,height=size[1]||512;
     const promptText=spriteFactoryPrompt();
@@ -1036,11 +1114,15 @@
         id,title:character.name+" · "+pose.name+" · "+style.name,category:characterCategory(character),
         region:character.region||"global",status:"concept",
         description:"Sprite Factory · "+style.name+" · "+pose.name+". Variante visual experimental; no representa una decisión aprobada del diseño.",
-        prompt:promptText,paletteId:character.paletteId||"spaghetti-golden-study-v01",
+        prompt:promptText,paletteId:selectedPalette?selectedPalette.id:(character.paletteId||""),
         tags:["sprite-factory","ai-generated","concept","style-"+style.key,"provider-"+spriteFactoryProvider,"pose-"+spriteFactoryPose,"character-"+slug(character.name)],
         characterId,poseKey:spriteFactoryPose,styleKey:style.key,providerKey:spriteFactoryProvider,
+        silhouetteKey:spaghetti?spriteFactorySilhouette:"",
+        faceKey:spaghetti?spriteFactoryFace:"",
+        materialKey:spaghetti?spriteFactoryMaterial:"",
+        paletteKey:selectedPalette?selectedPalette.id:"",
         image:result.blob,dimensions,
-        source:{kind:"ai-generated",tool:result.provider,model:result.model,seed:result.seed,worker:result.worker||"",requestId:result.requestId||"",endpoint:result.endpoint,license:"Revisar la licencia del modelo y las condiciones del proveedor antes de cualquier uso comercial.",prompt:promptText,generatedAt:now()},
+        source:{kind:"ai-generated",tool:result.provider,model:result.model,seed:result.seed,worker:result.worker||"",requestId:result.requestId||"",endpoint:result.endpoint,style:style.key,silhouette:spaghetti?spriteFactorySilhouette:"",face:spaghetti?spriteFactoryFace:"",material:spaghetti?spriteFactoryMaterial:"",paletteId:selectedPalette?selectedPalette.id:"",license:"Revisar la licencia del modelo y las condiciones del proveedor antes de cualquier uso comercial.",prompt:promptText,generatedAt:now()},
         checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
         reviewNotes:"Concepto generado por Sprite Factory. Revisar identidad, silueta, fondo/transparencia, píxeles, licencia y contraste antes de uso.",
         createdAt:now(),updatedAt:now(),version:1
@@ -1081,6 +1163,7 @@
     const character=characters.find(c=>c.id===spriteFactoryCharacterId);
     const asset=assets.find(a=>a.id===id);
     if(!character||!asset){toast("Elegí una ficha real de Character Workshop antes de vincular el asset.",true);return;}
+    if(asset.characterId&&asset.characterId!==character.id){toast("Este concepto fue generado para otro personaje. No lo vincules a una identidad distinta.",true);return;}
     if(kind==="master"){
       character.masterAssetId=asset.id;
       if(character.status==="approved"){character.status="revision";delete character.approvedAt;}
@@ -1691,7 +1774,16 @@
     }
   });
   document.addEventListener("change",event=>{
-    if(event.target.id==="factory-character"){spriteFactoryCharacterId=event.target.value;render();}
+    if(event.target.id==="factory-character"){
+      spriteFactoryCharacterId=event.target.value;
+      const nextCharacter=spriteFactoryCharacter();
+      spriteFactoryPaletteId=isSpaghettiFactoryCharacter(nextCharacter)?"spaghetti-golden-study-v01":(nextCharacter.paletteId||activePaletteId);
+      render();
+    }
+    if(event.target.id==="factory-silhouette"){spriteFactorySilhouette=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-face"){spriteFactoryFace=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-material"){spriteFactoryMaterial=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-palette"){spriteFactoryPaletteId=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-provider"){spriteFactoryProvider=event.target.value;render();}
     if(event.target.id==="factory-pose"){spriteFactoryPose=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
     if(event.target.id==="factory-size"){spriteFactorySize=event.target.value;}

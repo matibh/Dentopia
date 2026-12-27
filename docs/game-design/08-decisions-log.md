@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 2.6  
+**Versión:** 2.7  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -274,3 +274,11 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se integran proveedores opcionales: AI Horde sin clave con workers voluntarios, Pollinations Classic sin clave en modo best effort y Cloudflare Workers AI con token propio y cuota gratuita diaria.
 - Se registran límites: resultados como Concept, ausencia de referencia visual adjunta automáticamente, transparencia no garantizada, colas/cuotas/caídas posibles y revisión manual de licencias.
 - Se mantiene la restricción de USD 0: no se habilitan proveedores que requieran consumo pago ni se guardan tokens personales en IndexedDB o backups.
+
+
+### 2026-12-27 — Controles de variantes de diseño en Sprite Factory
+- Se agregan selectores independientes para las tres siluetas del documento 36, los tres tratamientos faciales del 38 y los tres acabados de material del 39.
+- Se incorporan las tres paletas candidatas A/B/C del documento 40 a Palette Manager, con sus seis valores HEX provisionales.
+- Cada generación conserva en metadatos la silueta, rostro, material, paleta, pose, estilo y proveedor elegidos.
+- Se refuerza la protección de identidad: un concepto vinculado a otro personaje no puede asociarse accidentalmente a una ficha distinta.
+- Se mantiene Pixel Art moderno como dirección vigente; los otros estilos y todas las variantes de Spaghetti siguen siendo estudios no aprobados.

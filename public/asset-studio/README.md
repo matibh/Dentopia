@@ -11,9 +11,9 @@ La aplicación está publicada en GitHub Pages:
 
 También puede abrirse localmente sirviendo esta carpeta con cualquier servidor estático.
 
-## Qué incluye el MVP 0.2
+## Qué incluye el MVP 0.3
 
-- **Sprite Factory**: generación y comparación de sprites 2D en ocho direcciones visuales; preset Spaghetti integrado con reglas de identidad de documentos 35–42; selección de pose, paleta y proveedor; historial local y conexión con Character Workshop / Pixel Editor.
+- **Sprite Factory**: generación y comparación de sprites 2D en ocho direcciones visuales; preset Spaghetti integrado con documentos 35–42; selectores independientes para las tres siluetas, tres rostros, tres materiales y tres paletas candidatas; selección de pose, proveedor y modelo; historial con metadatos y conexión con Character Workshop / Pixel Editor.
 - Proveedores experimentales: AI Horde (sin cuenta, cola voluntaria), Pollinations Classic (sin clave, best effort) y Cloudflare Workers AI (token personal en memoria de pestaña; cuota gratuita diaria sujeta a límites).
 
 ## Qué incluye el MVP 0.1
@@ -45,7 +45,7 @@ El Prompt Builder prepara prompts para distintos generadores. También hay un bo
 
 La generación envía el prompt y el brief al proveedor elegido. AI Horde utiliza workers voluntarios y puede tener cola; Pollinations Classic es best effort; Cloudflare Workers AI requiere que ingreses tu token personal en la pestaña. El token de Cloudflare no se guarda en IndexedDB ni en backups, pero se transmite desde tu navegador al proveedor. No uses tokens en equipos compartidos ni envíes información privada o confidencial.
 
-## Límites conocidos de MVP 0.2
+## Límites conocidos de MVP 0.3
 
 - Los proveedores integrados generan desde texto: todavía no se adjunta automáticamente la Master Reference como imagen de referencia.
 - No se garantiza transparencia real en las salidas de IA; comprobar y limpiar el fondo en Pixel Editor.
