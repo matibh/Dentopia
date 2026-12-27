@@ -1,6 +1,6 @@
 # DENTOPIA — Documentación de diseño
 
-**Versión documental:** 1.9  
+**Versión documental:** 2.0  
 **Última actualización:** 2026-12-27
 
 Esta carpeta es la referencia principal de diseño del juego. Describe la dirección actual del proyecto, el alcance del MVP y las reglas que deben guiar el prototipo.
@@ -57,6 +57,7 @@ Esta carpeta es la referencia principal de diseño del juego. Describe la direcc
 | 36 | [Spaghetti — Estudio de silueta](36-spaghetti-silhouette-study.md) | Tres alternativas de silueta, ventajas, riesgos y criterios de selección sin aprobar todavía un diseño final |
 | 37 | [Spaghetti — Anatomía y proporciones](37-spaghetti-anatomy-proportions.md) | Propuesta relativa para masa central, cara, brazos, apoyos inferiores, postura neutral y prueba monocromática |
 | 38 | [Spaghetti — Rostro y expresiones](38-spaghetti-face-and-expressions.md) | Alternativas de rostro integrado, expresiones mínimas para neutral y ataque, reacción opcional de daño y criterios de consistencia |\n| 39 | [Spaghetti — Material y superficie](39-spaghetti-material-surface.md) | Acabados posibles de la pasta, reglas de pixel clusters, luz y sombra, consistencia entre poses y prueba comparativa |\n| 40 | [Spaghetti — Estudio de paleta cromática](40-spaghetti-color-palette.md) | Paletas candidatas, funciones de color, contraste frente al Soldado Tomate y pruebas de validación en combate |
+| 41 | [Spaghetti — Especificación maestra de referencia visual](41-spaghetti-master-visual-reference.md) | Reglas unificadas para la primera referencia neutral, pose de ataque, comparación y aprobación sin convertir propuestas en canon |
 
 ## Documentación histórica
 
