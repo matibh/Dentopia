@@ -75,6 +75,17 @@
   let spriteFactoryBusy = false;
   let spriteFactoryHordeModels = [];
   let spriteFactoryHordeStatus = "Modelos no consultados.";
+  let spriteFactoryBatchProviders = ["aihorde","pollinations"];
+  let spriteFactoryBatchStyles = ["modern-pixel"];
+  let spriteFactoryBatchCount = 4;
+  let spriteFactoryReferenceAssetId = "";
+  let spriteFactoryRunwareApiKey = ""; // Solo memoria de esta pestaña.
+  let spriteFactoryBatch = null;
+  let spriteFactoryBatchPaused = false;
+  let spriteFactoryBatchCancelled = false;
+  let spriteFactoryBatchRunner = false;
+  let spriteFactoryBatchClock = null;
+
   let spriteFactoryHordeModel = "";
   let spriteFactoryCloudflareAccount = "";
   let spriteFactoryCloudflareToken = ""; // Solo memoria de esta pestaña; nunca se persiste.
@@ -950,7 +961,7 @@
     const modelFields=spriteFactoryProvider==="aihorde"
       ? '<div class="form-group"><label class="field-label">Modelo de AI Horde</label><div class="heading-actions"><select class="select" id="factory-horde-model">'+hordeOptions+'</select>'+btn("factory-refresh-models","Actualizar modelos","small")+'</div><small class="small-text">'+esc(spriteFactoryHordeStatus)+'</small></div>'
       : "";
-    const styleCards=SPRITE_FACTORY_STYLES.map(s=>'<button type="button" class="factory-style-card '+(s.key===spriteFactoryStyleId?"active":"")+'" data-action="factory-style" data-style="'+esc(s.key)+'"><span class="factory-style-label">'+esc(s.label)+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.desc)+'</small></button>').join("");
+    const styleCards=SPRITE_FACTORY_STYLES.map(s=>'<button type="button" class="factory-style-card '+(spriteFactoryBatchStyles.includes(s.key)?"active":"")+'" data-action="factory-style" data-style="'+esc(s.key)+'"><span class="factory-style-label">'+(spriteFactoryBatchStyles.includes(s.key)?"✓ ":"")+esc(s.label)+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.desc)+'</small></button>').join("");
     const createDraftButton=!spaghettiExists&&selectedCharacterId==="__spaghetti_docs__"?btn("factory-create-spaghetti","Crear ficha Draft en Character Workshop","small"):"";
     const studyControls=isSpaghetti
       ? '<section class="panel"><div class="panel-head"><div><h3>03 · Estudios visuales de Spaghetti</h3><p>Elegí cada variable de los documentos 36–40 por separado. No se aprueban automáticamente.</p></div><span class="pill orange">PROPUESTAS</span></div><div class="panel-body"><div class="form-grid">'+
