@@ -1,7 +1,7 @@
 # 45. DENTOPIA 3D Model Studio — Diseño e implementación inicial
 
 **Estado:** MVP 0.1 implementado en GitHub Pages; herramienta en iteración  
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Fecha:** 27 de diciembre de 2026  
 **Ruta:** `public/model-studio/`
 
@@ -27,7 +27,7 @@ Esto es un modelador paramétrico específico para el lenguaje visual de DENTOPI
 
 - Visor 3D con rotación por arrastre y zoom por rueda.
 - Vista de silueta y grilla.
-- Tres variantes iniciales de Spaghetti: Nudo vertical, Haz suelto y Espiral enrollada.
+- Cuatro variantes de Spaghetti: A — Nudo vertical, B — Haz suelto y C — Espiral enrollada (conservadas), más D — Nido de hebras (nuevo constructor independiente).
 - Controles para modificar parámetros de forma, rostro y material.
 - Comparación paralela de las tres variantes.
 - Historial de versiones por variante sin sobrescribir las iteraciones previas.
@@ -65,6 +65,8 @@ Las versiones descartadas se conservan. Una iteración no sobrescribe la anterio
 ## 7. Reglas para la siguiente iteración del Studio
 
 - No construir varios personajes al mismo tiempo.
+- La variante D no modifica el código ni el historial geométrico de A, B y C.
+- No aprobar D hasta revisar la silueta, la lectura de fideos y la cara desde varios ángulos.
 - No aprobar Spaghetti solo porque el modelo se visualice o exporte correctamente.
 - Priorizar lectura de silueta, carácter, anatomía y reconocimiento como pasta.
 - No agregar accesorios para ocultar una forma débil.
@@ -74,7 +76,7 @@ Las versiones descartadas se conservan. Una iteración no sobrescribe la anterio
 
 ## 8. Siguientes entregables
 
-1. Refinar Spaghetti: volumen, loops, hebras, cara y extremidades.
+1. Iterar D: fideos individuales, cara caricaturesca 3D, integración de ojos y boca, volumen y extremidades.
 2. Elegir una silueta y documentar por qué supera a las demás.
 3. Probar materiales y colores sin alterar la anatomía ya seleccionada.
 4. Exportar un GLB candidato y revisar proporciones en la cámara del combate.
