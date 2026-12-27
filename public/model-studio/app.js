@@ -40,7 +40,7 @@ const VARIANTS = {
     params: {
       width: 0.66, height: 1.62, strands: 9, strandRadius: 0.058,
       twist: 1.35, looseness: 0.25, eyeSize: 1.24, eyeSpread: 0.185,
-      armLength: 0.88, roughness: 0.3,
+      armLength: 0.88, mouthSize: 1.0, roughness: 0.3,
       baseColor: "#e9b84f", lightColor: "#ffe08a", shadowColor: "#b8752b"
     }
   }
@@ -537,30 +537,31 @@ function buildSpaghettiNoodleNest(params, silhouette = false) {
   // An open, smiling mouth: dark cavity, soft lip edge, two front teeth and a small tongue.
   const mouthY = 0.96;
   const mouthZ = faceZ + 0.11;
+  const mouthScale = params.mouthSize ?? 1;
   addMesh(body, new THREE.SphereGeometry(1, 32, 24), mouthMat, [
     0, mouthY, mouthZ
-  ], [0.165, 0.105, 0.045]).name = "Mouth cavity";
+  ], [0.165 * mouthScale, 0.105 * mouthScale, 0.045]).name = "Mouth cavity";
 
   const lipPoints = [];
   for (let i = 0; i <= 40; i++) {
     const a = (i / 40) * Math.PI * 2;
     lipPoints.push(point(
-      Math.cos(a) * 0.17,
-      mouthY + Math.sin(a) * 0.108,
+      Math.cos(a) * 0.17 * mouthScale,
+      mouthY + Math.sin(a) * 0.108 * mouthScale,
       mouthZ + 0.018
     ));
   }
   const lipCurve = new THREE.CatmullRomCurve3(lipPoints, true, "centripetal");
-  addMesh(body, new THREE.TubeGeometry(lipCurve, 48, 0.014, 8, true), lidMat).name = "Soft mouth rim";
+  addMesh(body, new THREE.TubeGeometry(lipCurve, 48, 0.014 * mouthScale, 8, true), lidMat).name = "Soft mouth rim";
 
   [-1, 1].forEach((side) => {
     addMesh(body, new THREE.SphereGeometry(1, 18, 14), toothMat, [
-      side * 0.047, mouthY + 0.046, mouthZ + 0.055
-    ], [0.043, 0.043, 0.022]).name = "Small front tooth";
+      side * 0.047 * mouthScale, mouthY + 0.046 * mouthScale, mouthZ + 0.055
+    ], [0.043 * mouthScale, 0.043 * mouthScale, 0.022]).name = "Small front tooth";
   });
   addMesh(body, new THREE.SphereGeometry(1, 20, 14), tongueMat, [
-    0, mouthY - 0.057, mouthZ + 0.053
-  ], [0.073, 0.028, 0.022]).name = "Tongue";
+    0, mouthY - 0.057 * mouthScale, mouthZ + 0.053
+  ], [0.073 * mouthScale, 0.028 * mouthScale, 0.022]).name = "Tongue";
 
   root.position.y = 0;
   return root;
@@ -677,6 +678,10 @@ function updateControlValues() {
     const output = $(key + "Value");
     output.textContent = key === "strands" ? String(Math.round(activeParams[key])) : Number(activeParams[key]).toFixed(key === "strandRadius" ? 3 : 2);
   });
+  const mouthScale = activeParams.mouthSize ?? 1;
+  $("mouthSize").value = mouthScale;
+  $("mouthSizeValue").textContent = mouthScale.toFixed(2);
+  $("mouthControl").hidden = state.activeVariant !== "noodle-nest";
   $("baseColor").value = activeParams.baseColor;
   $("lightColor").value = activeParams.lightColor;
   $("shadowColor").value = activeParams.shadowColor;
@@ -695,6 +700,11 @@ function bindControls() {
       activeParams[key] = Number(event.target.value);
       updateModel();
     });
+  });
+  $("mouthSize").addEventListener("input", (event) => {
+    if (state.activeVariant !== "noodle-nest") return;
+    activeParams.mouthSize = Number(event.target.value);
+    updateModel();
   });
   [["baseColor", "baseColor"], ["lightColor", "lightColor"], ["shadowColor", "shadowColor"]].forEach(([id, key]) => {
     $(id).addEventListener("input", (event) => {
