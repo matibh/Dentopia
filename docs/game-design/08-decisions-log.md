@@ -1,6 +1,6 @@
 # DENTOPIA — Registro de decisiones
 
-**Versión:** 2.3  
+**Versión:** 2.4  
 **Última actualización:** 2026-12-27
 
 Este documento separa las decisiones confirmadas de las propuestas que todavía deben probarse. Si una decisión cambia, actualizar también los documentos relacionados.
@@ -248,3 +248,12 @@ El resumen del prototipo anterior se conserva en [docs/history/prototype-0.2.md]
 - Se recomienda probar primero la paleta dorada de seis colores, con valores HEX provisionales.
 - Se establecen pruebas de contraste junto al Soldado Tomate, en escala de grises y a tamaño real de combate.
 - Ningún color queda aprobado; la paleta debe validarse sobre el sprite y el escenario antes de vincularla en Character Workshop.
+
+
+### 2026-12-27 — Especificación maestra de referencia visual de Spaghetti
+- Se consolida en un documento la identidad establecida y las propuestas de silueta, anatomía, rostro, material y paleta.
+- Se recomienda una primera prueba con nudo vertical, cara integrada, acabado satinado y paleta dorada, manteniendo todas esas opciones como propuestas no aprobadas.
+- Se define un método de comparación por etapas para evitar cambiar demasiadas variables a la vez.
+- Se establece el mínimo de producción: referencia neutral y pose de ataque; el resto se resuelve con efectos programados o queda para más adelante.
+- Se documenta el flujo de importación, revisión y aprobación en DENTOPIA Asset Studio.
+- La resolución, el tamaño de sprite y todas las decisiones visuales definitivas permanecen pendientes.
