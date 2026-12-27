@@ -308,20 +308,20 @@ Los verbos son una guía de identidad, no nuevas reglas de combate obligatorias.
 ## 7. Reglas visuales compartidas
 
 - Todos pertenecen al mismo universo de fantasía gastronómica.
-- Las texturas se usan para comunicar el material, no para llenar cada píxel.
+- Los materiales y las superficies se usan para comunicar de qué está hecha la criatura, no para sumar detalle sin función.
 - Las expresiones deben ser legibles a tamaño de combate.
 - Cada especie se reconoce por su anatomía antes que por la ropa.
 - Los accesorios deben ser pocos y tener una función clara.
-- Las proporciones generales deben mantener coherencia entre sprites.
+- Las proporciones, escalas y materiales deben mantener coherencia entre modelos 3D.
 - Los enemigos no deben verse automáticamente más malvados por ser enemigos.
-- El pixel art debe mantener grupos de píxeles intencionales, sin filtros borrosos.
+- El 3D estilizado debe conservar siluetas claras, materiales controlados e iluminación coherente.
 
 ## 8. Presupuesto de animación
 
 Para el primer prototipo:
-- Una pose neutral por personaje.
-- Una pose de ataque.
-- Una pose de daño, solo si la neutral no alcanza para comunicar el impacto.
+- Un modelo 3D neutral aprobado por personaje.
+- Una acción de ataque derivada de ese modelo.
+- Una pose de daño solo si el retroceso y los efectos programados no alcanzan para comunicar el impacto.
 
 El resto se produce con código:
 - Desplazamiento corto.
