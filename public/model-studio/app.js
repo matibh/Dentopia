@@ -36,11 +36,21 @@ const VARIANTS = {
   },
   "noodle-nest": {
     letter: "D", name: "Nido de hebras", label: "D · NIDO DE HEBRAS",
-    description: "Nueva construcción: fideos largos, redondos y separados, con ojos expresivos y boca de caricatura 3D.",
+    description: "Fideos largos, redondos y separados, con ojos expresivos y boca de caricatura 3D.",
     params: {
       width: 0.66, height: 1.62, strands: 9, strandRadius: 0.058,
       twist: 1.35, looseness: 0.25, eyeSize: 1.24, eyeSpread: 0.185,
       armLength: 0.88, mouthSize: 1.0, roughness: 0.3,
+      baseColor: "#e9b84f", lightColor: "#ffe08a", shadowColor: "#b8752b"
+    }
+  },
+  "fork-twirl": {
+    letter: "E", name: "Enroscado en tenedor", label: "E · ENROSCADO EN TENEDOR",
+    description: "Spaghetti enrollado en espiral alrededor de las púas de un tenedor, listo para comer.",
+    params: {
+      width: 0.78, height: 1.62, strands: 8, strandRadius: 0.052,
+      twist: 1.8, looseness: 0.2, eyeSize: 1.0, eyeSpread: 0.15,
+      armLength: 0.9, mouthSize: 1.0, roughness: 0.32,
       baseColor: "#e9b84f", lightColor: "#ffe08a", shadowColor: "#b8752b"
     }
   }
@@ -56,8 +66,10 @@ function createInitialState() {
     const entry = {
       version: 1, status: "concept",
       notes: key === "noodle-nest"
-        ? "D — Nueva construcción: hebras largas, finas y separadas; cara caricaturesca 3D."
-        : "Primera construcción paramétrica. Aún no aprobada.",
+        ? "D — Nido de hebras: fideos largos y separados; rostro de caricatura 3D."
+        : key === "fork-twirl"
+          ? "E — Spaghetti enrollado alrededor de las púas de un tenedor; concepto nuevo."
+          : "Primera construcción paramétrica. Aún no aprobada.",
       createdAt: new Date().toISOString(), params: clone(variant.params)
     };
     history[key] = [entry];
@@ -205,6 +217,7 @@ function point(x, y, z) { return new THREE.Vector3(x, y, z); }
 function buildSpaghetti(params, variantKey, forceColorMode = null) {
   const silhouette = forceColorMode === "silhouette" || (forceColorMode === null && silhouetteMode);
   if (variantKey === "noodle-nest") return buildSpaghettiNoodleNest(params, silhouette);
+  if (variantKey === "fork-twirl") return buildSpaghettiForkTwirl(params, silhouette);
   const root = new THREE.Group();
   root.name = "Spaghetti";
   root.userData.characterId = "spaghetti";
@@ -569,6 +582,197 @@ function buildSpaghettiNoodleNest(params, silhouette = false) {
   root.position.y = 0;
   return root;
 }
+ 
+function buildSpaghettiForkTwirl(params, silhouette = false) {
+  const root = new THREE.Group();
+  root.name = "Spaghetti · Fork Twirl E";
+  root.userData.characterId = "spaghetti";
+  root.userData.assetType = "playable-character";
+  root.userData.designVariant = "E · Enroscado en tenedor";
+
+  const pasta = new THREE.Group();
+  pasta.name = "Spaghetti wrapped around fork";
+  root.add(pasta);
+
+  const baseMat = materialFor(params.baseColor, params, silhouette, Math.max(0.2, params.roughness));
+  const lightMat = materialFor(params.lightColor, params, silhouette, Math.max(0.16, params.roughness - 0.08));
+  const shadeMat = materialFor(params.shadowColor, params, silhouette, Math.min(0.95, params.roughness + 0.16));
+  const coreMat = materialFor(params.shadowColor, params, silhouette, 0.62);
+  const scleraMat = materialFor("#fff8e9", params, silhouette, 0.18);
+  const irisMat = materialFor("#80502b", params, silhouette, 0.22);
+  const irisRingMat = materialFor("#c68b46", params, silhouette, 0.3);
+  const pupilMat = materialFor("#211711", params, silhouette, 0.12);
+  const glintMat = materialFor("#ffffff", params, silhouette, 0.06);
+  const mouthMat = materialFor("#381a1c", params, silhouette, 0.56);
+  const toothMat = materialFor("#fff4df", params, silhouette, 0.2);
+  const tongueMat = materialFor("#e66f78", params, silhouette, 0.28);
+  const lidMat = materialFor(params.shadowColor, params, silhouette, 0.38);
+
+  // The fork sits behind the pasta. Its angled handle and four visible tines make the action unmistakable.
+  const fork = new THREE.Group();
+  fork.name = "Stainless steel fork";
+  fork.position.set(params.width * 0.31, 0, -0.17);
+  fork.rotation.z = 0.34;
+  root.add(fork);
+
+  const forkMetal = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#c7d0da",
+    metalness: silhouette ? 0 : 0.82,
+    roughness: silhouette ? 1 : 0.24
+  });
+  const forkHighlight = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#edf1f5",
+    metalness: silhouette ? 0 : 0.86,
+    roughness: silhouette ? 1 : 0.2
+  });
+
+  const handlePoints = [
+    point(0, 0.08, 0),
+    point(0.015, 0.30, 0),
+    point(-0.005, 0.58, 0),
+    point(0, 0.86, 0),
+    point(0, 1.12, 0)
+  ];
+  addTube(fork, handlePoints, 0.052, forkMetal, 56, 14).name = "Rounded fork handle and stem";
+  addMesh(fork, new THREE.SphereGeometry(0.055, 18, 14), forkMetal, [0, 0.09, 0], [1, 1.35, 0.9]).name = "Rounded handle end";
+  addMesh(fork, new THREE.BoxGeometry(0.29, 0.105, 0.055), forkMetal, [0, 1.25, 0]).name = "Fork tine bridge";
+
+  for (let i = 0; i < 4; i++) {
+    const offset = (i - 1.5) * 0.087;
+    const tinePoints = [
+      point(offset * 0.78, 1.24, 0),
+      point(offset, 1.37, 0),
+      point(offset * 1.06, 1.59, 0),
+      point(offset * 1.1, 1.82, 0)
+    ];
+    addNoodle(fork, tinePoints, 0.024, forkHighlight, "Fork tine " + (i + 1), 36);
+  }
+
+  // A restrained inner volume supports the spiral, while the visible body remains individual pasta strands.
+  const coilRadius = params.width * 0.42;
+  const coilHeight = 0.28 + params.height * 0.15;
+  const coilY = 1.08;
+  addMesh(pasta, new THREE.SphereGeometry(1, 32, 24), coreMat, [0, coilY, 0], [
+    coilRadius * 0.78, coilHeight * 0.52, coilRadius * 0.66
+  ]).name = "Subtle center of the pasta coil";
+
+  const strandCount = Math.max(6, Math.round(params.strands));
+  const turns = 1.35 + params.twist * 0.3;
+  for (let i = 0; i < strandCount; i++) {
+    const phase = (i / strandCount) * Math.PI * 0.52;
+    const strandPoints = [];
+    for (let j = 0; j <= 92; j++) {
+      const t = j / 92;
+      const angle = phase + t * turns * Math.PI * 2;
+      const radius = coilRadius + Math.sin(t * Math.PI * 5 + phase) * params.looseness * 0.025;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius * 0.76;
+      const y = coilY + (t - 0.5) * coilHeight + (i - (strandCount - 1) / 2) * 0.012
+        + Math.sin(angle * 0.55 + phase) * 0.012;
+      strandPoints.push(point(x, y, z));
+    }
+    const strandMaterial = i % 5 === 0 ? shadeMat : i % 3 === 0 ? lightMat : baseMat;
+    addNoodle(
+      pasta,
+      strandPoints,
+      params.strandRadius * (0.84 + (i % 3) * 0.06),
+      strandMaterial,
+      "Fork-wrapped spaghetti strand " + String(i + 1).padStart(2, "0"),
+      92
+    );
+  }
+
+  // A few long tails hang from the wound bundle, so it reads as real spaghetti rather than a solid ball.
+  const tailLength = 0.28 + params.armLength * 0.28;
+  const tailSpecs = [
+    { angle: 0.55, side: 1, lift: 0.06 },
+    { angle: 2.8, side: -1, lift: -0.02 },
+    { angle: 4.55, side: 1, lift: 0.02 }
+  ];
+  tailSpecs.forEach((spec, i) => {
+    const x = Math.cos(spec.angle) * coilRadius;
+    const z = Math.sin(spec.angle) * coilRadius * 0.76;
+    const side = spec.side;
+    const points = [
+      point(x, coilY + spec.lift, z),
+      point(x + side * 0.13, coilY - 0.12, z + 0.05),
+      point(x + side * 0.18, coilY - tailLength * 0.62, z + 0.11),
+      point(x + side * 0.08, coilY - tailLength, z + 0.15),
+      point(x - side * 0.015, coilY - tailLength + 0.07, z + 0.17)
+    ];
+    addNoodle(pasta, points, params.strandRadius * 0.7, i === 1 ? lightMat : baseMat, "Loose spaghetti tail " + (i + 1), 48);
+  });
+
+  // The face is embedded in the front of the coil. The character remains the pasta, not the fork.
+  const faceZ = coilRadius * 0.76 + 0.075;
+  addMesh(pasta, new THREE.SphereGeometry(1, 32, 24), lightMat, [
+    -0.015, 1.12, faceZ - 0.035
+  ], [0.285, 0.255, 0.065]).name = "Integrated pasta face cushion";
+
+  const eyeY = 1.22;
+  [-1, 1].forEach((side) => {
+    const x = side * params.eyeSpread;
+    const eyeRadius = 0.112 * params.eyeSize;
+    addMesh(pasta, new THREE.SphereGeometry(eyeRadius * 1.12, 26, 20), shadeMat, [
+      x, eyeY, faceZ - 0.02
+    ], [1.08, 1.16, 0.55]).name = "Eye socket";
+    addMesh(pasta, new THREE.SphereGeometry(eyeRadius, 30, 22), scleraMat, [
+      x, eyeY, faceZ + 0.015
+    ], [0.94, 1.08, 0.68]).name = "Expressive white eyeball";
+
+    const irisX = x + 0.016;
+    const irisY = eyeY - 0.012;
+    const irisZ = faceZ + eyeRadius * 0.65;
+    addMesh(pasta, new THREE.SphereGeometry(eyeRadius * 0.62, 24, 18), irisRingMat, [
+      irisX, irisY, irisZ
+    ], [0.94, 1, 0.52]).name = "Iris outer ring";
+    addMesh(pasta, new THREE.SphereGeometry(eyeRadius * 0.48, 24, 18), irisMat, [
+      irisX, irisY, irisZ + 0.012
+    ], [0.94, 1, 0.55]).name = "Iris";
+    addMesh(pasta, new THREE.SphereGeometry(eyeRadius * 0.29, 20, 16), pupilMat, [
+      irisX + 0.01, irisY + 0.004, irisZ + 0.026
+    ], [0.9, 1.05, 0.58]).name = "Pupil";
+    addMesh(pasta, new THREE.SphereGeometry(eyeRadius * 0.13, 14, 10), glintMat, [
+      irisX - 0.024, irisY + 0.04, irisZ + 0.045
+    ], [1, 1, 0.7]).name = "Eye highlight";
+
+    const lidPoints = [
+      point(x - eyeRadius * 0.94, eyeY + eyeRadius * 0.25, faceZ + 0.078),
+      point(x - eyeRadius * 0.5, eyeY + eyeRadius * 0.82, faceZ + 0.09),
+      point(x + eyeRadius * 0.2, eyeY + eyeRadius * 0.9, faceZ + 0.09),
+      point(x + eyeRadius * 0.86, eyeY + eyeRadius * 0.3, faceZ + 0.078)
+    ];
+    addTube(pasta, lidPoints, 0.02 * params.eyeSize, lidMat, 24, 8).name = "Upper eyelid";
+  });
+
+  const mouthY = 0.94;
+  const mouthZ = faceZ + 0.075;
+  const mouthScale = params.mouthSize ?? 1;
+  addMesh(pasta, new THREE.SphereGeometry(1, 30, 22), mouthMat, [
+    0, mouthY, mouthZ
+  ], [0.15 * mouthScale, 0.092 * mouthScale, 0.042]).name = "Mouth cavity";
+  const lipPoints = [];
+  for (let i = 0; i <= 36; i++) {
+    const angle = (i / 36) * Math.PI * 2;
+    lipPoints.push(point(
+      Math.cos(angle) * 0.155 * mouthScale,
+      mouthY + Math.sin(angle) * 0.098 * mouthScale,
+      mouthZ + 0.018
+    ));
+  }
+  const lipCurve = new THREE.CatmullRomCurve3(lipPoints, true, "centripetal");
+  addMesh(pasta, new THREE.TubeGeometry(lipCurve, 44, 0.013 * mouthScale, 8, true), lidMat).name = "Soft mouth rim";
+  [-1, 1].forEach((side) => {
+    addMesh(pasta, new THREE.SphereGeometry(1, 16, 12), toothMat, [
+      side * 0.044 * mouthScale, mouthY + 0.04 * mouthScale, mouthZ + 0.052
+    ], [0.04 * mouthScale, 0.039 * mouthScale, 0.02]).name = "Small front tooth";
+  });
+  addMesh(pasta, new THREE.SphereGeometry(1, 18, 12), tongueMat, [
+    0, mouthY - 0.05 * mouthScale, mouthZ + 0.05
+  ], [0.068 * mouthScale, 0.026 * mouthScale, 0.02]).name = "Tongue";
+
+  return root;
+}
 
 function setupRenderer() {
   const host = $("viewport");
@@ -684,7 +888,7 @@ function updateControlValues() {
   const mouthScale = activeParams.mouthSize ?? 1;
   $("mouthSize").value = mouthScale;
   $("mouthSizeValue").textContent = mouthScale.toFixed(2);
-  $("mouthControl").hidden = state.activeVariant !== "noodle-nest";
+  $("mouthControl").hidden = !["noodle-nest", "fork-twirl"].includes(state.activeVariant);
   $("baseColor").value = activeParams.baseColor;
   $("lightColor").value = activeParams.lightColor;
   $("shadowColor").value = activeParams.shadowColor;
@@ -705,7 +909,7 @@ function bindControls() {
     });
   });
   $("mouthSize").addEventListener("input", (event) => {
-    if (state.activeVariant !== "noodle-nest") return;
+    if (!["noodle-nest", "fork-twirl"].includes(state.activeVariant)) return;
     activeParams.mouthSize = Number(event.target.value);
     updateModel();
   });
