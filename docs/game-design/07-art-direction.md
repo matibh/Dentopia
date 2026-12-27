@@ -249,3 +249,14 @@ Reglas para los escenarios regionales:
 - Separar suelo, decoración, obstáculos, interacciones y primer plano.
 - Mantener los objetos interactivos visualmente distinguibles.
 - Resolver pequeños movimientos ambientales con código o muy pocas variantes de imagen.
+
+
+## 14. Guía visual regional
+
+La primera guía de aplicación concreta está en [Guía visual — Tierras de Trigo](30-wheatlands-visual-style-guide.md). Define una paleta de trabajo con valores HEX, perspectiva superior 3/4, dirección de luz, agrupación de píxeles, escala relativa y reglas de composición para las cuatro pantallas.
+
+Los colores son una propuesta para validar en contexto. No fijan la paleta definitiva de todas las regiones ni la resolución del juego.
+
+## 15. Herramienta de producción
+
+Se propone centralizar briefs, prompts, biblioteca, edición de píxeles, revisión, tilesets y exportación en [DENTOPIA Asset Studio](31-dentopia-asset-studio.md). Su MVP debe funcionar sin backend ni API paga y conservar un flujo de aprobación manual.
