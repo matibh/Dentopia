@@ -11,7 +11,12 @@ La aplicación está publicada en GitHub Pages:
 
 También puede abrirse localmente sirviendo esta carpeta con cualquier servidor estático.
 
-## Qué incluye el MVP
+## Qué incluye el MVP 0.2
+
+- **Sprite Factory**: generación y comparación de sprites 2D en ocho direcciones visuales; preset Spaghetti integrado con reglas de identidad de documentos 35–42; selección de pose, paleta y proveedor; historial local y conexión con Character Workshop / Pixel Editor.
+- Proveedores experimentales: AI Horde (sin cuenta, cola voluntaria), Pollinations Classic (sin clave, best effort) y Cloudflare Workers AI (token personal en memoria de pestaña; cuota gratuita diaria sujeta a límites).
+
+## Qué incluye el MVP 0.1
 
 - Biblioteca de assets con filtros, inspector y estados.
 - Character Workshop para fichas maestras, referencias, reglas de identidad, checklist, cuatro poses base y variantes personalizadas.
@@ -38,7 +43,15 @@ Borrar los datos del sitio o cambiar de navegador/perfil puede eliminar el works
 
 El Prompt Builder prepara prompts para distintos generadores. También hay un botón experimental para Pollinations Free API Classic. La documentación oficial todavía describe una ruta sin clave, pero la disponibilidad del hostname es contradictoria: un comentario de un mantenedor señaló que la ruta antigua pudo haber sido retirada, mientras el endpoint nuevo necesita clave para generar imágenes nuevas. Por eso el botón es best effort y puede fallar. Cuando la ruta Classic responda, el límite documentado es una imagen cada 45 segundos por IP, dentro de un área 768×768, con modelo Sana y marca de agua. Los resultados quedan como Concept, nunca Approved. Revisá la licencia del modelo antes de uso comercial. Prompt Builder e importación manual siempre están disponibles.
 
-La generación envía el prompt a Pollinations. No incluyas información privada o confidencial.
+La generación envía el prompt y el brief al proveedor elegido. AI Horde utiliza workers voluntarios y puede tener cola; Pollinations Classic es best effort; Cloudflare Workers AI requiere que ingreses tu token personal en la pestaña. El token de Cloudflare no se guarda en IndexedDB ni en backups, pero se transmite desde tu navegador al proveedor. No uses tokens en equipos compartidos ni envíes información privada o confidencial.
+
+## Límites conocidos de MVP 0.2
+
+- Los proveedores integrados generan desde texto: todavía no se adjunta automáticamente la Master Reference como imagen de referencia.
+- No se garantiza transparencia real en las salidas de IA; comprobar y limpiar el fondo en Pixel Editor.
+- AI Horde puede ser lento, tener pocos workers o no tener disponible un modelo determinado; Pollinations Classic puede cambiar o fallar.
+- Cloudflare Workers AI es opcional, requiere cuenta y token propio, y la cuota gratuita puede agotarse diariamente. El token solo vive en memoria mientras la pestaña está abierta.
+- Los estilos distintos de Pixel Art moderno son estudios experimentales y no cambian la dirección artística oficial del juego.
 
 ## Límites conocidos de MVP 0.1
 
