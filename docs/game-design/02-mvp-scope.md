@@ -104,12 +104,12 @@ La inclusión exacta de todos los enemigos dentro de tres encuentros debe resolv
 - Tutorial contextual.
 
 ### Presentación
-- Pixel art moderno.
-- Sprites de criaturas.
-- Fondo de arena.
-- Interfaz de combate.
-- Rodillos animados.
-- Efectos visuales de ataque, defensa, curación y combo.
+- Dirección 3D estilizada.
+- Modelos GLB para criaturas y enemigos.
+- Arena 3D con cámara fija de combate.
+- Interfaz minimalista integrada con la escena.
+- Animaciones breves o movimientos programados.
+- Efectos visuales reutilizables de ataque, defensa, curación y combo.
 - Música y efectos básicos, aunque inicialmente pueden ser temporales.
 
 ### Persistencia
@@ -161,8 +161,9 @@ La muerte permanente y el Archivo de Leyendas forman parte del prototipo anterio
 - No hay bloqueos que impidan completar un encuentro.
 
 ### Producción
-- Los recursos gráficos están organizados y tienen nombres consistentes.
-- El proyecto se puede compilar desde un entorno limpio.
+- Los modelos 3D están organizados y tienen nombres consistentes.
+- Los GLB aprobados cargan en Three.js y mantienen escala y orientación coherentes.
+- La escena se puede compilar desde un entorno limpio.
 - La interfaz se puede utilizar en el tamaño de pantalla objetivo.
 - No depende de recursos pagos para ejecutar la versión de prueba.
 
@@ -177,7 +178,7 @@ La muerte permanente y el Archivo de Leyendas forman parte del prototipo anterio
 7. Segunda y tercera criatura.
 8. Enemigos adicionales y jefe.
 9. Recompensas y mejoras.
-10. Arte, animación, audio y tutorial final.
+10. Integración de los modelos 3D aprobados, animación breve, audio y tutorial final.
 11. Pruebas de compatibilidad y correcciones.
 
 ## 8. Regla de control del alcance
