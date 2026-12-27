@@ -53,6 +53,16 @@ const VARIANTS = {
       armLength: 0.9, mouthSize: 1.0, roughness: 0.32,
       baseColor: "#e9b84f", lightColor: "#ffe08a", shadowColor: "#b8752b"
     }
+  },
+  "fork-upright": {
+    letter: "F", name: "Modelo A + tenedor vertical", label: "F · MODELO A + TENEDOR",
+    description: "Conserva el cuerpo de la variante A y suma un tenedor vertical a su lado, con el mango arriba y las púas hacia abajo.",
+    params: {
+      width: 0.58, height: 1.75, strands: 7, strandRadius: 0.071,
+      twist: 1.35, looseness: 0.18, eyeSize: 1, eyeSpread: 0.17,
+      armLength: 0.85, roughness: 0.38,
+      baseColor: "#e5b45e", lightColor: "#f5d78a", shadowColor: "#b77b38"
+    }
   }
 };
 
@@ -69,7 +79,9 @@ function createInitialState() {
         ? "D — Nido de hebras: fideos largos y separados; rostro de caricatura 3D."
         : key === "fork-twirl"
           ? "E — Spaghetti enrollado alrededor de las púas de un tenedor; concepto nuevo."
-          : "Primera construcción paramétrica. Aún no aprobada.",
+          : key === "fork-upright"
+            ? "F — Construcción A conservada con un tenedor vertical añadido; mango arriba y púas hacia abajo."
+            : "Primera construcción paramétrica. Aún no aprobada.",
       createdAt: new Date().toISOString(), params: clone(variant.params)
     };
     history[key] = [entry];
@@ -173,8 +185,10 @@ function updateStageStatus() {
   $("viewportLabel").textContent = VARIANTS[state.activeVariant].label;
   const poseCaption = $("viewportPoseCaption");
   if (poseCaption) poseCaption.textContent = state.activeVariant === "fork-twirl"
-    ? "Tenedor integrado · Sin animación · Vista de tres cuartos"
-    : "Sin accesorios · Sin animación · Vista de tres cuartos";
+    ? "Pasta enrollada en el tenedor · Sin animación · Vista de tres cuartos"
+    : state.activeVariant === "fork-upright"
+      ? "Tenedor vertical · Mango arriba · Púas hacia abajo"
+      : "Sin accesorios · Sin animación · Vista de tres cuartos";
   $("selectCandidateBtn").textContent = status === "candidate" ? "✓ Candidata seleccionada" : "Marcar como candidata";
   const checks = state.checklists[state.activeVariant] || [];
   const savedVersionMatchesDraft = JSON.stringify(currentEntry()?.params || {}) === JSON.stringify(activeParams);
@@ -222,6 +236,7 @@ function buildSpaghetti(params, variantKey, forceColorMode = null) {
   const silhouette = forceColorMode === "silhouette" || (forceColorMode === null && silhouetteMode);
   if (variantKey === "noodle-nest") return buildSpaghettiNoodleNest(params, silhouette);
   if (variantKey === "fork-twirl") return buildSpaghettiForkTwirl(params, silhouette);
+  if (variantKey === "fork-upright") return buildSpaghettiForkUpright(params, silhouette);
   const root = new THREE.Group();
   root.name = "Spaghetti";
   root.userData.characterId = "spaghetti";
@@ -774,6 +789,63 @@ function buildSpaghettiForkTwirl(params, silhouette = false) {
   addMesh(pasta, new THREE.SphereGeometry(1, 18, 12), tongueMat, [
     0, mouthY - 0.05 * mouthScale, mouthZ + 0.05
   ], [0.068 * mouthScale, 0.026 * mouthScale, 0.02]).name = "Tongue";
+
+  return root;
+}
+
+
+function buildSpaghettiForkUpright(params, silhouette = false) {
+  // F deliberately reuses the exact A character builder. Only the fork is new.
+  const root = buildSpaghetti(params, "vertical-knot", silhouette ? "silhouette" : "color");
+  root.name = "Spaghetti · A + Upright Fork F";
+  root.userData.designVariant = "F · Modelo A + tenedor vertical";
+
+  const fork = new THREE.Group();
+  fork.name = "Upright fork · handle up, tines down";
+  fork.position.set(0.72, 0, 0.28);
+  root.add(fork);
+
+  const metalMat = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#c7d0da",
+    metalness: silhouette ? 0 : 0.82,
+    roughness: silhouette ? 1 : 0.23
+  });
+  const highlightMat = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#edf1f5",
+    metalness: silhouette ? 0 : 0.86,
+    roughness: silhouette ? 1 : 0.19
+  });
+
+  // The neck and long handle rise above the character.
+  const handlePoints = [
+    point(0, 0.73, 0),
+    point(0.005, 0.96, 0),
+    point(-0.005, 1.28, 0),
+    point(0, 1.66, 0),
+    point(0, 2.02, 0),
+    point(0, 2.17, 0)
+  ];
+  addTube(fork, handlePoints, 0.048, metalMat, 64, 14).name = "Long upright fork handle";
+  addMesh(fork, new THREE.SphereGeometry(1, 22, 16), highlightMat, [
+    0, 2.17, 0
+  ], [0.073, 0.145, 0.058]).name = "Rounded handle end";
+
+  // The crossbar is at the bottom of the handle. Four tines extend down from it.
+  addMesh(fork, new THREE.BoxGeometry(0.29, 0.065, 0.075), metalMat, [
+    0, 0.72, 0
+  ]).name = "Fork tine bridge";
+
+  [-1.5, -0.5, 0.5, 1.5].forEach((slot, index) => {
+    const x = slot * 0.071;
+    const tinePoints = [
+      point(x * 0.88, 0.70, 0),
+      point(x, 0.57, 0.008),
+      point(x * 1.04, 0.39, 0.018),
+      point(x * 1.08, 0.24, 0.025)
+    ];
+    addTube(fork, tinePoints, 0.018, index % 2 ? highlightMat : metalMat, 34, 9)
+      .name = "Downward fork tine " + (index + 1);
+  });
 
   return root;
 }
