@@ -1,4 +1,4 @@
-const CACHE_NAME = "dentopia-asset-studio-v8";
+const CACHE_NAME = "dentopia-asset-studio-v9";
 const APP_FILES = ["./", "./index.html", "./app.css", "./app.js", "./favicon.svg", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
