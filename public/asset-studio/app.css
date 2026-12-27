@@ -63,3 +63,39 @@
 .pose-actions .btn{padding:6px 8px;font-size:9px}
 @media(max-width:1100px){.character-layout{grid-template-columns:1fr}.character-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.character-list{grid-template-columns:1fr}.pose-grid{grid-template-columns:1fr}.pose-card{grid-template-columns:92px minmax(0,1fr)}.pose-preview{height:115px}.character-check-grid{grid-template-columns:1fr}.master-reference{align-items:flex-start;flex-direction:column}}
+
+
+/* Sprite Factory — multi-style generation and review */
+.factory-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:16px;align-items:start}
+.factory-controls{display:grid;gap:14px;min-width:0}
+.factory-identity-summary{background:#20271a;border:1px solid #35402a;border-radius:11px;padding:13px;margin-top:10px}
+.factory-identity-summary strong{display:block;color:var(--lime);font-size:13px;margin-bottom:4px}
+.factory-identity-summary small{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+.factory-identity-summary p{font-size:11px;line-height:1.55;color:#d7ddce;margin:8px 0}
+.factory-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.factory-style-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:12px;border:1px solid var(--border);background:#20241d;border-radius:11px;color:var(--text);min-height:112px;transition:.15s}
+.factory-style-card:hover{border-color:#7a8f51;transform:translateY(-1px)}
+.factory-style-card.active{background:#293320;border-color:var(--lime);box-shadow:inset 0 0 0 1px #d7ef7555}
+.factory-style-card strong{font-size:12px}
+.factory-style-card small{font-size:10px;line-height:1.45;color:var(--muted)}
+.factory-style-label{font:9px 'DM Mono',monospace;letter-spacing:.1em;color:var(--lime)}
+.factory-cloudflare-fields{display:grid;gap:10px;grid-column:1/-1;padding:12px;border:1px solid #384438;background:#1b241d;border-radius:11px}
+.factory-cloudflare-fields .notice{font-size:10px;line-height:1.5;margin:0}
+.factory-prompt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:17px}
+.factory-prompt-head>strong{font-size:11px}
+.factory-prompt-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto;background:#11140f;border:1px solid var(--border);border-radius:10px;padding:13px;color:#cbd4bd;font:10px/1.55 'DM Mono',monospace;margin:9px 0 0}
+.factory-generation-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.factory-generation-bar .generator-status{flex:1;min-width:180px}
+.factory-history{margin-top:16px}
+.factory-results-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.factory-result-card{overflow:hidden;border:1px solid var(--border);background:#1c211a;border-radius:12px;min-width:0}
+.factory-result-image{height:180px;display:grid;place-items:center;background-color:#ece8db;background-image:linear-gradient(45deg,#d6d2c5 25%,transparent 25%),linear-gradient(-45deg,#d6d2c5 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d6d2c5 75%),linear-gradient(-45deg,transparent 75%,#d6d2c5 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.factory-result-image img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}
+.factory-result-copy{padding:11px;display:grid;gap:5px}
+.factory-result-copy strong{font-size:11px;line-height:1.4}
+.factory-result-copy small{font-size:9px;color:var(--muted);line-height:1.4}
+.factory-result-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.empty-state.compact{padding:22px}
+@media(max-width:1100px){.factory-layout{grid-template-columns:1fr}.factory-results-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.factory-style-grid{grid-template-columns:1fr}.factory-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.factory-result-image{height:145px}.factory-generation-bar{align-items:stretch;flex-direction:column}.factory-generation-bar .btn{width:100%}}
+@media(max-width:460px){.factory-results-grid{grid-template-columns:1fr}.factory-result-image{height:190px}.factory-prompt-head{align-items:flex-start;flex-direction:column}}

@@ -1,4 +1,4 @@
-/* DENTOPIA Asset Studio — local-first MVP 0.1 */
+/* DENTOPIA Asset Studio — local-first MVP 0.2 */
 (() => {
   "use strict";
 
@@ -61,6 +61,20 @@
   let currentPrompt = "";
   let lastGeneratedAssetId = null;
   let freeGeneratorBusy = false;
+  let spriteFactoryCharacterId = "__spaghetti_docs__";
+  let spriteFactoryStyleId = "modern-pixel";
+  let spriteFactoryProvider = "aihorde";
+  let spriteFactoryPose = "neutral";
+  let spriteFactorySize = "512x512";
+  let spriteFactoryExtra = "";
+  let spriteFactoryStatus = "Listo para probar. La salida siempre se guarda como Concept.";
+  let spriteFactoryBusy = false;
+  let spriteFactoryHordeModels = [];
+  let spriteFactoryHordeStatus = "Modelos no consultados.";
+  let spriteFactoryHordeModel = "";
+  let spriteFactoryCloudflareAccount = "";
+  let spriteFactoryCloudflareToken = ""; // Solo memoria de esta pestaña; nunca se persiste.
+
   let objectUrls = [];
   let editorDoc = null;
   let editorTool = "pencil";
@@ -164,6 +178,20 @@
   async function seedDatabase() {
     const existingPalettes = await storeRequest("palettes","getAll");
     if (!existingPalettes.length) for (const palette of seedPalettes) await storeRequest("palettes","put",palette);
+    const existingSpaghettiPalette = existingPalettes.find(p=>p.id==="spaghetti-golden-study-v01");
+    if(!existingSpaghettiPalette){
+      await storeRequest("palettes","put",{
+        id:"spaghetti-golden-study-v01",name:"Spaghetti · Dorado provisional",region:"global",version:1,
+        colors:[
+          {name:"Pasta Highlight",hex:"#FFF0B8"},
+          {name:"Pasta Light",hex:"#F6D77A"},
+          {name:"Pasta Base",hex:"#DDA642"},
+          {name:"Pasta Shadow",hex:"#A96B2D"},
+          {name:"Deep Shadow",hex:"#70452B"},
+          {name:"Face Ink",hex:"#38251F"}
+        ]
+      });
+    }
     const existingAssets = await storeRequest("assets","getAll");
     if (!existingAssets.length) {
       for (const row of seedAssets) {
@@ -756,6 +784,322 @@
       '<div class="map-layout"><section class="panel"><div class="panel-head"><div><h3>Map Canvas</h3><p id="map-size-label">24 × 14 · 336 celdas</p></div><div class="heading-actions"><button class="btn small" data-action="clear-map">Limpiar</button><button class="btn small primary" data-action="save-map">Guardar mapa</button></div></div><div class="map-stage"><canvas id="map-canvas" class="map-canvas" width="576" height="336"></canvas></div></section><section class="panel"><div class="panel-head"><div><h3>Tile palette</h3><p>Elegí el pincel activo</p></div></div><div class="panel-body"><label class="field-label">Nombre del mapa</label><input class="field" id="map-name" value="'+esc(mapName)+'"><div class="tool-group-title" style="margin-top:18px">TILES</div><div class="map-brushes">'+BRUSHES.map(b=>'<button class="brush '+(mapBrush===b[0]?"active":"")+'" data-action="map-brush" data-brush="'+b[0]+'"><span style="background:'+b[2]+'"></span>'+b[1]+'</button>').join("")+'</div><div class="notice" style="margin-top:15px">El blockout usa colores planos. No equivale al tileset final ni fija el tamaño de píxel de los tiles.</div><div class="heading-actions" style="margin-top:14px">'+btn("export-map-png","Exportar PNG","small")+btn("export-map-json","Exportar JSON","small")+'</div><div style="margin-top:20px"><div class="tool-group-title">MAPAS GUARDADOS</div>'+(maps.length?maps.map(m=>'<div class="quick-item"><div class="quick-icon">▩</div><div><strong>'+esc(m.name)+'</strong><small>'+fmtDate(m.updatedAt)+'</small></div><a href="#" data-action="load-map" data-id="'+esc(m.id)+'">Abrir</a></div>').join(""):'<div class="small-text">Todavía no hay mapas guardados.</div>')+'</div></div></section></div>';
   }
 
+
+  const SPRITE_FACTORY_STYLES = [
+    {key:"modern-pixel",name:"Pixel art moderno",label:"DIRECCIÓN ACTUAL",desc:"Pixel clusters limpios, paleta limitada y gran lectura.",prompt:"Modern detailed colorful 2D pixel-art game sprite, crisp pixel clusters aligned to a visible pixel grid, limited harmonious palette, controlled 1-pixel outlines, deliberate highlights and shadows, no antialiasing, no blur."},
+    {key:"16bit-rpg",name:"Pixel art 16-bit RPG",label:"RETRO",desc:"Sensación de RPG clásico, formas compactas y sombras por bloques.",prompt:"Classic 16-bit Japanese RPG pixel sprite aesthetic, compact readable silhouette, carefully clustered pixels, restrained 16 to 24 color palette, clear stepped shading, authentic retro game sprite craft."},
+    {key:"handheld-pixel",name:"Pixel art portátil",label:"BAJA RESOLUCIÓN",desc:"Pocos colores, masas simples y lectura inmediata.",prompt:"Handheld-era pixel-art game sprite, low-resolution visual design, very economical color count, chunky pixel clusters, simplified readable shapes, intentional dithering only where useful."},
+    {key:"hd-pixel",name:"Pixel art HD indie",label:"DETALLADO",desc:"Más detalle y textura, sin perder bordes de píxel.",prompt:"High-definition indie pixel-art character sprite, refined dense pixel clusters, subtle material texture built from pixels, crisp pixel edges, rich but controlled palette, polished professional 2D game asset."},
+    {key:"2d-cartoon",name:"Cartoon 2D",label:"NO PIXEL",desc:"Contorno claro, formas redondeadas y sombreado por planos.",prompt:"Polished hand-drawn 2D cartoon game sprite, bold clean ink outline, rounded expressive shapes, flat colors with restrained cel shading, clean contour, professional animation-game character design, not 3D."},
+    {key:"2d-cel",name:"Cel-shaded 2D",label:"NO PIXEL",desc:"Volumen gráfico y sombras definidas, estilo animación.",prompt:"Stylized 2D cel-shaded game character sprite, confident clean linework, two or three graphic shadow planes, saturated controlled colors, expressive readable silhouette, traditional 2D animation look, not a 3D render."},
+    {key:"2d-painted",name:"Ilustrado 2D",label:"NO PIXEL",desc:"Acabado pintado a mano, textura suave y volumen.",prompt:"Hand-painted 2D fantasy game character sprite, painterly brush texture, warm illustrated lighting, appealing stylized proportions, clean isolated silhouette, polished 2D concept-art finish, not 3D."},
+    {key:"2d-vector",name:"Vectorial 2D",label:"NO PIXEL",desc:"Siluetas limpias, colores planos y geometría simple.",prompt:"Clean vector-inspired 2D game sprite, bold simple shapes, smooth precise contours, flat saturated color blocks, minimal gradient shading, strong iconic silhouette, no 3D rendering."}
+  ];
+  const SPAGHETTI_DOC_PRESET = {
+    name:"Spaghetti",species:"Criatura de pasta larga formada por hebras agrupadas",kind:"creature",region:"global",
+    role:"Protagonista jugable del primer prototipo de combate",
+    identity:"Una criatura fantástica formada por hebras de pasta que se agrupan para formar un cuerpo flexible. Las hebras son su anatomía, no cabello sobre un cuerpo humano.",
+    materials:"Pasta cocida; probar acabado satinado moderado frente a mate seco y suave/fresco. Ningún acabado aprobado.",
+    silhouette:"Estudiar tres alternativas: nudo vertical de hebras (primera candidata), haz suelto y espiral enrollada. Ninguna silueta está aprobada.",
+    proportions:"Probar masa central compacta, cara integrada y extremidades cortas conectadas directamente al cuerpo. Proporciones relativas pendientes de validación.",
+    expression:"Curioso, valiente, impulsivo y persistente. Probar dos ojos ovalados y una boca pequeña integrada, sin dar por aprobada su forma.",
+    signatureFeatures:"Hebras largas visibles y agrupadas; lectura de criatura de pasta antes que cualquier accesorio.",
+    nonNegotiables:"No confundir Spaghetti con Spaghetti Monster. Mantener las hebras como anatomía. No aprobar ninguna propuesta visual sin revisión. La referencia neutral debe gobernar las poses derivadas una vez aprobada.",
+    avoid:"No es una versión pequeña, evolución, fragmento, descendiente ni miembro de la especie de Spaghetti Monster. Evitar cuerpo humano con peluca de fideos, cabeza separada, nariz, accesorios, ropa, armas o adornos no aprobados.",
+    paletteId:"spaghetti-golden-study-v01",
+    palette:[
+      ["Pasta Highlight","#FFF0B8"],["Pasta Light","#F6D77A"],["Pasta Base","#DDA642"],
+      ["Pasta Shadow","#A96B2D"],["Deep Shadow","#70452B"],["Face Ink","#38251F"]
+    ]
+  };
+  const SPRITE_FACTORY_POSES = {
+    neutral:{name:"Neutral / referencia maestra",description:"Neutral idle stance, balanced and relaxed, full body, both feet or supports visible, arms resting naturally, front three-quarter view."},
+    attack:{name:"Ataque",description:"Single static attack-impact pose derived from the exact same body and anatomy, a compact clear forward action, no new accessories or powers."},
+    hurt:{name:"Daño (opcional)",description:"Small readable hurt reaction derived from the same anatomy, subtle recoil, no deformation and no new details. Optional study only."}
+  };
+  function spriteFactoryCharacter() {
+    if(spriteFactoryCharacterId==="__spaghetti_docs__")return SPAGHETTI_DOC_PRESET;
+    return characters.find(c=>c.id===spriteFactoryCharacterId)||SPAGHETTI_DOC_PRESET;
+  }
+  function spriteFactoryPrompt() {
+    const character=spriteFactoryCharacter();
+    const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
+    const pose=SPRITE_FACTORY_POSES[spriteFactoryPose]||SPRITE_FACTORY_POSES.neutral;
+    const palette=palettes.find(p=>p.id===character.paletteId)||palettes.find(p=>p.id==="spaghetti-golden-study-v01")||palettes[0];
+    const paletteText=palette&&palette.colors?palette.colors.map(c=>c.name+" "+c.hex).join(", "):(character.palette||[]).map(c=>c[0]+" "+c[1]).join(", ");
+    const identity=[
+      "Character: "+character.name+". Species: "+(character.species||"Not specified")+". Role: "+(character.role||"Not specified")+".",
+      "Identity: "+(character.identity||"Follow the character brief exactly")+".",
+      "Material: "+(character.materials||"Not approved; follow the material study")+".",
+      "Silhouette: "+(character.silhouette||"Not approved; use the current silhouette study only as a proposal")+".",
+      "Anatomy and proportions: "+(character.proportions||"Not approved; keep the anatomy consistent with the design brief")+".",
+      "Face and personality: "+(character.expression||"Keep facial design simple and readable")+".",
+      "Signature features: "+(character.signatureFeatures||"Preserve the character identity")+".",
+      "Hard rules: "+(character.nonNegotiables||"Do not invent canonical details")+".",
+      "Forbidden changes: "+(character.avoid||"No unapproved accessories, clothes, weapons or extra anatomy")+"."
+    ].join("\n");
+    const spaghettiGuard=character.name==="Spaghetti"||character.species===SPAGHETTI_DOC_PRESET.species
+      ? "DENTOPIA SPAGHETTI DOCUMENT LOCK (documents 35–42): This playable Spaghetti creature is completely separate from Spaghetti Monster, the gigantic extradimensional final boss. Never depict the monster, its miniature, evolution, relative, fragment or species. Pasta strands form the creature's anatomy; they are not hair on a humanoid body. The vertical-knot silhouette, compact body, integrated oval eyes and small mouth, cooked satin material and golden palette are only candidates under test, not approved canon. No nose, separate human head, clothing, weapon, hat, shoes or decorative accessories unless explicitly approved."
+      : "Use the current Character Workshop fields as the design brief. Do not invent new canonical identity features.";
+    const artState=style.key==="modern-pixel"
+      ? "This style matches the current DENTOPIA art-direction decision: modern pixel art. Keep crisp pixels, no blur and no antialiasing."
+      : "This is an exploratory style comparison only. It does NOT replace or change DENTOPIA's current modern-pixel-art direction.";
+    const base=[
+      "Create ONE single full-body 2D game character sprite, centered and isolated, as a visual production concept for DENTOPIA.",
+      identity,spaghettiGuard,
+      "Requested pose: "+pose.name+". "+pose.description,
+      "Style under test: "+style.name+". "+style.prompt,
+      artState,
+      "Palette: "+(palette?palette.name:"Project palette")+": "+paletteText+". Preserve the selected palette where possible; if this style does not support pixel restrictions, preserve the color roles and values.",
+      "Composition: full body visible, consistent front three-quarter view, centered with margin, neutral plain or transparent background, no cast shadow disconnected from the feet.",
+      "Output one static image only. NOT a spritesheet, NOT multiple views, NOT a character lineup, NOT a comic panel, NOT a UI mockup.",
+      "No text, captions, logos, signatures or watermark. Do not show a second character.",
+      "Maintain the same silhouette and design throughout this single image. Optimize for strong readability at small game-sprite scale."
+    ];
+    if(spriteFactoryExtra.trim())base.push("Additional art direction requested by the user: "+spriteFactoryExtra.trim());
+    return base.join("\n\n");
+  }
+  function renderSpriteFactory() {
+    const character=spriteFactoryCharacter();
+    const spaghettiExists=characters.some(c=>c.name.toLowerCase()==="spaghetti");
+    const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
+    const providerHelp={
+      aihorde:"AI Horde · gratuito y sin cuenta. Usa trabajadores voluntarios; la cola anónima puede ser lenta y los modelos activos cambian.",
+      pollinations:"Pollinations Classic · sin clave, mejor esfuerzo. Una imagen cada 45 s por IP; el endpoint puede cambiar o no responder.",
+      cloudflare:"Cloudflare Workers AI · requiere cuenta, Account ID y token personal. El plan Free incluye una cuota diaria, no generación ilimitada."
+    }[spriteFactoryProvider];
+    const hordeOptions=['<option value="">Automático · cualquier modelo activo</option>'].concat(spriteFactoryHordeModels.map(m=>'<option value="'+esc(m.name)+'" '+(spriteFactoryHordeModel===m.name?"selected":"")+'>'+esc(m.name)+' · '+Number(m.count||0)+' workers · cola '+Number(m.queued||0)+'</option>')).join("");
+    const history=assets.filter(a=>(a.tags||[]).includes("sprite-factory")).slice(0,12);
+    const historyHtml=history.length?'<div class="factory-results-grid">'+history.map(a=>{
+      const styleName=(SPRITE_FACTORY_STYLES.find(s=>s.key===a.styleKey)||{}).name||a.styleKey||"Estilo";
+      const poseName=(SPRITE_FACTORY_POSES[a.poseKey]||{}).name||a.poseKey||"Pose";
+      return '<article class="factory-result-card"><div class="factory-result-image"><img src="'+imgUrl(a.image)+'" alt="'+esc(a.title)+'"></div><div class="factory-result-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(styleName)+' · '+esc(poseName)+' · '+esc((a.source||{}).tool||"")+'</small><small>'+esc(a.dimensions?a.dimensions.width+" × "+a.dimensions.height+" px":"Imagen")+' · Concept</small><div class="factory-result-actions">'+btn("open-editor","Pixel Editor","small","data-id=\""+esc(a.id)+"\"")+btn("view-generated-asset","Biblioteca","small ghost","data-id=\""+esc(a.id)+"\"")+(a.poseKey==="neutral"?btn("factory-link-master","Usar como Master","small ghost","data-id=\""+esc(a.id)+"\""):btn("factory-link-pose","Vincular pose","small ghost","data-id=\""+esc(a.id)+"\""))+'</div></div></article>';
+    }).join("")+'</div>':'<div class="empty-state compact"><div class="empty-icon">✦</div><h3>Todavía no hay sprites de prueba</h3><p>Generá una variante por estilo. Todas se guardan como Conceptos para poder compararlas y corregirlas.</p></div>';
+    const selectedCharacterId=spriteFactoryCharacterId==="__spaghetti_docs__"?"__spaghetti_docs__":spriteFactoryCharacterId;
+    const charactersOptions=['<option value="__spaghetti_docs__" '+(selectedCharacterId==="__spaghetti_docs__"?"selected":"")+'>Spaghetti · preset de documentos 35–42</option>'].concat(characters.filter(c=>c.status!=="archived").map(c=>'<option value="'+esc(c.id)+'" '+(selectedCharacterId===c.id?"selected":"")+'>'+esc(c.name)+' · '+esc(c.species||c.kind||"Character")+'</option>')).join("");
+    const cloudflareFields=spriteFactoryProvider==="cloudflare"
+      ? '<div class="factory-cloudflare-fields"><div class="form-group"><label class="field-label">Cloudflare Account ID</label><input class="field" id="factory-cf-account" autocomplete="off" spellcheck="false" value="'+esc(spriteFactoryCloudflareAccount)+'" placeholder="Account ID"></div><div class="form-group"><label class="field-label">API token (Workers AI)</label><input class="field" type="password" id="factory-cf-token" autocomplete="off" value="'+esc(spriteFactoryCloudflareToken)+'" placeholder="Token con permisos de Workers AI"></div><div class="notice">El token se conserva solo en la memoria de esta pestaña: no se guarda en IndexedDB, backups ni GitHub. Se envía desde tu navegador a Cloudflare. Usá un token limitado y no utilices esta opción en un equipo compartido.</div></div>'
+      : "";
+    const modelFields=spriteFactoryProvider==="aihorde"
+      ? '<div class="form-group"><label class="field-label">Modelo de AI Horde</label><div class="heading-actions"><select class="select" id="factory-horde-model">'+hordeOptions+'</select>'+btn("factory-refresh-models","Actualizar modelos","small")+'</div><small class="small-text">'+esc(spriteFactoryHordeStatus)+'</small></div>'
+      : "";
+    const styleCards=SPRITE_FACTORY_STYLES.map(s=>'<button type="button" class="factory-style-card '+(s.key===spriteFactoryStyleId?"active":"")+'" data-action="factory-style" data-style="'+esc(s.key)+'"><span class="factory-style-label">'+esc(s.label)+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.desc)+'</small></button>').join("");
+    const createDraftButton=!spaghettiExists&&selectedCharacterId==="__spaghetti_docs__"?btn("factory-create-spaghetti","Crear ficha Draft en Character Workshop","small"):"";
+    return pageHeading("SPRITE PRODUCTION / MULTI-STYLE LAB","Sprite Factory","Generá, compará e importá sprites 2D con la identidad, las restricciones y las paletas de DENTOPIA. Probá varios estilos sin convertirlos automáticamente en arte final.",'<span class="pill blue">STYLES · AI · LOCAL</span>')+
+      '<div class="factory-layout"><section class="factory-controls">'+
+        '<section class="panel"><div class="panel-head"><div><h3>01 · Personaje y documentos</h3><p>La identidad alimenta el prompt de generación.</p></div><span class="pill">DESIGN LOCK</span></div><div class="panel-body">'+
+          '<div class="form-group"><label class="field-label">Personaje / ficha maestra</label><select class="select" id="factory-character">'+charactersOptions+'</select></div>'+
+          '<div class="factory-identity-summary"><strong>'+esc(character.name)+'</strong><small>'+esc(character.species||"Especie pendiente")+' · '+esc(character.role||"Rol pendiente")+'</small><p>'+esc(character.identity||SPAGHETTI_DOC_PRESET.identity)+'</p><small>Las propuestas de silueta, cara, material y paleta de Spaghetti se incluyen como candidatas, no como canon.</small></div>'+
+          '<div class="heading-actions" style="margin-top:12px">'+createDraftButton+btn("go-characters","Abrir Character Workshop","small ghost")+'</div>'+
+        '</div></section>'+
+        '<section class="panel"><div class="panel-head"><div><h3>02 · Estilos 2D para comparar</h3><p>La dirección oficial sigue siendo pixel art moderno. Los demás son experimentos visuales.</p></div><span class="pill">'+SPRITE_FACTORY_STYLES.length+' estilos</span></div><div class="panel-body"><div class="factory-style-grid">'+styleCards+'</div></div></section>'+
+        '<section class="panel"><div class="panel-head"><div><h3>03 · Generador y salida</h3><p>Elegí proveedor, pose, tamaño y modelo.</p></div><span class="pill orange">CONCEPT ONLY</span></div><div class="panel-body"><div class="form-grid">'+
+          '<div class="form-group"><label class="field-label">Proveedor</label><select class="select" id="factory-provider"><option value="aihorde" '+(spriteFactoryProvider==="aihorde"?"selected":"")+'>AI Horde · Gratis, anónimo</option><option value="pollinations" '+(spriteFactoryProvider==="pollinations"?"selected":"")+'>Pollinations Classic · Experimental</option><option value="cloudflare" '+(spriteFactoryProvider==="cloudflare"?"selected":"")+'>Cloudflare Workers AI · Token propio</option></select><small class="small-text">'+esc(providerHelp)+'</small></div>'+
+          '<div class="form-group"><label class="field-label">Pose</label><select class="select" id="factory-pose">'+Object.entries(SPRITE_FACTORY_POSES).map(([key,p])=>'<option value="'+key+'" '+(spriteFactoryPose===key?"selected":"")+ '>'+esc(p.name)+'</option>').join("")+'</select></div>'+
+          '<div class="form-group"><label class="field-label">Tamaño de generación</label><select class="select" id="factory-size"><option value="512x512" '+(spriteFactorySize==="512x512"?"selected":"")+'>512 × 512</option><option value="768x768" '+(spriteFactorySize==="768x768"?"selected":"")+'>768 × 768</option><option value="768x512" '+(spriteFactorySize==="768x512"?"selected":"")+'>768 × 512</option></select></div>'+
+          modelFields+
+          cloudflareFields+
+          '<div class="form-group full"><label class="field-label">Indicaciones adicionales (opcional)</label><textarea class="textarea" id="factory-extra" rows="3" placeholder="Ej. probar contorno más grueso, mantener el cuerpo más compacto...">'+esc(spriteFactoryExtra)+'</textarea></div>'+
+        '</div><div class="factory-prompt-head"><strong>Prompt completo con reglas DENTOPIA</strong><div class="heading-actions">'+btn("factory-copy-prompt","Copiar","small ghost")+btn("factory-download-prompt","Descargar TXT","small ghost")+'</div></div><pre class="factory-prompt-preview" id="factory-prompt-preview">'+esc(spriteFactoryPrompt())+'</pre>'+
+        '<div class="factory-generation-bar"><button class="btn primary" data-action="factory-generate" '+(spriteFactoryBusy?"disabled":"")+'>'+ (spriteFactoryBusy?"Generando…":"✦ Generar este estilo")+'</button><span id="factory-status" class="generator-status">'+esc(spriteFactoryStatus)+'</span></div>'+
+        '<div class="notice" style="margin-top:12px">Los proveedores integrados trabajan por texto: la referencia maestra se incorpora al prompt, pero no se adjunta automáticamente como imagen de referencia. Comprobá la consistencia en la comparación y en Pixel Editor. No se garantiza fondo transparente real; limpiá el fondo si el modelo lo dibuja.</div>'+
+        '</div></section></div>'+
+      '<section class="panel factory-history"><div class="panel-head"><div><h3>04 · Comparador de resultados</h3><p>Historial local de variantes, estilos y proveedores. Todo permanece como Concept hasta revisión.</p></div><span class="pill">'+history.length+' resultados recientes</span></div><div class="panel-body">'+historyHtml+'</div></section></div>';
+  }
+  function setSpriteFactoryStatus(message) {
+    spriteFactoryStatus=message;
+    const el=$("#factory-status");
+    if(el)el.textContent=message;
+  }
+  async function loadSpriteFactoryModels() {
+    spriteFactoryHordeStatus="Consultando modelos con workers activos…";
+    const status=$("#factory-status");if(status)status.textContent=spriteFactoryHordeStatus;
+    try{
+      const response=await fetch("https://aihorde.net/api/v2/status/models",{method:"GET",headers:{"Client-Agent":"DENTOPIA-Asset-Studio:0.2:https://github.com/matibh/Dentopia"},cache:"no-store"});
+      if(!response.ok)throw new Error("AI Horde respondió "+response.status);
+      const data=await response.json();
+      spriteFactoryHordeModels=Array.isArray(data)?data.filter(m=>Number(m.count)>0).sort((a,b)=>Number(b.count)-Number(a.count)).slice(0,80):[];
+      spriteFactoryHordeStatus=spriteFactoryHordeModels.length?("Modelos activos: "+spriteFactoryHordeModels.length+". La disponibilidad puede cambiar."):"No hay workers activos en el listado; se puede intentar el modo automático.";
+      if(spriteFactoryHordeModel&&!spriteFactoryHordeModels.some(m=>m.name===spriteFactoryHordeModel))spriteFactoryHordeModel="";
+    }catch(error){
+      spriteFactoryHordeModels=[];
+      spriteFactoryHordeStatus="No se pudo consultar la lista de modelos (CORS o servicio). El modo automático puede seguir funcionando.";
+    }
+    render();
+  }
+  function spriteFactoryBlobFromBase64(base64,mimeType) {
+    const binary=atob(base64);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return new Blob([bytes],{type:mimeType||"image/jpeg"});
+  }
+  async function requestSpriteFromHorde(promptText,width,height) {
+    const seed=Math.floor(Math.random()*2147483647);
+    const body={
+      prompt:promptText+" ### photorealistic, 3d render, blurry, text, letters, watermark, signature, multiple characters, sprite sheet, antialiased pixels",
+      params:{width,height,steps:25,cfg_scale:7,seed:String(seed),sampler_name:"k_euler",karras:true,n:1},
+      nsfw:false,censor_nsfw:true,r2:true,replacement_filter:true
+    };
+    if(spriteFactoryHordeModel)body.models=[spriteFactoryHordeModel];
+    const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"DENTOPIA-Asset-Studio:0.2:https://github.com/matibh/Dentopia"};
+    const submit=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers,body:JSON.stringify(body)});
+    if(!submit.ok){
+      let message="AI Horde respondió "+submit.status;
+      try{const data=await submit.json();message+=" · "+(data.message||data.errors?.[0]?.message||"No se pudo iniciar la solicitud.");}catch(_){}
+      throw new Error(message);
+    }
+    const queued=await submit.json();
+    if(!queued.id)throw new Error("AI Horde no devolvió un ID de generación.");
+    const started=Date.now();
+    let check=null;
+    while(Date.now()-started<300000){
+      await new Promise(resolve=>setTimeout(resolve,2400));
+      const poll=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(queued.id),{headers:{"apikey":"0000000000","Client-Agent":headers["Client-Agent"]},cache:"no-store"});
+      if(!poll.ok)throw new Error("No se pudo consultar la cola de AI Horde ("+poll.status+").");
+      check=await poll.json();
+      const queue=check.queue_position!=null?" · posición en cola "+check.queue_position:"";
+      const estimate=check.wait_time!=null?" · espera estimada "+Math.ceil(check.wait_time)+" s":"";
+      setSpriteFactoryStatus((check.done?"Generación terminada. Recuperando imagen…":"AI Horde está trabajando"+queue+estimate));
+      if(check.faulted)throw new Error("AI Horde marcó el trabajo como fallido. Probá otro modelo o reducí el tamaño.");
+      if(check.done)break;
+    }
+    if(!check||!check.done)throw new Error("La cola de AI Horde superó los cinco minutos. Podés volver a intentar con otro modelo.");
+    const resultResponse=await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(queued.id),{headers:{"Client-Agent":headers["Client-Agent"]},cache:"no-store"});
+    if(!resultResponse.ok)throw new Error("No se pudo recuperar el resultado de AI Horde ("+resultResponse.status+").");
+    const result=await resultResponse.json();
+    const generation=result.generations&&result.generations[0];
+    if(!generation||!generation.img)throw new Error("AI Horde terminó sin devolver una imagen.");
+    let blob;
+    if(String(generation.img).startsWith("data:")){
+      const parts=generation.img.split(",");
+      const mime=(parts[0].match(/data:([^;]+)/)||[])[1]||"image/png";
+      blob=spriteFactoryBlobFromBase64(parts[1],mime);
+    }else{
+      const imageResponse=await fetch(generation.img,{mode:"cors",credentials:"omit",cache:"no-store"});
+      if(!imageResponse.ok)throw new Error("No se pudo descargar la imagen generada desde el worker.");
+      blob=await imageResponse.blob();
+    }
+    return {blob,provider:"AI Horde",model:generation.model||spriteFactoryHordeModel||"Auto (worker asignado)",seed:generation.seed||seed,worker:generation.worker_name||"",requestId:queued.id,endpoint:"https://aihorde.net/api/v2/generate/async"};
+  }
+  async function requestSpriteFromPollinations(promptText,width,height) {
+    const seed=Math.floor(Math.random()*2147483647);
+    const url=new URL("https://image.pollinations.ai/prompt/"+encodeURIComponent(promptText+" Create one single isolated 2D game sprite, not a spritesheet."));
+    url.searchParams.set("width",String(width));url.searchParams.set("height",String(height));url.searchParams.set("seed",String(seed));
+    const response=await fetch(url.toString(),{method:"GET",mode:"cors",credentials:"omit",cache:"no-store"});
+    if(!response.ok){
+      const detail=response.status===429||response.status===402?"Se alcanzó un límite de uso. Pollinations Classic permite una imagen cada 45 segundos por IP.":"";
+      throw new Error("Pollinations Classic respondió "+response.status+". "+detail);
+    }
+    const type=(response.headers.get("content-type")||"").toLowerCase();
+    if(!type.startsWith("image/"))throw new Error("Pollinations no devolvió un archivo de imagen. Puede que el endpoint Classic haya cambiado.");
+    const blob=await response.blob();
+    return {blob,provider:"Pollinations Free API Classic",model:"sana (Classic)",seed,endpoint:url.toString(),requestId:""};
+  }
+  async function requestSpriteFromCloudflare(promptText) {
+    const account=spriteFactoryCloudflareAccount.trim(),token=spriteFactoryCloudflareToken.trim();
+    if(!account||!token)throw new Error("Completá el Account ID y el token personal de Cloudflare.");
+    const endpoint="https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(account)+"/ai/run/@cf/black-forest-labs/flux-1-schnell";
+    const seed=Math.floor(Math.random()*2147483647);
+    const response=await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prompt:promptText,steps:4,seed})});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data||data.success===false){
+      const reason=data&&data.errors&&data.errors[0]?data.errors[0].message:"Revisá el token, los permisos, la cuota gratuita y la configuración de acceso.";
+      throw new Error("Cloudflare Workers AI respondió "+response.status+". "+reason);
+    }
+    const encoded=data.result&&data.result.image;
+    if(!encoded)throw new Error("Cloudflare no devolvió el campo result.image.");
+    return {blob:spriteFactoryBlobFromBase64(encoded,"image/jpeg"),provider:"Cloudflare Workers AI",model:"@cf/black-forest-labs/flux-1-schnell",seed,endpoint,requestId:""};
+  }
+  async function generateSpriteFactory() {
+    if(spriteFactoryBusy)return;
+    const character=spriteFactoryCharacter();
+    const style=SPRITE_FACTORY_STYLES.find(s=>s.key===spriteFactoryStyleId)||SPRITE_FACTORY_STYLES[0];
+    const pose=SPRITE_FACTORY_POSES[spriteFactoryPose]||SPRITE_FACTORY_POSES.neutral;
+    const size=spriteFactorySize.split("x").map(Number);
+    const width=size[0]||512,height=size[1]||512;
+    const promptText=spriteFactoryPrompt();
+    spriteFactoryBusy=true;
+    const button=$('[data-action="factory-generate"]');if(button){button.disabled=true;button.textContent="Generando…";}
+    setSpriteFactoryStatus("Enviando solicitud a "+(spriteFactoryProvider==="aihorde"?"AI Horde":spriteFactoryProvider==="pollinations"?"Pollinations Classic":"Cloudflare Workers AI")+"…");
+    try{
+      let result;
+      if(spriteFactoryProvider==="aihorde")result=await requestSpriteFromHorde(promptText,width,height);
+      else if(spriteFactoryProvider==="pollinations")result=await requestSpriteFromPollinations(promptText,width,height);
+      else result=await requestSpriteFromCloudflare(promptText);
+      if(!result.blob||!result.blob.size)throw new Error("El proveedor devolvió una imagen vacía.");
+      if(result.blob.size>15*1024*1024)throw new Error("La imagen supera el límite de importación de 15 MB.");
+      const bitmap=await createImageBitmap(result.blob);
+      const dimensions={width:bitmap.width,height:bitmap.height};bitmap.close&&bitmap.close();
+      const id=await uniqueAssetId(character.name+"-"+spriteFactoryPose+"-"+style.key);
+      const characterId=characters.some(c=>c.id===spriteFactoryCharacterId)?spriteFactoryCharacterId:null;
+      const asset={
+        id,title:character.name+" · "+pose.name+" · "+style.name,category:characterCategory(character),
+        region:character.region||"global",status:"concept",
+        description:"Sprite Factory · "+style.name+" · "+pose.name+". Variante visual experimental; no representa una decisión aprobada del diseño.",
+        prompt:promptText,paletteId:character.paletteId||"spaghetti-golden-study-v01",
+        tags:["sprite-factory","ai-generated","concept","style-"+style.key,"provider-"+spriteFactoryProvider,"pose-"+spriteFactoryPose,"character-"+slug(character.name)],
+        characterId,poseKey:spriteFactoryPose,styleKey:style.key,providerKey:spriteFactoryProvider,
+        image:result.blob,dimensions,
+        source:{kind:"ai-generated",tool:result.provider,model:result.model,seed:result.seed,worker:result.worker||"",requestId:result.requestId||"",endpoint:result.endpoint,license:"Revisar la licencia del modelo y las condiciones del proveedor antes de cualquier uso comercial.",prompt:promptText,generatedAt:now()},
+        checklist:{silhouette:false,palette:false,scale:false,transparency:false,source:false},
+        reviewNotes:"Concepto generado por Sprite Factory. Revisar identidad, silueta, fondo/transparencia, píxeles, licencia y contraste antes de uso.",
+        createdAt:now(),updatedAt:now(),version:1
+      };
+      await storeRequest("assets","put",asset);await refreshData();selectedAssetId=asset.id;lastGeneratedAssetId=asset.id;
+      spriteFactoryStatus="Guardado como Concept: "+asset.title+" · "+dimensions.width+"×"+dimensions.height+".";
+      render();
+      toast("Sprite de prueba guardado como Concept.");
+    }catch(error){
+      const message=error instanceof TypeError?"No se pudo conectar con el proveedor. Puede ser un bloqueo CORS, una caída temporal o un endpoint no disponible.":(error.message||"Falló la generación.");
+      setSpriteFactoryStatus(message);toast(message,true);console.error(error);
+    }finally{
+      spriteFactoryBusy=false;
+      const button=$('[data-action="factory-generate"]');if(button){button.disabled=false;button.textContent="✦ Generar este estilo";}
+    }
+  }
+  async function createSpaghettiDraft() {
+    const existing=characters.find(c=>c.name.toLowerCase()==="spaghetti");
+    if(existing){spriteFactoryCharacterId=existing.id;selectedCharacterId=existing.id;render();toast("Ya existe la ficha de Spaghetti; la seleccioné.");return;}
+    const palette=palettes.find(p=>p.id==="spaghetti-golden-study-v01");
+    const character={
+      id:await uniqueCharacterId("Spaghetti"),name:SPAGHETTI_DOC_PRESET.name,species:SPAGHETTI_DOC_PRESET.species,kind:"creature",
+      region:"global",role:SPAGHETTI_DOC_PRESET.role,identity:SPAGHETTI_DOC_PRESET.identity,
+      materials:SPAGHETTI_DOC_PRESET.materials,silhouette:SPAGHETTI_DOC_PRESET.silhouette,
+      proportions:SPAGHETTI_DOC_PRESET.proportions,expression:SPAGHETTI_DOC_PRESET.expression,
+      signatureFeatures:SPAGHETTI_DOC_PRESET.signatureFeatures,nonNegotiables:SPAGHETTI_DOC_PRESET.nonNegotiables,
+      avoid:SPAGHETTI_DOC_PRESET.avoid,scale:"Pendiente: fijar escala al comparar la primera composición real de combate.",
+      paletteId:palette?palette.id:"",masterAssetId:null,status:"draft",poses:defaultCharacterPoses(),checks:{},
+      reviewNotes:"Ficha inicial creada desde los documentos de diseño 35–42. Silueta, anatomía, rostro, material y paleta continúan como propuestas.",
+      createdAt:now(),updatedAt:now(),version:1
+    };
+    await storeRequest("characters","put",character);await refreshData();
+    spriteFactoryCharacterId=character.id;selectedCharacterId=character.id;
+    toast("Ficha Draft de Spaghetti creada en Character Workshop.");
+    navigate("characters");
+  }
+  async function linkSpriteFactoryAsset(id,kind) {
+    const character=characters.find(c=>c.id===spriteFactoryCharacterId);
+    const asset=assets.find(a=>a.id===id);
+    if(!character||!asset){toast("Elegí una ficha real de Character Workshop antes de vincular el asset.",true);return;}
+    if(kind==="master"){
+      character.masterAssetId=asset.id;
+      if(character.status==="approved"){character.status="revision";delete character.approvedAt;}
+      character.updatedAt=now();character.version=(character.version||1)+1;
+      asset.tags=[...new Set([...(asset.tags||[]),"character-master-candidate",character.id])];
+      asset.characterId=character.id;
+      await storeRequest("assets","put",asset);await storeRequest("characters","put",character);
+      await refreshData();toast("Referencia vinculada como candidata. Sigue sin aprobar.");
+    }else{
+      const pose=(character.poses||[]).find(p=>p.key===asset.poseKey);
+      if(!pose){toast("No existe una pose "+asset.poseKey+" en esta ficha. Creala primero en Character Workshop.",true);return;}
+      pose.assetId=asset.id;pose.prompt=asset.prompt;pose.updatedAt=now();
+      asset.characterId=character.id;asset.tags=[...new Set([...(asset.tags||[]),character.id,"character-pose"])];
+      await storeRequest("assets","put",asset);await storeRequest("characters","put",character);
+      await refreshData();toast("Concepto vinculado a la pose "+pose.title+".");
+    }
+    render();
+  }
+
   function renderSprites() {
     const available=assets.filter(a=>a.image);
     return pageHeading("ANIMATION / SPRITE LAB","Sprite Lab","Armá tiras de animación cortas con imágenes aprobadas o conceptos importados. La vista previa y el spritesheet se generan localmente.",'<span class="pill">Frame-based · Local</span>')+
@@ -792,10 +1136,10 @@
 
   function render() {
     clearObjectUrls();
-    const labels={home:"Overview",library:"Asset Library",characters:"Character Workshop",create:"Crear asset",editor:"Pixel Editor",sprites:"Sprite Lab",maps:"Tileset & Maps",palettes:"Palettes",review:"Quality Review",export:"Export Manager"};
+    const labels={home:"Overview",library:"Asset Library",characters:"Character Workshop",factory:"Sprite Factory",create:"Crear asset",editor:"Pixel Editor",sprites:"Sprite Lab",maps:"Tileset & Maps",palettes:"Palettes",review:"Quality Review",export:"Export Manager"};
     $("#breadcrumb-current").textContent=labels[activeView]||"Overview";
     $$(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===activeView));
-    const renderers={home:renderHome,library:renderLibrary,characters:renderCharacters,create:renderCreate,editor:renderEditor,sprites:renderSprites,maps:renderMaps,palettes:renderPalettes,review:renderReview,export:renderExport};
+    const renderers={home:renderHome,library:renderLibrary,characters:renderCharacters,factory:renderSpriteFactory,create:renderCreate,editor:renderEditor,sprites:renderSprites,maps:renderMaps,palettes:renderPalettes,review:renderReview,export:renderExport};
     $("#page-content").innerHTML=(renderers[activeView]||renderHome)();
     if(activeView==="editor")initEditorCanvas();
     if(activeView==="maps")drawMap();
@@ -1202,6 +1546,15 @@
       else if(action==="copy-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}await navigator.clipboard.writeText(currentPrompt);toast("Prompt copiado.");}
       else if(action==="download-prompt"){if(!currentPrompt){toast("Primero generá un prompt.",true);return;}downloadBlob(new Blob([currentPrompt],{type:"text/plain"}),"dentopia-asset-prompt.txt");}
       else if(action==="generate-free-concept")await generateFreeConcept();
+      else if(action==="factory-style"){spriteFactoryStyleId=el.dataset.style||"modern-pixel";render();}
+      else if(action==="factory-generate")await generateSpriteFactory();
+      else if(action==="factory-refresh-models")await loadSpriteFactoryModels();
+      else if(action==="factory-create-spaghetti")await createSpaghettiDraft();
+      else if(action==="factory-copy-prompt"){await navigator.clipboard.writeText(spriteFactoryPrompt());toast("Prompt completo copiado.");}
+      else if(action==="factory-download-prompt"){downloadBlob(new Blob([spriteFactoryPrompt()],{type:"text/plain"}),"dentopia-"+slug(spriteFactoryCharacter().name)+"-"+spriteFactoryStyleId+"-prompt.txt");toast("Prompt descargado.");}
+      else if(action==="factory-link-master")await linkSpriteFactoryAsset(id,"master");
+      else if(action==="factory-link-pose")await linkSpriteFactoryAsset(id,"pose");
+      else if(action==="go-characters")navigate("characters");
       else if(action==="view-generated-asset"){selectedAssetId=id;navigate("library");}
 
       else if(action==="new-character"){selectedCharacterId=null;navigate("characters");}
@@ -1325,6 +1678,9 @@
     if(event.target.id==="character-form"){event.preventDefault();saveCharacter(event.target).catch(e=>toast(e.message,true));}
   });
   document.addEventListener("input",event=>{
+    if(event.target.id==="factory-extra"){spriteFactoryExtra=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-cf-account")spriteFactoryCloudflareAccount=event.target.value;
+    if(event.target.id==="factory-cf-token")spriteFactoryCloudflareToken=event.target.value;
     if(["brief-title","brief-category","brief-region","brief-description","brief-constraints","brief-pose","brief-palette"].includes(event.target.id))updatePromptPreview();
     if(event.target.id==="library-search"){
       libraryQuery=event.target.value;
@@ -1335,6 +1691,11 @@
     }
   });
   document.addEventListener("change",event=>{
+    if(event.target.id==="factory-character"){spriteFactoryCharacterId=event.target.value;render();}
+    if(event.target.id==="factory-provider"){spriteFactoryProvider=event.target.value;render();}
+    if(event.target.id==="factory-pose"){spriteFactoryPose=event.target.value;const p=$("#factory-prompt-preview");if(p)p.textContent=spriteFactoryPrompt();}
+    if(event.target.id==="factory-size"){spriteFactorySize=event.target.value;}
+    if(event.target.id==="factory-horde-model"){spriteFactoryHordeModel=event.target.value;}
     if(event.target.id==="library-status"){libraryStatus=event.target.value;render();}
     if(event.target.id==="library-category"){libraryCategory=event.target.value;render();}
     if(event.target.id==="editor-grid"){editorGrid=event.target.checked;drawEditorToCanvas();}
