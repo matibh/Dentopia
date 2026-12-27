@@ -65,6 +65,10 @@
   let spriteFactoryStyleId = "modern-pixel";
   let spriteFactoryProvider = "aihorde";
   let spriteFactoryPose = "neutral";
+  let spriteFactorySilhouette = "vertical-knot";
+  let spriteFactoryFace = "expressive";
+  let spriteFactoryMaterial = "cooked-satin";
+  let spriteFactoryPaletteId = "spaghetti-golden-study-v01";
   let spriteFactorySize = "512x512";
   let spriteFactoryExtra = "";
   let spriteFactoryStatus = "Listo para probar. La salida siempre se guarda como Concept.";
@@ -191,6 +195,19 @@
           {name:"Face Ink",hex:"#38251F"}
         ]
       });
+    }
+    const spaghettiPaletteCandidates = [
+      {id:"spaghetti-cream-study-v01",name:"Spaghetti · Crema provisional",colors:[
+        {name:"Pasta Highlight",hex:"#FFF4D8"},{name:"Pasta Light",hex:"#F2DDAA"},{name:"Pasta Base",hex:"#D8B879"},
+        {name:"Pasta Shadow",hex:"#A98250"},{name:"Deep Shadow",hex:"#654A35"},{name:"Face Ink",hex:"#30231D"}]},
+      {id:"spaghetti-amber-study-v01",name:"Spaghetti · Ámbar provisional",colors:[
+        {name:"Pasta Highlight",hex:"#FFE0A0"},{name:"Pasta Light",hex:"#F4B95F"},{name:"Pasta Base",hex:"#C98235"},
+        {name:"Pasta Shadow",hex:"#8F512A"},{name:"Deep Shadow",hex:"#593323"},{name:"Face Ink",hex:"#2C1E1A"}]}
+    ];
+    for(const candidate of spaghettiPaletteCandidates){
+      if(!existingPalettes.some(p=>p.id===candidate.id)){
+        await storeRequest("palettes","put",{...candidate,region:"global",version:1});
+      }
     }
     const existingAssets = await storeRequest("assets","getAll");
     if (!existingAssets.length) {
