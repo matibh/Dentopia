@@ -1001,9 +1001,10 @@
     const reported=batch.jobs.reduce((sum,j)=>sum+Math.max(j.completed||0,j.remoteFinished||0),0);
     const percent=expected?Math.min(100,Math.round(reported/expected*100)):0;
     const state=batch.cancelled?"Cancelado":spriteFactoryBatchPaused?"Pausado (terminan los trabajos activos)":failed&&!running&&!inQueue?"Terminado con errores":done===batch.jobs.length?"Completado":running?"En producción":"En cola";
+    const hasActiveJobs=batch.jobs.some(job=>!["done","failed","blocked","cancelled"].includes(job.status));
     const buttons='<div class="heading-actions">'+
-      (spriteFactoryBatchPaused&&!batch.cancelled?btn("factory-resume-batch","▶ Reanudar","small primary"):btn("factory-pause-batch","Ⅱ Pausar nuevos trabajos","small"))+
-      (!batch.cancelled&&state!=="Completado"?btn("factory-cancel-batch","Cancelar lote","small danger"):"")+
+      (hasActiveJobs?(spriteFactoryBatchPaused&&!batch.cancelled?btn("factory-resume-batch","▶ Reanudar","small primary"):btn("factory-pause-batch","Ⅱ Pausar nuevos trabajos","small")):"")+
+      (hasActiveJobs&&!batch.cancelled?btn("factory-cancel-batch","Cancelar lote","small danger"):"")+
       (failed?btn("factory-retry-batch","↻ Reintentar fallidos / cancelados","small"):"")+
       '</div>';
     const rows=batch.jobs.map(job=>{
