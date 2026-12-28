@@ -98,3 +98,20 @@ El historial de este personaje es independiente del historial de Spaghetti. Los 
 ## 11. Alcance
 
 La iteración 3 refuerza de forma visible la carne picada, la grasa integrada, las zonas de tostado y el tuco; mejora algunos detalles de la cara y la corona. Las versiones 1 y 2 se conservan en el historial. Esta iteración no declara el diseño aprobado ni altera la historia del personaje, el roster o los assets de Spaghetti. Las poses de ataque, daño y victoria se producirán después de aprobar la identidad neutral.
+
+
+## 12. Concepto B — Rey del Caldero (alternativa de silueta)
+
+**Estado:** primera propuesta alternativa; en revisión; no aprobada.
+
+A diferencia de A, B abandona el cuerpo esférico de una sola pieza y presenta una silueta construida por **dos albóndigas fusionadas**:
+
+- Masa inferior muy ancha, baja y pesada, con una masa superior más pequeña que funciona como cabeza.
+- Rostro ubicado en el volumen superior para cambiar claramente las proporciones y la lectura del personaje.
+- Grupos grandes de carne picada low-poly integrados en el cuerpo inferior.
+- Brazos doblados y pesados, con puños grandes; pies anchos y bajos.
+- El manto reemplaza la capa recta de A: collar ancho alrededor de los hombros y dos paneles laterales abiertos, con ribete dorado.
+- Corona de banda ancha con tres puntas grandes y gema central, en lugar de la corona de cinco puntas de A.
+- Un trazo curvo de tuco en la masa inferior como acento de color.
+
+La alternativa B tiene geometría y parámetros propios. No reutiliza el cuerpo, el rostro ni la corona de A. El usuario puede alternar A/B y comparar ambas siluetas con la misma cámara e iluminación. La historia A v001–v003 permanece intacta.
