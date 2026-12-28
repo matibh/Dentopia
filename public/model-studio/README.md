@@ -2,7 +2,7 @@
 
 **Aplicación:** https://matibh.github.io/Dentopia/model-studio/  
 **Ubicación:** `public/model-studio/`  
-**Versión:** 0.7.0
+**Versión:** 0.8.0
 
 ## Para qué sirve
 
@@ -11,8 +11,8 @@ Es el taller de modelos tridimensionales de DENTOPIA. La biblioteca permite trab
 ## Funciones incluidas
 
 - Visor 3D interactivo con rotación, zoom, grilla y vista de silueta.
-- Seis variantes independientes para Spaghetti: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada, D — Nido de hebras, E — Enroscado en tenedor y F — Modelo A + tenedor vertical. El Rey Albóndiga tiene su ficha, geometría e historial propios: A — Rey clásico.
-- Controles paramétricos por personaje: Spaghetti conserva volumen, altura, hebras, enroscado, rostro, rugosidad y colores; Rey Albóndiga añade controles de corona, largo de capa, inclinación de cejas, cuerpo y expresión. F reutiliza las hebras y el rostro de A; el tenedor pasa por el centro del espiral y las hebras lo rodean. El mango es largo, propio de un tenedor grande, y sobresale ampliamente por arriba. Las cuatro púas son largas, separadas y visibles por debajo de los pies. El utensilio es simple, low-poly y de acero metálico reflectante.
+- Seis variantes independientes para Spaghetti: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada, D — Nido de hebras, E — Enroscado en tenedor y F — Modelo A + tenedor vertical. El Rey Albóndiga tiene su ficha, geometría e historial propios: A — Rey clásico, con iteración 1 preservada e iteración 2 de carne picada low-poly.
+- Controles paramétricos por personaje: Spaghetti conserva volumen, altura, hebras, enroscado, rostro, rugosidad y colores; Rey Albóndiga añade controles de corona, capa, cejas, cantidad de grasita, tuco, tostado sutil y grano de carne picada. F reutiliza las hebras y el rostro de A; el tenedor pasa por el centro del espiral y las hebras lo rodean. El mango es largo, propio de un tenedor grande, y sobresale ampliamente por arriba. Las cuatro púas son largas, separadas y visibles por debajo de los pies. El utensilio es simple, low-poly y de acero metálico reflectante.
 - Guardado local de las variantes y sus versiones.
 - Historial que conserva cada iteración y permite volver a una versión anterior.
 - Comparación lado a lado con cámara e iluminación equivalentes.
@@ -24,7 +24,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La biblioteca permite trab
 ## Cómo trabajar
 
 1. Abrí la aplicación en el mismo navegador y perfil en el que vas a seguir trabajando.
-2. Elegí **Spaghetti** o **Rey Albóndiga** en Model Library. Spaghetti conserva sus seis variantes; Rey Albóndiga abre una ficha separada con una primera propuesta de albóndiga robusta, corona dorada, capa bordó y expresión orgullosa. Sus controles son independientes.
+2. Elegí **Spaghetti** o **Rey Albóndiga** en Model Library. Spaghetti conserva sus seis variantes; Rey Albóndiga abre una ficha separada. La iteración 2 agrega textura de carne picada, pequeños trozos de grasa, tuco brillante muy moderado y marcas suaves de tostado; conserva corona dorada, capa bordó y rostro realzado. La versión 1 permanece en el historial.
 3. Arrastrá el modelo para rotarlo; utilizá la rueda para acercar o alejar.
 4. Cambiá una variable por vez cuando estés comparando una hipótesis visual.
 5. Escribí qué querés probar y usá **Guardar como nueva versión**. Las versiones anteriores se conservan.
@@ -35,7 +35,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La biblioteca permite trab
 
 - La geometría de esta primera versión se construye de manera procedural con parámetros editables de Three.js. No es un generador de texto-a-3D ni un escultor libre tipo Blender.
 - No requiere API key, backend, cuenta ni servicio pago. El navegador sí necesita conexión para cargar Three.js desde jsDelivr y debe tener WebGL habilitado.
-- Las variantes D, E y F de Spaghetti y el concepto A del Rey Albóndiga son propuestas de diseño todavía no aprobadas. F reutiliza los fideos y el rostro de A, pero libera el soporte interior para que el tenedor atraviese el centro del espiral y quede rodeado por las hebras. El mango es mucho más alto y largo; las cuatro púas se prolongan ampliamente por debajo de los pies y quedan visibles de frente. El tenedor usa geometría simple low-poly y metal reflectante.
+- Las variantes D, E y F de Spaghetti y los conceptos A del Rey Albóndiga (iteraciones 1 y 2) son propuestas de diseño todavía no aprobadas. F reutiliza los fideos y el rostro de A, pero libera el soporte interior para que el tenedor atraviese el centro del espiral y quede rodeado por las hebras. El mango es mucho más alto y largo; las cuatro púas se prolongan ampliamente por debajo de los pies y quedan visibles de frente. El tenedor usa geometría simple low-poly y metal reflectante.
 - Los datos se guardan en el almacenamiento local del navegador. No se sincronizan con GitHub ni con otros dispositivos; exportá backups JSON con frecuencia.
 - Exporta geometría y materiales del modelo como GLB. No incluye rig esquelético ni ciclos de animación en esta primera versión.
 - Una versión marcada Approved es una decisión explícita del usuario; el Studio no certifica automáticamente la calidad del modelo.
