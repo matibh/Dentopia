@@ -57,15 +57,39 @@ const VARIANTS = {
   },
   "fork-upright": {
     letter: "F", name: "Modelo A + tenedor vertical", label: "F · MODELO A + TENEDOR",
-    description: "Conserva el cuerpo de la variante A y suma un tenedor vertical a su lado, con el mango arriba y las púas hacia abajo.",
+    description: "Conserva el cuerpo de la variante A y atraviesa el espiral con un tenedor vertical.",
     params: {
       width: 0.58, height: 1.75, strands: 7, strandRadius: 0.071,
       twist: 1.35, looseness: 0.18, eyeSize: 1, eyeSpread: 0.17,
       armLength: 0.85, roughness: 0.38,
       baseColor: "#e5b45e", lightColor: "#f5d78a", shadowColor: "#b77b38"
     }
+  },
+  "king-classic": {
+    letter: "A", name: "Rey clásico", label: "A · REY CLÁSICO",
+    characterId: "meatball-king",
+    description: "Albóndiga robusta, corona dorada, capa bordó y expresión orgullosa.",
+    params: {
+      width: 0.90, height: 1.82, eyeSize: 1.15, eyeSpread: 0.22,
+      armLength: 0.78, mouthSize: 1.10, crownHeight: 1.0,
+      capeLength: 1.0, browAngle: 0.28, roughness: 0.62,
+      baseColor: "#a95736", lightColor: "#d17b4e", shadowColor: "#713a29"
+    }
   }
 };
+
+const CHARACTERS = {
+  spaghetti: {
+    name: "Spaghetti", code: "SPG-001", defaultVariant: "vertical-knot",
+    variants: ["vertical-knot", "loose-bundle", "spiral-wrap", "noodle-nest", "fork-twirl", "fork-upright"]
+  },
+  "meatball-king": {
+    name: "Rey Albóndiga", code: "BOSS-001", defaultVariant: "king-classic",
+    variants: ["king-classic"]
+  }
+};
+function variantCharacter(key) { return VARIANTS[key]?.characterId || "spaghetti"; }
+function activeVariantKeys() { return CHARACTERS[state.activeCharacter]?.variants || CHARACTERS.spaghetti.variants; }
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function createInitialState() {
@@ -82,7 +106,9 @@ function createInitialState() {
           ? "E — Spaghetti enrollado alrededor de las púas de un tenedor; concepto nuevo."
           : key === "fork-upright"
             ? "F — Construcción A conservada con un tenedor vertical añadido; mango arriba y púas hacia abajo."
-            : "Primera construcción paramétrica. Aún no aprobada.",
+            : key === "king-classic"
+              ? "A — Primera propuesta del Rey Albóndiga: cuerpo robusto, corona, capa y expresión orgullosa. Pendiente de revisión."
+              : "Primera construcción paramétrica. Aún no aprobada.",
       createdAt: new Date().toISOString(), params: clone(variant.params)
     };
     history[key] = [entry];
@@ -92,7 +118,7 @@ function createInitialState() {
   });
   return {
     schema: "dentopia-model-studio", schemaVersion: 1,
-    characterId: "spaghetti", activeVariant: "vertical-knot",
+    characterId: "spaghetti", activeCharacter: "spaghetti", activeVariant: "vertical-knot",
     history, drafts, activeIndex, checklists,
     iterationNote: "",
     characterApproved: false
@@ -121,7 +147,10 @@ function loadState() {
       if (!Array.isArray(saved.checklists[key])) saved.checklists[key] = [false, false, false, false, false];
       saved.checklists[key] = Array.from({ length: 5 }, (_, i) => !!saved.checklists[key][i]);
     });
-    if (!VARIANTS[saved.activeVariant]) saved.activeVariant = "vertical-knot";
+    if (!CHARACTERS[saved.activeCharacter]) saved.activeCharacter = "spaghetti";
+    if (!VARIANTS[saved.activeVariant] || variantCharacter(saved.activeVariant) !== saved.activeCharacter) {
+      saved.activeVariant = CHARACTERS[saved.activeCharacter].defaultVariant;
+    }
     saved.iterationNote = typeof saved.iterationNote === "string" ? saved.iterationNote : "";
     delete saved.checklist;
     return { ...base, ...saved };
@@ -130,7 +159,7 @@ function loadState() {
   }
 }
 let state = loadState();
-let activeParams = clone(state.drafts[state.activeVariant]);
+let activeParams = clone(state.drafts[state.activeVariant] || VARIANTS[state.activeVariant].params);
 let silhouetteMode = false;
 let gridVisible = true;
 let renderer, scene, camera, modelRoot, gridHelper, floor;
@@ -182,15 +211,27 @@ function selectedStatus() { return currentEntry()?.status || "concept"; }
 function updateStageStatus() {
   const status = selectedStatus();
   const labels = { concept: "CONCEPT", revision: "REVISION", candidate: "CANDIDATE", approved: "MASTER APPROVED" };
+  const character = CHARACTERS[state.activeCharacter] || CHARACTERS.spaghetti;
+  const king = state.activeCharacter === "meatball-king";
   $("stageStatus").textContent = labels[status] || "CONCEPT";
   $("stageStatus").className = "status-pill" + (status === "approved" ? " approved-pill" : status === "candidate" ? " candidate-pill" : "");
+  $("characterTitle").textContent = character.name;
+  $("characterEyebrow").textContent = "CHARACTER WORKSHOP / " + character.code;
   $("viewportLabel").textContent = VARIANTS[state.activeVariant].label;
+  $("variantSectionTitle").textContent = king ? "Diseño del Rey Albóndiga" : "Variantes de Spaghetti";
+  $("variantSectionNote").textContent = king
+    ? "A · Primera propuesta · Corona, capa y cuerpo por revisar"
+    : "A–F conservadas · Cada variante mantiene su propio historial";
+  $("selectSpaghettiBtn").classList.toggle("active", !king);
+  $("selectKingBtn").classList.toggle("active", king);
   const poseCaption = $("viewportPoseCaption");
-  if (poseCaption) poseCaption.textContent = state.activeVariant === "fork-twirl"
-    ? "Pasta enrollada en el tenedor · Sin animación · Vista de tres cuartos"
-    : state.activeVariant === "fork-upright"
-      ? "Tenedor dentro del espiral · Fideos enrollados alrededor · Púas hacia abajo"
-      : "Sin accesorios · Sin animación · Vista de tres cuartos";
+  if (poseCaption) poseCaption.textContent = king
+    ? "Jefe del Campeonato del Caldero · Pose neutral · Vista de tres cuartos"
+    : state.activeVariant === "fork-twirl"
+      ? "Pasta enrollada en el tenedor · Sin animación · Vista de tres cuartos"
+      : state.activeVariant === "fork-upright"
+        ? "Tenedor dentro del espiral · Fideos enrollados alrededor · Púas hacia abajo"
+        : "Sin accesorios · Sin animación · Vista de tres cuartos";
   $("selectCandidateBtn").textContent = status === "candidate" ? "✓ Candidata seleccionada" : "Marcar como candidata";
   const checks = state.checklists[state.activeVariant] || [];
   const savedVersionMatchesDraft = JSON.stringify(currentEntry()?.params || {}) === JSON.stringify(activeParams);
@@ -869,6 +910,195 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
   return root;
 }
 
+function buildMeatballKing(params, forceColorMode = null) {
+  const silhouette = forceColorMode === "silhouette" || (forceColorMode === null && silhouetteMode);
+  const root = new THREE.Group();
+  root.name = "Rey Albóndiga · A · Rey clásico";
+  root.userData.characterId = "meatball-king";
+  root.userData.assetType = "boss-character";
+  root.userData.role = "jefe del Campeonato del Caldero";
+
+  const radiusX = params.width * 1.05;
+  const radiusY = params.height * 0.52;
+  const radiusZ = radiusX * 0.84;
+  const bodyY = radiusY + 0.16;
+  const topY = bodyY + radiusY;
+
+  const meatBase = new THREE.Color(params.baseColor);
+  const meatLight = new THREE.Color(params.lightColor);
+  const meatShadow = new THREE.Color(params.shadowColor);
+  const bodyGeometry = new THREE.IcosahedronGeometry(1, 4);
+  const bodyPositions = bodyGeometry.attributes.position;
+  const vertexColors = [];
+  for (let i = 0; i < bodyPositions.count; i++) {
+    const x = bodyPositions.getX(i);
+    const y = bodyPositions.getY(i);
+    const z = bodyPositions.getZ(i);
+    const grain = Math.sin(x * 8.1 + y * 4.3 + z * 5.7) * Math.cos(y * 7.4 - z * 5.2 + x * 2.9);
+    const bump = grain * 0.018;
+    bodyPositions.setXYZ(i, x * (1 + bump), y * (1 + bump * 0.75), z * (1 + bump));
+    const roastPatch = THREE.MathUtils.smoothstep(grain, 0.18, 0.92) * 0.28;
+    const highlight = Math.max(0, grain) * 0.11;
+    const color = meatBase.clone().lerp(meatLight, highlight).lerp(meatShadow, roastPatch);
+    vertexColors.push(color.r, color.g, color.b);
+  }
+  bodyGeometry.setAttribute("color", new THREE.Float32BufferAttribute(vertexColors, 3));
+  bodyGeometry.computeVertexNormals();
+  const meatMaterial = silhouette
+    ? materialFor(params.baseColor, params, true)
+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: params.roughness, metalness: 0.02, flatShading: true });
+  addMesh(root, bodyGeometry, meatMaterial, [0, bodyY, 0], [radiusX, radiusY, radiusZ]).name = "Toasted meatball body";
+
+  const gold = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#e7b84f",
+    metalness: silhouette ? 0 : 0.72, roughness: silhouette ? 1 : 0.28, flatShading: true
+  });
+  const goldLight = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#ffdc7b",
+    metalness: silhouette ? 0 : 0.62, roughness: silhouette ? 1 : 0.24, flatShading: true
+  });
+  const capeMaterial = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#782b39",
+    roughness: silhouette ? 1 : 0.82, metalness: 0, side: THREE.DoubleSide, flatShading: true
+  });
+  const capeTrimMaterial = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#d4a64f",
+    metalness: silhouette ? 0 : 0.55, roughness: silhouette ? 1 : 0.4
+  });
+  const darkMaterial = materialFor("#40221d", params, silhouette, 0.75);
+  const creamMaterial = materialFor("#fff0cf", params, silhouette, 0.3);
+  const pupilMaterial = materialFor("#261b19", params, silhouette, 0.22);
+  const rubyMaterial = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#b83242", roughness: 0.26, metalness: 0.18 });
+
+  // A broad cape hangs behind the body and widens toward the ground.
+  const capeLength = THREE.MathUtils.clamp(params.capeLength, 0.78, 1.45);
+  const shoulderY = bodyY + radiusY * 0.48;
+  const capeBottomY = Math.max(0.06, bodyY - radiusY * 0.96 * capeLength);
+  const capeShape = new THREE.Shape();
+  capeShape.moveTo(-radiusX * 0.52, shoulderY);
+  capeShape.quadraticCurveTo(-radiusX * 0.72, shoulderY - 0.22, -radiusX * 0.8, capeBottomY + 0.25);
+  capeShape.lineTo(-radiusX * 1.24, capeBottomY);
+  capeShape.quadraticCurveTo(-radiusX * 0.45, capeBottomY - 0.12, 0, capeBottomY + 0.03);
+  capeShape.quadraticCurveTo(radiusX * 0.45, capeBottomY - 0.12, radiusX * 1.24, capeBottomY);
+  capeShape.lineTo(radiusX * 0.8, capeBottomY + 0.25);
+  capeShape.quadraticCurveTo(radiusX * 0.72, shoulderY - 0.22, radiusX * 0.52, shoulderY);
+  capeShape.closePath();
+  const capeGeometry = new THREE.ExtrudeGeometry(capeShape, {
+    depth: 0.055, bevelEnabled: true, bevelSegments: 1,
+    bevelSize: 0.018, bevelThickness: 0.018, steps: 1, curveSegments: 8
+  });
+  const cape = new THREE.Mesh(capeGeometry, capeMaterial);
+  cape.position.z = -radiusZ - 0.07;
+  cape.name = "Royal burgundy cape";
+  cape.castShadow = true;
+  cape.receiveShadow = true;
+  root.add(cape);
+
+  const trimZ = -radiusZ - 0.005;
+  [-1, 1].forEach((side) => {
+    const trimPoints = [
+      point(side * radiusX * 0.52, shoulderY, trimZ),
+      point(side * radiusX * 0.7, shoulderY - 0.34, trimZ),
+      point(side * radiusX * 0.88, capeBottomY + 0.25, trimZ),
+      point(side * radiusX * 1.24, capeBottomY, trimZ)
+    ];
+    addTube(root, trimPoints, 0.018, capeTrimMaterial, 30, 6);
+    const claspX = side * radiusX * 0.6;
+    const claspZ = radiusZ * Math.sqrt(Math.max(0.05, 1 - Math.pow(claspX / radiusX, 2) - Math.pow((shoulderY - bodyY) / radiusY, 2))) + 0.035;
+    addMesh(root, new THREE.SphereGeometry(0.075, 10, 8), goldLight, [claspX, shoulderY - 0.04, claspZ], [1, 1, 0.52]).name = "Cape clasp";
+  });
+  addMesh(root, new THREE.SphereGeometry(0.055, 10, 8), rubyMaterial,
+    [0, shoulderY - 0.07, radiusZ * 0.83 + 0.05]).name = "Cape ruby";
+
+  // Short, sturdy limbs keep him recognizably a round food creature.
+  const limbMaterial = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : params.baseColor,
+    roughness: silhouette ? 1 : params.roughness, flatShading: true
+  });
+  [-1, 1].forEach((side) => {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.34, 4, 8), limbMaterial);
+    arm.position.set(side * radiusX * 0.83, bodyY - 0.12, 0.03);
+    arm.rotation.z = -side * 0.52;
+    arm.scale.set(1, 1 + params.armLength * 0.1, 0.95);
+    arm.name = "Short royal arm";
+    arm.castShadow = true;
+    root.add(arm);
+    addMesh(root, new THREE.IcosahedronGeometry(0.19, 1), limbMaterial,
+      [side * (radiusX * 0.99 + params.armLength * 0.04), bodyY - 0.34, 0.15],
+      [1.05, 0.88, 0.95]).name = "Fist";
+    const foot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 1), limbMaterial);
+    foot.position.set(side * radiusX * 0.43, 0.12, 0.16);
+    foot.scale.set(1.25, 0.64, 1.28);
+    foot.name = "Small meatball foot";
+    foot.castShadow = true;
+    root.add(foot);
+  });
+
+  // Strong brows and a restrained frown communicate a proud, theatrical ruler.
+  const frontSurfaceZ = (x, y) => {
+    const nx = x / radiusX;
+    const ny = (y - bodyY) / radiusY;
+    return radiusZ * Math.sqrt(Math.max(0.035, 1 - nx * nx - ny * ny)) + 0.035;
+  };
+  const eyeY = bodyY + radiusY * 0.18;
+  const eyeOffset = params.eyeSpread * 1.25;
+  [-1, 1].forEach((side) => {
+    const x = side * eyeOffset;
+    const z = frontSurfaceZ(x, eyeY);
+    const eyeSize = 0.14 * params.eyeSize;
+    addMesh(root, new THREE.SphereGeometry(1, 18, 14), creamMaterial,
+      [x, eyeY, z], [eyeSize, eyeSize * 1.18, 0.065]).name = "Royal eye";
+    addMesh(root, new THREE.SphereGeometry(1, 16, 12), pupilMaterial,
+      [x + side * 0.018, eyeY - 0.006, z + 0.052], [eyeSize * 0.45, eyeSize * 0.64, 0.035]).name = "Eye pupil";
+    const brow = addMesh(root, new THREE.BoxGeometry(0.31, 0.085, 0.075), darkMaterial,
+      [x, eyeY + eyeSize * 1.45, z + 0.02]);
+    brow.rotation.z = side * params.browAngle;
+    brow.name = "Strong angled eyebrow";
+  });
+
+  const mouthWidth = 0.145 * params.mouthSize;
+  const mouthY = bodyY - radiusY * 0.24;
+  const mouthZ = frontSurfaceZ(0, mouthY) + 0.045;
+  const mouthPoints = [
+    point(-mouthWidth, mouthY + 0.018, mouthZ),
+    point(-mouthWidth * 0.55, mouthY - 0.015, mouthZ + 0.006),
+    point(0, mouthY - 0.03, mouthZ + 0.009),
+    point(mouthWidth * 0.55, mouthY - 0.015, mouthZ + 0.006),
+    point(mouthWidth, mouthY + 0.018, mouthZ)
+  ];
+  addTube(root, mouthPoints, 0.028, darkMaterial, 22, 7).name = "Proud frown";
+  const lowerLip = mouthPoints.map((p) => point(p.x, p.y - 0.055, p.z - 0.004));
+  addTube(root, lowerLip, 0.018, materialFor(params.lightColor, params, silhouette, 0.6), 18, 6).name = "Lower lip";
+
+  // Five low-poly points and a red jewel make the crown legible from a distance.
+  const crownHeight = THREE.MathUtils.clamp(params.crownHeight, 0.7, 1.5);
+  const crownRadius = radiusX * 0.56;
+  const bandY = topY - radiusY * 0.18;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(crownRadius * 0.92, crownRadius, 0.18, 10, 1), gold);
+  band.position.set(0, bandY, 0);
+  band.name = "Gold crown band";
+  band.castShadow = true;
+  root.add(band);
+  const bandRim = new THREE.Mesh(new THREE.CylinderGeometry(crownRadius * 0.94, crownRadius * 1.02, 0.055, 10, 1), goldLight);
+  bandRim.position.set(0, bandY - 0.075, 0);
+  bandRim.name = "Crown lower rim";
+  root.add(bandRim);
+  const pointHeight = 0.34 * crownHeight;
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * Math.PI * 2 + Math.PI / 2;
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(crownRadius * 0.17, pointHeight, 4, 1), goldLight);
+    spike.position.set(Math.cos(angle) * crownRadius * 0.77, bandY + 0.09 + pointHeight * 0.48, Math.sin(angle) * crownRadius * 0.77);
+    spike.rotation.y = angle;
+    spike.name = "Crown point " + (i + 1);
+    spike.castShadow = true;
+    root.add(spike);
+  }
+  addMesh(root, new THREE.SphereGeometry(0.09, 12, 10), rubyMaterial,
+    [0, bandY + 0.005, crownRadius * 0.98], [0.8, 1.0, 0.48]).name = "Crown ruby";
+
+  return root;
+}
+
 function setupRenderer() {
   const host = $("viewport");
   try {
@@ -964,7 +1194,7 @@ function drawModel() {
     scene.remove(modelRoot);
     disposeGroup(modelRoot);
   }
-  modelRoot = buildSpaghetti(activeParams, state.activeVariant);
+  modelRoot = state.activeCharacter === "meatball-king" ? buildMeatballKing(activeParams) : buildSpaghetti(activeParams, state.activeVariant);
   modelRoot.rotation.y = -0.18;
   modelRoot.traverse((object) => {
     if (object.isMesh) {
@@ -973,24 +1203,43 @@ function drawModel() {
     }
   });
   scene.add(modelRoot);
-  $("modelDimensions").textContent = (activeParams.width * 2.2).toFixed(1) + " × " + activeParams.height.toFixed(1) + " × " + (activeParams.width * 1.4).toFixed(1);
+  const modelBounds = new THREE.Box3().setFromObject(modelRoot);
+  const modelSize = modelBounds.getSize(new THREE.Vector3());
+  $("modelDimensions").textContent = modelSize.x.toFixed(1) + " × " + modelSize.y.toFixed(1) + " × " + modelSize.z.toFixed(1);
 }
 function animate() {
   frameHandle = requestAnimationFrame(animate);
   if (renderer && scene && camera) renderer.render(scene, camera);
 }
 function updateControlValues() {
-  const numeric = ["width", "height", "strands", "strandRadius", "twist", "looseness", "eyeSize", "eyeSpread", "armLength", "roughness"];
+  const king = state.activeCharacter === "meatball-king";
+  const numeric = king
+    ? ["width", "height", "eyeSize", "eyeSpread", "armLength", "roughness"]
+    : ["width", "height", "strands", "strandRadius", "twist", "looseness", "eyeSize", "eyeSpread", "armLength", "roughness"];
   numeric.forEach((key) => {
     const input = $(key);
     input.value = activeParams[key];
     const output = $(key + "Value");
     output.textContent = key === "strands" ? String(Math.round(activeParams[key])) : Number(activeParams[key]).toFixed(key === "strandRadius" ? 3 : 2);
   });
+  ["strandsControl", "strandRadiusControl", "twistControl", "loosenessControl"].forEach((id) => $(id).hidden = king);
+  $("kingDetailsSection").hidden = !king;
+  if (king) ["crownHeight", "capeLength", "browAngle"].forEach((key) => {
+    $(key).value = activeParams[key];
+    $(key + "Value").textContent = Number(activeParams[key]).toFixed(2);
+  });
   const mouthScale = activeParams.mouthSize ?? 1;
   $("mouthSize").value = mouthScale;
   $("mouthSizeValue").textContent = mouthScale.toFixed(2);
-  $("mouthControl").hidden = !["noodle-nest", "fork-twirl"].includes(state.activeVariant);
+  $("mouthControl").hidden = !(king || ["noodle-nest", "fork-twirl"].includes(state.activeVariant));
+  $("widthLabel").textContent = king ? "Ancho de la albóndiga" : "Anchura del cuerpo";
+  $("heightLabel").textContent = "Altura del cuerpo";
+  $("eyeSpreadLabel").textContent = "Separación de ojos";
+  $("armLengthLabel").textContent = king ? "Robustez de los brazos" : "Extensión de brazos";
+  $("mouthLabel").textContent = king ? "Tamaño de la boca" : "Tamaño de boca (D / E)";
+  $("baseColorLabel").textContent = king ? "Carne" : "Base pasta";
+  $("materialName").textContent = king ? "Carne tostada low-poly" : "Pasta cocida satinada";
+  $("materialDescription").textContent = king ? "Superficie dorada y asada · propuesta editable" : "Acabado inicial propuesto · editable";
   $("baseColor").value = activeParams.baseColor;
   $("lightColor").value = activeParams.lightColor;
   $("shadowColor").value = activeParams.shadowColor;
@@ -1011,10 +1260,15 @@ function bindControls() {
     });
   });
   $("mouthSize").addEventListener("input", (event) => {
-    if (!["noodle-nest", "fork-twirl"].includes(state.activeVariant)) return;
+    if (state.activeCharacter !== "meatball-king" && !["noodle-nest", "fork-twirl"].includes(state.activeVariant)) return;
     activeParams.mouthSize = Number(event.target.value);
     updateModel();
   });
+  ["crownHeight", "capeLength", "browAngle"].forEach((key) => $(key).addEventListener("input", (event) => {
+    if (state.activeCharacter !== "meatball-king") return;
+    activeParams[key] = Number(event.target.value);
+    updateModel();
+  }));
   [["baseColor", "baseColor"], ["lightColor", "lightColor"], ["shadowColor", "shadowColor"]].forEach(([id, key]) => {
     $(id).addEventListener("input", (event) => {
       activeParams[key] = event.target.value;
@@ -1034,14 +1288,43 @@ function bindControls() {
   $("iterationNote").addEventListener("input", () => persist(false));
 }
 function renderVariantCards() {
-  document.querySelectorAll(".variant-card").forEach((card) => {
-    const active = card.dataset.variant === state.activeVariant;
-    card.classList.toggle("active", active);
-    card.addEventListener("click", () => selectVariant(card.dataset.variant));
+  const host = $("variantCards");
+  host.innerHTML = "";
+  const keys = activeVariantKeys();
+  keys.forEach((key, index) => {
+    const variant = VARIANTS[key];
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "variant-card" + (key === state.activeVariant ? " active" : "") + (index > 1 || state.activeCharacter === "meatball-king" ? " new-variant" : "");
+    card.dataset.variant = key;
+    card.innerHTML = '<span class="variant-letter">' + escapeHtml(variant.letter) + '</span><span><strong>' + escapeHtml(variant.name) + '</strong><small>' + escapeHtml(variant.description) + '</small></span><b>' + (key === state.activeVariant ? "ACTIVA" : "↗") + '</b>';
+    card.addEventListener("click", () => selectVariant(key));
+    host.appendChild(card);
   });
+  $("compareBtn").hidden = keys.length < 2;
+  $("compareBtn").innerHTML = '<span>◫</span> Comparar ' + (state.activeCharacter === "meatball-king" ? "Rey Albóndiga" : "A / B / C / D / E / F");
+}
+function selectCharacter(characterId) {
+  if (!CHARACTERS[characterId] || characterId === state.activeCharacter) return;
+  state.drafts[state.activeVariant] = clone(activeParams);
+  state.iterationNote = $("iterationNote").value ?? state.iterationNote ?? "";
+  state.activeCharacter = characterId;
+  state.activeVariant = CHARACTERS[characterId].defaultVariant;
+  const list = state.history[state.activeVariant];
+  const index = Math.min(state.activeIndex[state.activeVariant] || 0, list.length - 1);
+  activeParams = clone(state.drafts[state.activeVariant] || list[index].params);
+  state.iterationNote = list[index].notes || "";
+  $("iterationNote").value = state.iterationNote;
+  document.querySelectorAll(".review-check").forEach((checkbox, i) => checkbox.checked = !!(state.checklists[state.activeVariant] || [])[i]);
+  renderVariantCards();
+  updateControlValues();
+  drawModel();
+  renderHistory();
+  updateStageStatus();
+  persist();
 }
 function selectVariant(key) {
-  if (!VARIANTS[key]) return;
+  if (!VARIANTS[key] || variantCharacter(key) !== state.activeCharacter) return;
   state.drafts[state.activeVariant] = clone(activeParams);
   state.activeVariant = key;
   const list = state.history[key];
@@ -1059,7 +1342,7 @@ function selectVariant(key) {
 }
 function renderHistory() {
   const list = currentHistory();
-  $("historyCount").textContent = list.length + (list.length === 1 ? " versión" : " versiones") + " · " + VARIANTS[state.activeVariant].name;
+  $("historyCount").textContent = list.length + (list.length === 1 ? " versión" : " versiones") + " · " + CHARACTERS[state.activeCharacter].name + " / " + VARIANTS[state.activeVariant].name;
   const host = $("versionHistory");
   host.innerHTML = "";
   list.slice().reverse().forEach((entry) => {
@@ -1122,7 +1405,7 @@ function approveMaster() {
     showToast("Guardá los cambios como una nueva versión antes de aprobarla.");
     return;
   }
-  const confirmed = window.confirm("¿Aprobar esta versión como identidad maestra de Spaghetti? Esta decisión puede revertirse creando una nueva revisión, pero la versión aprobada se conservará en el historial.");
+  const confirmed = window.confirm("¿Aprobar esta versión como identidad maestra de " + CHARACTERS[state.activeCharacter].name + "? Esta decisión puede revertirse creando una nueva revisión, pero la versión aprobada se conservará en el historial.");
   if (!confirmed) return;
   entry.status = "approved";
   state.characterApproved = true;
@@ -1136,7 +1419,8 @@ function renderCompare() {
   disposeCompare();
   const host = $("compareGrid");
   host.innerHTML = "";
-  Object.entries(VARIANTS).forEach(([key, variant]) => {
+  activeVariantKeys().forEach((key) => {
+    const variant = VARIANTS[key];
     const params = state.drafts[key] || currentLatestParams(key);
     const card = document.createElement("article");
     card.className = "compare-card";
@@ -1162,7 +1446,7 @@ function renderCompare() {
     fillLight.position.set(4, 2, -4); miniScene.add(fillLight);
     const miniFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ color: "#28384e", roughness: 1 }));
     miniFloor.rotation.x = -Math.PI / 2; miniFloor.position.y = -0.02; miniScene.add(miniFloor);
-    const miniModel = buildSpaghetti(params, key, "color");
+    const miniModel = state.activeCharacter === "meatball-king" ? buildMeatballKing(params, "color") : buildSpaghetti(params, key, "color");
     miniModel.rotation.y = -0.18;
     miniScene.add(miniModel);
     const miniCamera = new THREE.PerspectiveCamera(34, canvas.clientWidth / canvas.clientHeight, 0.1, 30);
@@ -1205,7 +1489,8 @@ async function exportGlb() {
     const exporter = new GLTFExporter();
     const result = await exporter.parseAsync(exportScene, { binary: true, onlyVisible: true, trs: true });
     const entry = currentEntry();
-    const filename = "dentopia-spaghetti-" + cleanName(state.activeVariant) + "-v" + String(entry.version).padStart(3, "0") + ".glb";
+    const characterSlug = state.activeCharacter === "meatball-king" ? "rey-albondiga" : "spaghetti";
+    const filename = "dentopia-" + characterSlug + "-" + cleanName(state.activeVariant) + "-v" + String(entry.version).padStart(3, "0") + ".glb";
     downloadBlob(new Blob([result], { type: "model/gltf-binary" }), filename);
     showToast("Modelo GLB exportado. Podés importarlo en el juego o en otro editor 3D.");
   } catch (error) {
@@ -1221,7 +1506,8 @@ function exportPng() {
   renderer.domElement.toBlob((blob) => {
     if (!blob) return showToast("No se pudo generar la captura.");
     const entry = currentEntry();
-    downloadBlob(blob, "dentopia-spaghetti-" + cleanName(state.activeVariant) + "-v" + String(entry.version).padStart(3, "0") + ".png");
+    const characterSlug = state.activeCharacter === "meatball-king" ? "rey-albondiga" : "spaghetti";
+    downloadBlob(blob, "dentopia-" + characterSlug + "-" + cleanName(state.activeVariant) + "-v" + String(entry.version).padStart(3, "0") + ".png");
     showToast("Captura de vista 3D exportada.");
   }, "image/png");
 }
@@ -1253,7 +1539,8 @@ function restoreBackup(file) {
         state.checklists[state.activeVariant] = state.checklist.slice(0, 5);
       }
       delete state.checklist;
-      if (!VARIANTS[state.activeVariant]) state.activeVariant = "vertical-knot";
+      if (!CHARACTERS[state.activeCharacter]) state.activeCharacter = "spaghetti";
+      if (!VARIANTS[state.activeVariant] || variantCharacter(state.activeVariant) !== state.activeCharacter) state.activeVariant = CHARACTERS[state.activeCharacter].defaultVariant;
       if (typeof state.iterationNote !== "string") state.iterationNote = "";
       activeParams = clone(state.drafts[state.activeVariant]);
       document.querySelectorAll(".review-check").forEach((box, i) => box.checked = !!(state.checklists[state.activeVariant] || [])[i]);
@@ -1305,6 +1592,8 @@ function bindViewportControls() {
   });
 }
 function bindActions() {
+  $("selectSpaghettiBtn").addEventListener("click", () => selectCharacter("spaghetti"));
+  $("selectKingBtn").addEventListener("click", () => selectCharacter("meatball-king"));
   $("newVersionBtn").addEventListener("click", createVersion);
   $("selectCandidateBtn").addEventListener("click", markCandidate);
   $("approveBtn").addEventListener("click", approveMaster);
