@@ -68,7 +68,7 @@ const VARIANTS = {
   "king-classic": {
     letter: "A", name: "Rey clásico", label: "A · REY CLÁSICO",
     characterId: "meatball-king",
-    description: "Albóndiga robusta, corona dorada, capa bordó y expresión orgullosa.",
+    description: "Albóndiga redonda de una sola pieza, corona alta y capa real tradicional.",
     params: {
       designVersion: 3,
       width: 0.96, height: 1.86, eyeSize: 1.22, eyeSpread: 0.235,
@@ -76,6 +76,18 @@ const VARIANTS = {
       capeLength: 1.10, browAngle: 0.32, roughness: 0.68,
       fatAmount: 0.70, tucoAmount: 0.30, searAmount: 0.26, granularity: 0.92,
       baseColor: "#9e5137", lightColor: "#d27d50", shadowColor: "#613226"
+    }
+  },
+  "king-caldero-b": {
+    letter: "B", name: "Rey del Caldero", label: "B · REY DEL CALDERO",
+    characterId: "meatball-king",
+    description: "Dos albóndigas fusionadas, manto real abierto y corona de tres puntas grandes.",
+    params: {
+      designVersion: 3, width: 1.04, height: 1.72,
+      eyeSize: 1.30, eyeSpread: 0.25, armLength: 1.0,
+      mouthSize: 1.22, crownHeight: 1.18, capeLength: 1.16, browAngle: 0.36,
+      roughness: 0.66, fatAmount: 0.42, tucoAmount: 0.48, searAmount: 0.22, granularity: 0.78,
+      baseColor: "#a64d32", lightColor: "#d77c49", shadowColor: "#653022"
     }
   }
 };
@@ -100,8 +112,8 @@ const CHARACTERS = {
     variants: ["vertical-knot", "loose-bundle", "spiral-wrap", "noodle-nest", "fork-twirl", "fork-upright"]
   },
   "meatball-king": {
-    name: "Rey Albóndiga", code: "BOSS-001", defaultVariant: "king-classic",
-    variants: ["king-classic"]
+    name: "Rey Albóndiga", code: "BOSS-001", defaultVariant: "king-caldero-b",
+    variants: ["king-classic", "king-caldero-b"]
   }
 };
 function variantCharacter(key) { return VARIANTS[key]?.characterId || "spaghetti"; }
@@ -241,6 +253,7 @@ function loadState() {
     }
 
     if (!CHARACTERS[saved.activeCharacter]) saved.activeCharacter = "spaghetti";
+    if (saved.activeCharacter === "meatball-king" && saved.activeVariant === "king-classic") saved.activeVariant = "king-caldero-b";
     if (!VARIANTS[saved.activeVariant] || variantCharacter(saved.activeVariant) !== saved.activeCharacter) {
       saved.activeVariant = CHARACTERS[saved.activeCharacter].defaultVariant;
     }
@@ -313,13 +326,13 @@ function updateStageStatus() {
   $("viewportLabel").textContent = VARIANTS[state.activeVariant].label;
   $("variantSectionTitle").textContent = king ? "Diseño del Rey Albóndiga" : "Variantes de Spaghetti";
   $("variantSectionNote").textContent = king
-    ? "A · Primera propuesta · Corona, capa y cuerpo por revisar"
+    ? (state.activeVariant === "king-caldero-b" ? "B · Dos albóndigas fusionadas · Manto real y corona alternativa" : "A · Rey clásico · Tres iteraciones preservadas")
     : "A–F conservadas · Cada variante mantiene su propio historial";
   $("selectSpaghettiBtn").classList.toggle("active", !king);
   $("selectKingBtn").classList.toggle("active", king);
   const poseCaption = $("viewportPoseCaption");
   if (poseCaption) poseCaption.textContent = king
-    ? "Jefe del Campeonato del Caldero · Pose neutral · Vista de tres cuartos"
+    ? (state.activeVariant === "king-caldero-b" ? "Dos masas de albóndiga fusionadas · Manto real ancho · Corona de tres puntas" : "Jefe del Campeonato del Caldero · Pose neutral · Vista de tres cuartos")
     : state.activeVariant === "fork-twirl"
       ? "Pasta enrollada en el tenedor · Sin animación · Vista de tres cuartos"
       : state.activeVariant === "fork-upright"
@@ -1391,6 +1404,172 @@ function buildMeatballKing(params, forceColorMode = null) {
   return root;
 }
 
+function buildMeatballKingCaldero(params, forceColorMode = null) {
+  const silhouette = forceColorMode === "silhouette" || (forceColorMode === null && silhouetteMode);
+  const root = new THREE.Group();
+  root.name = "Rey Albóndiga · B · Rey del Caldero";
+  root.userData.characterId = "meatball-king";
+  root.userData.designVariant = "B · Rey del Caldero";
+  root.userData.assetType = "boss-character";
+  root.userData.role = "jefe del Campeonato del Caldero";
+
+  const meat = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : params.baseColor, roughness: params.roughness, flatShading: true });
+  const meatLight = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : params.lightColor, roughness: 0.72, flatShading: true });
+  const meatShadow = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : params.shadowColor, roughness: 0.9, flatShading: true });
+  const gold = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#efbd45", metalness: silhouette ? 0 : 0.62, roughness: silhouette ? 1 : 0.3, flatShading: true });
+  const goldBright = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#ffe18a", metalness: silhouette ? 0 : 0.58, roughness: silhouette ? 1 : 0.24, flatShading: true });
+  const wine = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#742337", roughness: 0.76, side: THREE.DoubleSide, flatShading: true });
+  const wineShadow = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#4f1828", roughness: 0.86, side: THREE.DoubleSide, flatShading: true });
+  const sauce = new THREE.MeshPhysicalMaterial({ color: silhouette ? "#24262d" : "#b72e2b", roughness: silhouette ? 1 : 0.2, clearcoat: silhouette ? 0 : 0.9, clearcoatRoughness: 0.15 });
+  const cream = materialFor("#fff0d1", params, silhouette, 0.3);
+  const dark = materialFor("#38201b", params, silhouette, 0.78);
+  const pupil = materialFor("#241917", params, silhouette, 0.25);
+  const gem = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#c93143", metalness: 0.18, roughness: 0.24 });
+
+  // Wide lower meatball body and a smaller fused upper meatball/head: a new two-tier silhouette.
+  const lower = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), meat);
+  lower.position.set(0, 0.91, 0);
+  lower.scale.set(1.18, 0.82, 0.98);
+  lower.rotation.y = 0.16;
+  lower.name = "B lower giant meatball body";
+  lower.castShadow = true; lower.receiveShadow = true; root.add(lower);
+
+  const upper = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 2), meatLight);
+  upper.position.set(0, 1.72, 0.015);
+  upper.scale.set(0.82, 0.79, 0.79);
+  upper.rotation.y = -0.12;
+  upper.name = "B upper fused meatball head";
+  upper.castShadow = true; upper.receiveShadow = true; root.add(upper);
+
+  // Chunky mince clusters are embedded into the lower mass; deliberately larger than A's surface flecks.
+  if (!silhouette) {
+    const shape = new THREE.DodecahedronGeometry(1, 0);
+    const palette = [meat, meatLight, meatShadow, meat, meatLight, meatShadow];
+    const chunks = [
+      [-0.82,0.98,0.45],[-0.52,0.58,0.84],[-0.18,0.43,0.93],[0.22,0.48,0.91],
+      [0.62,0.67,0.69],[0.88,0.98,0.28],[0.72,1.29,0.42],[0.36,1.45,0.58],
+      [-0.34,1.45,0.63],[-0.75,1.25,0.46],[-0.95,0.90,-0.08],[-0.62,0.55,-0.65],
+      [-0.12,0.40,-0.90],[0.46,0.53,-0.77],[0.90,0.90,-0.18],[0.48,1.38,-0.55],
+      [-0.38,1.39,-0.56],[0.00,0.34,0.70]
+    ];
+    chunks.forEach(([x,y,z], i) => {
+      const lump = new THREE.Mesh(shape, palette[i % palette.length]);
+      lump.position.set(x,y,z);
+      const size = 0.105 + (i % 4) * 0.022;
+      lump.scale.set(size * (1.2 + (i % 3) * 0.18), size, size * 0.72);
+      lump.rotation.set(i * 0.23, i * 0.71, i * 0.31);
+      lump.name = "B visible minced-meat cluster " + (i + 1);
+      lump.castShadow = true; lump.receiveShadow = true; root.add(lump);
+    });
+  }
+
+  // A shoulder mantle and two flared side panels replace A's long flat cape.
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.18, 7, 16), wine);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.set(0, 1.37, -0.02);
+  collar.scale.set(1.16, 1, 0.82);
+  collar.name = "B broad royal mantle collar";
+  collar.castShadow = true; collar.receiveShadow = true; root.add(collar);
+
+  const panels = [
+    [[-0.76,1.50],[-1.13,1.27],[-1.47,0.30],[-0.85,0.50],[-0.58,0.92]],
+    [[0.76,1.50],[1.13,1.27],[1.47,0.30],[0.85,0.50],[0.58,0.92]]
+  ];
+  panels.forEach((points, i) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(points[0][0], points[0][1]);
+    shape.quadraticCurveTo(points[1][0], points[1][1], points[2][0], points[2][1]);
+    shape.lineTo(points[3][0], points[3][1]);
+    shape.quadraticCurveTo(points[4][0], points[4][1], points[0][0], points[0][1]);
+    shape.closePath();
+    const panel = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.085, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.025, bevelThickness: 0.025, curveSegments: 6 }), i ? wineShadow : wine);
+    panel.position.z = -0.76 - i * 0.015;
+    panel.name = "B flared royal mantle panel " + (i + 1);
+    panel.castShadow = true; panel.receiveShadow = true; root.add(panel);
+    addTube(root, [
+      point(points[0][0],points[0][1],-0.68),
+      point(points[1][0],points[1][1],-0.68),
+      point(points[2][0],points[2][1],-0.68),
+      point(points[3][0],points[3][1],-0.68)
+    ], 0.022, gold, 28, 6).name = "B mantle gold piping";
+  });
+  addMesh(root, new THREE.IcosahedronGeometry(0.16, 1), goldBright, [0,1.38,0.99], [1.05,1.05,0.42]).name = "B royal mantle clasp";
+  addMesh(root, new THREE.SphereGeometry(0.072,10,8), gem, [0,1.38,1.07], [0.9,1.15,0.5]).name = "B mantle ruby";
+
+  // Heavy bent arms, large fists and wide low feet make the character squat and powerful.
+  [-1,1].forEach((side) => {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.19,0.39,4,7), meatShadow);
+    arm.position.set(side * 1.02,1.06,0.04);
+    arm.rotation.z = -side * 0.78;
+    arm.scale.set(1.05,1.18,1);
+    arm.name = "B thick bent royal arm";
+    arm.castShadow = true; root.add(arm);
+    addMesh(root,new THREE.DodecahedronGeometry(0.22,1),meat,[side*1.26,0.79,0.28],[1.14,0.94,1.02]).name = "B clenched meatball fist";
+    const foot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25,1),meatShadow);
+    foot.position.set(side*0.55,0.13,0.21);
+    foot.scale.set(1.38,0.62,1.36);
+    foot.name = "B broad low royal foot";
+    foot.castShadow = true; root.add(foot);
+  });
+
+  // Face is moved to the upper meatball; it changes the proportions and character read.
+  const headY = 1.72, rx = 0.82, ry = 0.79, rz = 0.79;
+  const faceZ = (x,y) => rz * Math.sqrt(Math.max(0.06,1-(x/rx)**2-((y-headY)/ry)**2)) + 0.035;
+  const eyeY = 1.82, spacing = 0.27 * params.eyeSpread / 0.25;
+  [-1,1].forEach((side) => {
+    const x = side*spacing, z = faceZ(x,eyeY), size = 0.155*params.eyeSize;
+    addMesh(root,new THREE.SphereGeometry(1,16,12),cream,[x,eyeY,z],[size,size*1.16,0.075]).name = "B large royal eye";
+    addMesh(root,new THREE.SphereGeometry(1,14,10),pupil,[x+side*0.018,eyeY-0.008,z+0.059],[size*0.44,size*0.62,0.04]).name = "B eye pupil";
+    if (!silhouette) addMesh(root,new THREE.SphereGeometry(0.028,8,6),new THREE.MeshBasicMaterial({color:"#fff7df"}),[x-0.038,eyeY+0.05,z+0.094],[1,1,0.5]).name = "B eye glint";
+    const brow = addMesh(root,new THREE.BoxGeometry(0.39,0.11,0.085),dark,[x,eyeY+0.24,z+0.035]);
+    brow.rotation.z = side*params.browAngle;
+    brow.name = "B angled royal brow";
+  });
+  const mouthY = 1.52, mouthWidth = 0.18*params.mouthSize, mouthZ = faceZ(0,mouthY)+0.045;
+  addTube(root,[
+    point(-mouthWidth,mouthY+0.018,mouthZ),
+    point(-mouthWidth*0.5,mouthY-0.018,mouthZ+0.01),
+    point(0,mouthY-0.045,mouthZ+0.014),
+    point(mouthWidth*0.5,mouthY-0.018,mouthZ+0.01),
+    point(mouthWidth,mouthY+0.018,mouthZ)
+  ],0.036,dark,22,7).name = "B confident royal smile";
+  addTube(root,[
+    point(-mouthWidth*0.72,mouthY-0.10,mouthZ+0.003),
+    point(0,mouthY-0.12,mouthZ+0.012),
+    point(mouthWidth*0.72,mouthY-0.10,mouthZ+0.003)
+  ],0.018,meatLight,16,5).name = "B lower lip";
+
+  // Different three-point crown: wide band, tall centre and short side horns.
+  const bandY = 2.38, crownRadius = 0.64;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(crownRadius*0.98,crownRadius,0.19,8,1),gold);
+  band.position.set(0,bandY,0);
+  band.name = "B wide royal crown band";
+  band.castShadow = true; root.add(band);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(crownRadius*1.02,crownRadius*1.04,0.065,8,1),goldBright);
+  rim.position.y = bandY-0.09; root.add(rim);
+  [
+    {x:-0.48,z:0.12,h:0.40},
+    {x:0,z:0.36,h:0.68},
+    {x:0.48,z:0.12,h:0.40}
+  ].forEach((slot,i) => {
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.19,slot.h*params.crownHeight,5,1),goldBright);
+    spike.position.set(slot.x,bandY+0.24+slot.h*params.crownHeight*0.48,slot.z);
+    spike.rotation.z = i===1 ? 0 : i===0 ? -0.20 : 0.20;
+    spike.name = "B crown large point " + (i+1);
+    spike.castShadow = true; root.add(spike);
+  });
+  addMesh(root,new THREE.SphereGeometry(0.10,12,10),gem,[0,bandY+0.02,crownRadius*0.98],[0.9,1.12,0.56]).name = "B large crown ruby";
+
+  // One curved glossy tuco stroke underlines the stacked meatball form.
+  addTube(root,[
+    point(-0.75,0.77,0.65),point(-0.46,0.58,0.86),point(-0.12,0.51,0.99),
+    point(0.25,0.56,0.97),point(0.62,0.69,0.80)
+  ],0.043,sauce,42,9).name = "B curved tomato tuco glaze";
+  addMesh(root,new THREE.SphereGeometry(0.065,10,8),sauce,[0.62,0.64,0.82],[0.9,1.28,0.62]).name = "B tuco bead";
+
+  return root;
+}
+
 function setupRenderer() {
   const host = $("viewport");
   try {
@@ -1469,8 +1648,13 @@ function setupRenderer() {
 }
 function resetCamera() {
   if (!camera) return;
-  camera.position.set(3.0, 2.25, 6.1);
-  camera.lookAt(0, 0.98, 0);
+  if (state.activeCharacter === "meatball-king" && state.activeVariant === "king-caldero-b") {
+    camera.position.set(3.0, 3.05, 7.2);
+    camera.lookAt(0, 1.52, 0);
+  } else {
+    camera.position.set(3.0, 2.25, 6.1);
+    camera.lookAt(0, 0.98, 0);
+  }
 }
 function resizeRenderer() {
   if (!renderer || !camera) return;
@@ -1486,7 +1670,9 @@ function drawModel() {
     scene.remove(modelRoot);
     disposeGroup(modelRoot);
   }
-  modelRoot = state.activeCharacter === "meatball-king" ? buildMeatballKing(activeParams) : buildSpaghetti(activeParams, state.activeVariant);
+  modelRoot = state.activeCharacter === "meatball-king"
+    ? (state.activeVariant === "king-caldero-b" ? buildMeatballKingCaldero(activeParams) : buildMeatballKing(activeParams))
+    : buildSpaghetti(activeParams, state.activeVariant);
   modelRoot.rotation.y = -0.18;
   modelRoot.traverse((object) => {
     if (object.isMesh) {
@@ -1495,6 +1681,7 @@ function drawModel() {
     }
   });
   scene.add(modelRoot);
+  if (camera && state.activeCharacter === "meatball-king" && state.activeVariant === "king-caldero-b") resetCamera();
   const modelBounds = new THREE.Box3().setFromObject(modelRoot);
   const modelSize = modelBounds.getSize(new THREE.Vector3());
   $("modelDimensions").textContent = modelSize.x.toFixed(1) + " × " + modelSize.y.toFixed(1) + " × " + modelSize.z.toFixed(1);
@@ -1544,8 +1731,8 @@ function updateControlValues() {
   $("armLengthLabel").textContent = king ? "Robustez de los brazos" : "Extensión de brazos";
   $("mouthLabel").textContent = king ? "Tamaño de la boca" : "Tamaño de boca (D / E)";
   $("baseColorLabel").textContent = king ? "Carne" : "Base pasta";
-  $("materialName").textContent = king ? "Carne tostada low-poly" : "Pasta cocida satinada";
-  $("materialDescription").textContent = king ? "Superficie dorada y asada · propuesta editable" : "Acabado inicial propuesto · editable";
+  $("materialName").textContent = king ? (state.activeVariant === "king-caldero-b" ? "Dos volúmenes de carne · manto real" : "Carne tostada low-poly") : "Pasta cocida satinada";
+  $("materialDescription").textContent = king ? (state.activeVariant === "king-caldero-b" ? "Nueva silueta B · concepto alternativo editable" : "Superficie dorada y asada · propuesta editable") : "Acabado inicial propuesto · editable";
   $("baseColor").value = activeParams.baseColor;
   $("lightColor").value = activeParams.lightColor;
   $("shadowColor").value = activeParams.shadowColor;
@@ -1609,7 +1796,7 @@ function renderVariantCards() {
     host.appendChild(card);
   });
   $("compareBtn").hidden = keys.length < 2;
-  $("compareBtn").innerHTML = '<span>◫</span> Comparar ' + (state.activeCharacter === "meatball-king" ? "Rey Albóndiga" : "A / B / C / D / E / F");
+  $("compareBtn").innerHTML = '<span>◫</span> Comparar ' + (state.activeCharacter === "meatball-king" ? "Rey A / B" : "A / B / C / D / E / F");
 }
 function selectCharacter(characterId) {
   if (!CHARACTERS[characterId] || characterId === state.activeCharacter) return;
@@ -1753,7 +1940,9 @@ function renderCompare() {
     fillLight.position.set(4, 2, -4); miniScene.add(fillLight);
     const miniFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ color: "#28384e", roughness: 1 }));
     miniFloor.rotation.x = -Math.PI / 2; miniFloor.position.y = -0.02; miniScene.add(miniFloor);
-    const miniModel = state.activeCharacter === "meatball-king" ? buildMeatballKing(params, "color") : buildSpaghetti(params, key, "color");
+    const miniModel = state.activeCharacter === "meatball-king"
+      ? (key === "king-caldero-b" ? buildMeatballKingCaldero(params, "color") : buildMeatballKing(params, "color"))
+      : buildSpaghetti(params, key, "color");
     miniModel.rotation.y = -0.18;
     miniScene.add(miniModel);
     const miniCamera = new THREE.PerspectiveCamera(34, canvas.clientWidth / canvas.clientHeight, 0.1, 30);
