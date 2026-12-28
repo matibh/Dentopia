@@ -415,24 +415,28 @@ function updateStageStatus() {
   $("viewportLabel").textContent = VARIANTS[state.activeVariant].label;
   $("variantSectionTitle").textContent = king ? "Diseño del Rey Albóndiga" : "Variantes de Spaghetti";
   $("variantSectionNote").textContent = king
-    ? (state.activeVariant === "king-costra-c"
-      ? "C · Cavidad profunda · Encías integradas · Dientes encastrados · Mentón continuo"
-      : state.activeVariant === "king-caldero-b"
-        ? "B · Dos albóndigas fusionadas · Manto real y corona alternativa"
-        : "A · Rey clásico · Tres iteraciones preservadas")
+    ? (state.activeVariant === "king-smile-d"
+      ? "D · Dirección infantil · Naranja dorado · Ojos grandes · Sonrisa amable"
+      : state.activeVariant === "king-costra-c"
+        ? "C · Cavidad profunda · Encías integradas · Dientes encastrados · Mentón continuo"
+        : state.activeVariant === "king-caldero-b"
+          ? "B · Dos albóndigas fusionadas · Manto real y corona alternativa"
+          : "A · Rey clásico · Tres iteraciones preservadas")
     : "A–F conservadas · Cada variante mantiene su propio historial";
   $("compareBtn").innerHTML = king
-    ? "<span>◫</span> Comparar A / B / C"
+    ? "<span>◫</span> Comparar A / B / C / D"
     : "<span>◫</span> Comparar A / B / C / D / E / F";
   $("selectSpaghettiBtn").classList.toggle("active", !king);
   $("selectKingBtn").classList.toggle("active", king);
   const poseCaption = $("viewportPoseCaption");
   if (poseCaption) poseCaption.textContent = king
-    ? (state.activeVariant === "king-costra-c"
-      ? "Cavidad curvada · Filas de dientes encastradas · Mentón integrado en la albóndiga"
-      : state.activeVariant === "king-caldero-b"
-        ? "Dos masas de albóndiga fusionadas · Manto real ancho · Corona de tres puntas"
-        : "Jefe del Campeonato del Caldero · Pose neutral · Vista de tres cuartos")
+    ? (state.activeVariant === "king-smile-d"
+      ? "Sonrisa abierta · Ojos brillantes · Pose de bienvenida · Estilo infantil y colorido"
+      : state.activeVariant === "king-costra-c"
+        ? "Cavidad curvada · Filas de dientes encastrados · Mentón integrado en la albóndiga"
+        : state.activeVariant === "king-caldero-b"
+          ? "Dos masas de albóndiga fusionadas · Manto real ancho · Corona de tres puntas"
+          : "Jefe del Campeonato del Caldero · Pose neutral · Vista de tres cuartos")
     : state.activeVariant === "fork-twirl"
       ? "Pasta enrollada en el tenedor · Sin animación · Vista de tres cuartos"
       : state.activeVariant === "fork-upright"
@@ -2124,7 +2128,8 @@ function buildMeatballKingSmile(params, forceColorMode = null) {
 
   // A big joyful smile: a curved opening with four soft teeth, not fangs or a monster muzzle.
   const mouthScale = THREE.MathUtils.clamp(params.mouthSize ?? 1.16, 0.85, 1.5);
-  const mouthWidth = 0.405 * mouthScale;
+  const smileWidthScale = 0.84 + ((params.capeLength ?? 1.12) - 1.12) * 0.45;
+  const mouthWidth = 0.405 * mouthScale * smileWidthScale;
   const mouthHeight = 0.20 * mouthScale;
   const mouthY = cy - 0.045;
   const mouthBaseZ = surfaceZ(0, mouthY, 0.018);
@@ -2466,25 +2471,35 @@ function updateControlValues() {
   $("baseColorLabel").textContent = king ? "Carne" : "Base pasta";
   $("capeLengthLabel").textContent = !king
     ? "Largo de la capa"
-    : state.activeVariant === "king-costra-c"
-      ? "Volumen de mandíbula"
-      : state.activeVariant === "king-caldero-b"
-        ? "Extensión del manto"
-        : "Largo de la capa";
+    : state.activeVariant === "king-smile-d"
+      ? "Ancho de sonrisa"
+      : state.activeVariant === "king-costra-c"
+        ? "Volumen de mandíbula"
+        : state.activeVariant === "king-caldero-b"
+          ? "Extensión del manto"
+          : "Largo de la capa";
+  const detailsHeading = $("kingDetailsSection").querySelector(".control-heading strong");
+  if (detailsHeading) detailsHeading.textContent = state.activeVariant === "king-smile-d" ? "03 / Corona y expresión" : "03 / Corona, capa y rostro";
+  const foodHeading = $("kingFoodSection").querySelector(".control-heading strong");
+  if (foodHeading) foodHeading.textContent = state.activeVariant === "king-smile-d" ? "04 / Color y detalles de comida" : "04 / Carne y cocción";
   $("materialName").textContent = !king
     ? "Pasta cocida satinada"
-    : state.activeVariant === "king-costra-c"
-      ? "Carne rojiza oscura · boca y dientes dominantes"
-      : state.activeVariant === "king-caldero-b"
-        ? "Dos volúmenes de carne · manto real"
-        : "Carne tostada low-poly";
+    : state.activeVariant === "king-smile-d"
+      ? "Carne naranja dorada · acabado suave y alegre"
+      : state.activeVariant === "king-costra-c"
+        ? "Carne rojiza oscura · boca y dientes dominantes"
+        : state.activeVariant === "king-caldero-b"
+          ? "Dos volúmenes de carne · manto real"
+          : "Carne tostada low-poly";
   $("materialDescription").textContent = !king
     ? "Acabado inicial propuesto · editable"
-    : state.activeVariant === "king-costra-c"
-      ? "Una sola masa de carne · boca profunda · encías continuas · dientes integrados · concepto editable"
-      : state.activeVariant === "king-caldero-b"
-        ? "Nueva silueta B · concepto alternativo editable"
-        : "Superficie dorada y asada · propuesta editable";
+    : state.activeVariant === "king-smile-d"
+      ? "Paleta cálida, textura limpia y pequeños acentos de tomate y hierbas · editable"
+      : state.activeVariant === "king-costra-c"
+        ? "Una sola masa de carne · boca profunda · encías continuas · dientes integrados · concepto editable"
+        : state.activeVariant === "king-caldero-b"
+          ? "Nueva silueta B · concepto alternativo editable"
+          : "Superficie dorada y asada · propuesta editable";
   $("baseColor").value = activeParams.baseColor;
   $("lightColor").value = activeParams.lightColor;
   $("shadowColor").value = activeParams.shadowColor;
