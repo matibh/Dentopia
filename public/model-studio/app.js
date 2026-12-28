@@ -1617,6 +1617,9 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
   const meatBase = new THREE.Color(params.baseColor);
   const meatLight = new THREE.Color(params.lightColor);
   const meatShadow = new THREE.Color(params.shadowColor);
+  const meat = materialFor(params.baseColor, params, silhouette, 0.72);
+  const meatShadowMaterial = materialFor(params.shadowColor, params, silhouette, 0.86);
+  const meatHighlightMaterial = materialFor(params.lightColor, params, silhouette, 0.66);
   const gold = new THREE.MeshStandardMaterial({
     color: silhouette ? "#24262d" : "#d99d3e",
     metalness: silhouette ? 0 : 0.22, roughness: silhouette ? 1 : 0.62, flatShading: true
@@ -1774,7 +1777,7 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
 
   // Low, sturdy feet keep the single meatball mass grounded.
   [-1, 1].forEach((side) => {
-    const foot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 1), meatShadow);
+    const foot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 1), meatShadowMaterial);
     foot.position.set(side * 0.46, 0.17, 0.18);
     foot.scale.set(1.22, 0.62, 1.35);
     foot.rotation.y = side * -0.12;
@@ -1792,7 +1795,7 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
     point(-1.12 * armScale, bodyY + radiusY * 0.50, 0.22),
     point(-1.08 * armScale, bodyY + radiusY * 0.66, 0.23)
   ];
-  addTube(root, raisedHandPath, 0.145, meatShadow, 28, 9).name = "C raised bent arm";
+  addTube(root, raisedHandPath, 0.145, meatShadowMaterial, 28, 9).name = "C raised bent arm";
   const raisedPalm = point(-1.08 * armScale, bodyY + radiusY * 0.73, 0.25);
   addMesh(root, new THREE.DodecahedronGeometry(0.19, 1), meat, [raisedPalm.x, raisedPalm.y, raisedPalm.z], [1.05, 1.05, 0.88])
     .name = "C raised royal fist";
@@ -1809,7 +1812,7 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
     point(0.99 * armScale, bodyY + radiusY * 0.10, 0.18),
     point(0.96 * armScale, bodyY - radiusY * 0.04, 0.27)
   ];
-  addTube(root, hipArmPath, 0.15, meatShadow, 26, 9).name = "C bent hand-on-hip arm";
+  addTube(root, hipArmPath, 0.15, meatShadowMaterial, 26, 9).name = "C bent hand-on-hip arm";
   const hipHand = hipArmPath[hipArmPath.length - 1];
   addMesh(root, new THREE.DodecahedronGeometry(0.17, 1), meat, [hipHand.x, hipHand.y, hipHand.z], [1.12, 1, 0.9])
     .name = "C hand resting at hip";
@@ -1942,15 +1945,10 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
     point(-mouthWidth * 0.55, mouthY - 0.105, mouthZ + 0.006),
     point(0, mouthY - 0.12, mouthZ + 0.016),
     point(mouthWidth * 0.68, mouthY - 0.085, mouthZ + 0.008)
-  ], 0.015, meatLightMaterial(), 18, 5).name = "C warm lower lip";
+  ], 0.015, meatHighlightMaterial, 18, 5).name = "C warm lower lip";
 
   return root;
 
-  function meatLightMaterial() {
-    return new THREE.MeshStandardMaterial({
-      color: silhouette ? "#24262d" : params.lightColor, roughness: 0.66, flatShading: true
-    });
-  }
 }
 
 function setupRenderer() {
