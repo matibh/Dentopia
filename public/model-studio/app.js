@@ -852,14 +852,14 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
   bridge.receiveShadow = true;
   fork.add(bridge);
 
-  // Four widely separated, tapered low-poly tines pass down through the body and
-  // project well below the feet. Their slight forward offset keeps them visible.
+  // Four separated, tapered low-poly tines keep the original fine shape and spacing,
+  // pointing down through the center of the spaghetti coil.
   [-1.5, -0.5, 0.5, 1.5].forEach((slot, index) => {
     const tine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.026, 0.006, 2.3, 6, 1, false),
+      new THREE.CylinderGeometry(0.022, 0.006, 1.72, 6, 1, false),
       steel
     );
-    tine.position.set(slot * 0.12, 0.21, 0.38);
+    tine.position.set(slot * 0.078, 0.50, 0.004);
     tine.name = "Downward tine through spaghetti " + (index + 1);
     tine.castShadow = true;
     tine.receiveShadow = true;
