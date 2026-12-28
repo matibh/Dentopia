@@ -1800,7 +1800,16 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
 
   const mouthShape = new THREE.Shape();
   mouthShape.absellipse(0, 0, mouthWidth, mouthHeight, 0, Math.PI * 2, false, 0);
-  const cavity = new THREE.Mesh(new THREE.ShapeGeometry(mouthShape, 42), mouthDark);
+  const mouthGeometry = new THREE.ShapeGeometry(mouthShape, 42);
+  const mouthVertices = mouthGeometry.attributes.position;
+  // Curve the dark cavity to the meatball surface so the side teeth do not sink behind a flat disc.
+  for (let i = 0; i < mouthVertices.count; i++) {
+    const x = mouthVertices.getX(i);
+    const y = mouthVertices.getY(i);
+    mouthVertices.setZ(i, frontZ(x, mouthY + y, 0.072) - mouthZ);
+  }
+  mouthGeometry.computeVertexNormals();
+  const cavity = new THREE.Mesh(mouthGeometry, mouthDark);
   cavity.position.set(0, mouthY, mouthZ);
   cavity.name = "C enormous open mouth cavity";
   cavity.renderOrder = 4;
