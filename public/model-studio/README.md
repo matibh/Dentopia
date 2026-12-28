@@ -12,7 +12,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 
 - Visor 3D interactivo con rotación, zoom, grilla y vista de silueta.
 - Seis variantes comparables: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada y D — Nido de hebras (conservadas); E — Enroscado en tenedor; F — Modelo A + tenedor vertical (reutiliza el cuerpo A y añade un tenedor con mango arriba y púas abajo).
-- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, separación, tamaño de boca (D/E), rugosidad y colores. F reutiliza las hebras y el rostro de A; el tenedor pasa por el centro del espiral y las hebras lo rodean. El utensilio es simple, low-poly y de acero metálico reflectante.
+- Controles paramétricos de volumen, altura, cantidad y grosor de hebras, enroscado, irregularidad, ojos, separación, tamaño de boca (D/E), rugosidad y colores. F reutiliza las hebras y el rostro de A; el tenedor pasa por el centro del espiral y las hebras lo rodean. El mango sobresale un poco más arriba y las cuatro púas atraviesan la pasta y quedan claramente visibles por debajo. El utensilio es simple, low-poly y de acero metálico reflectante.
 - Guardado local de las variantes y sus versiones.
 - Historial que conserva cada iteración y permite volver a una versión anterior.
 - Comparación lado a lado con cámara e iluminación equivalentes.
@@ -24,7 +24,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 ## Cómo trabajar
 
 1. Abrí la aplicación en el mismo navegador y perfil en el que vas a seguir trabajando.
-2. Elegí A, B, C, D, E o F y revisá la silueta en el visor. D introduce hebras largas y separadas; E muestra pasta enrollada en el tenedor; F reutiliza la disposición de fideos A, abre su centro y atraviesa el espiral con un tenedor low-poly: mango arriba y cuatro púas hacia abajo.
+2. Elegí A, B, C, D, E o F y revisá la silueta en el visor. D introduce hebras largas y separadas; E muestra pasta enrollada en el tenedor; F reutiliza la disposición de fideos A, abre su centro y atraviesa el espiral con un tenedor low-poly: mango algo más alto y cuatro púas largas visibles por debajo de la pasta.
 3. Arrastrá el modelo para rotarlo; utilizá la rueda para acercar o alejar.
 4. Cambiá una variable por vez cuando estés comparando una hipótesis visual.
 5. Escribí qué querés probar y usá **Guardar como nueva versión**. Las versiones anteriores se conservan.
@@ -35,7 +35,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La primera ficha activa es
 
 - La geometría de esta primera versión se construye de manera procedural con parámetros editables de Three.js. No es un generador de texto-a-3D ni un escultor libre tipo Blender.
 - No requiere API key, backend, cuenta ni servicio pago. El navegador sí necesita conexión para cargar Three.js desde jsDelivr y debe tener WebGL habilitado.
-- Las variantes D, E y F son conceptos de diseño todavía no aprobados. F reutiliza los fideos y el rostro de A, pero libera el soporte interior para que el tenedor atraviese el centro del espiral y quede rodeado por las hebras. El tenedor usa geometría simple low-poly y metal reflectante.
+- Las variantes D, E y F son conceptos de diseño todavía no aprobados. F reutiliza los fideos y el rostro de A, pero libera el soporte interior para que el tenedor atraviese el centro del espiral y quede rodeado por las hebras. Las púas se prolongan por debajo de la silueta y el mango sobresale más arriba. El tenedor usa geometría simple low-poly y metal reflectante.
 - Los datos se guardan en el almacenamiento local del navegador. No se sincronizan con GitHub ni con otros dispositivos; exportá backups JSON con frecuencia.
 - Exporta geometría y materiales del modelo como GLB. No incluye rig esquelético ni ciclos de animación en esta primera versión.
 - Una versión marcada Approved es una decisión explícita del usuario; el Studio no certifica automáticamente la calidad del modelo.
