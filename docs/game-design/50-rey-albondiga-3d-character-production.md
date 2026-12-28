@@ -1,7 +1,7 @@
 # DENTOPIA — Rey Albóndiga · Producción del primer modelo 3D
 
-**Versión:** 0.3  
-**Estado:** iteración 3 en revisión; iteraciones 1 y 2 preservadas; no aprobado  
+**Versión:** 0.4  
+**Estado:** conceptos A/B/C en revisión; A v001–v003 y B v001 preservados; C v001 añadido; no aprobado  
 **Fecha:** 28 de diciembre de 2026  
 **Ubicación del modelo:** `public/model-studio/` → Model Library → Rey Albóndiga
 
@@ -115,3 +115,31 @@ A diferencia de A, B abandona el cuerpo esférico de una sola pieza y presenta u
 - Un trazo curvo de tuco en la masa inferior como acento de color.
 
 La alternativa B tiene geometría y parámetros propios. No reutiliza el cuerpo, el rostro ni la corona de A. El usuario puede alternar A/B y comparar ambas siluetas con la misma cámara e iluminación. La historia A v001–v003 permanece intacta.
+
+
+## 13. Concepto C — Rey Costra (tercera identidad)
+
+**Estado:** primera iteración C; concepto en revisión; no aprobado.
+
+C no es una nueva textura para A ni una variación de proporciones de B. Cambia la construcción completa del personaje:
+
+- **Silueta:** una sola albóndiga compacta, ancha en la base y más estrecha en los hombros. La forma recuerda a una pera asada; no hay cabeza separada, torso humano ni dos masas apiladas.
+- **Vestuario comestible:** no lleva capa ni manto. Un fajín diagonal de tuco brillante cruza el cuerpo y tiene dos ribetes finos de parmesano.
+- **Corona:** tres láminas irregulares de parmesano tostado, como una costra crujiente, montadas sobre una diadema baja. La gema roja se conserva como pequeño acento, no como protagonista.
+- **Identidad culinaria:** dos hojas de albahaca salen de los hombros. La superficie combina facetas de carne picada, grasa pequeña integrada y parches de tostado controlados.
+- **Pose:** asimétrica; un puño se levanta en gesto de desafío y la otra mano descansa en la cadera. Los pies son cortos y pesados para mantener el centro de masa bajo.
+- **Rostro:** integrado directamente en la masa única, con cejas desiguales, ojos grandes y una sonrisa confiada. Debe verse pícaro y autoritario, no agresivo.
+
+Los controles tienen efectos propios en C: ancho y alto cambian la masa; ojos, separación, boca y cejas cambian el rostro; robustez de brazos y altura de corona alteran la silueta; el alcance del fajín cambia su extensión; grasa, tuco, tostado, granularidad y colores modifican el acabado.
+
+### Criterios de revisión
+
+1. La silueta debe leerse como una sola albóndiga antes de reconocer la corona.
+2. El fajín debe seguir la superficie y no parecer una cuerda flotante.
+3. Las hojas de albahaca deben funcionar como acento y no como capa o alas.
+4. La corona de parmesano debe parecer crujiente y comestible, distinta del metal de A y B.
+5. La pose asimétrica debe leerse con claridad desde el frente y tres cuartos.
+6. La carne debe conservar una lectura low-poly limpia; grasa y tostado no deben convertirla en piedra ni en una superficie excesivamente granulada.
+7. A escala de combate deben seguir siendo legibles la cara, la corona y el gesto del brazo.
+
+C queda guardada como variante e historial propios. A v001–v003 y B v001 no se modifican. La aprobación continúa requiriendo revisión humana explícita.
