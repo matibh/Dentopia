@@ -1,7 +1,7 @@
 # DENTOPIA — Rey Albóndiga · Producción del primer modelo 3D
 
-**Versión:** 0.7  
-**Estado:** conceptos A/B/C/D en revisión; A v001–v003, B v001 y C v001–v003 conservados; D v001 nueva; no aprobado  
+**Versión:** 0.8  
+**Estado:** conceptos A/B/C/D en revisión; A v001–v003, B v001, C v001–v003 y D v001–v002 conservados; no aprobado  
 **Fecha:** 28 de diciembre de 2026  
 **Ubicación del modelo:** `public/model-studio/` → Model Library → Rey Albóndiga
 
@@ -263,3 +263,41 @@ D cambia la intención expresiva del personaje. Ya no es un jefe amenazante: deb
 7. La silueta sigue siendo una única albóndiga con extremidades pequeñas.
 
 D v001 se incorpora como alternativa independiente. No reemplaza a C ni declara aprobada ninguna de las cuatro propuestas. La selección final queda pendiente de la revisión visual del usuario.
+
+## 17. Concepto D v002 — Rey Sonrisas rediseñado
+
+**Estado:** nueva revisión técnica y artística; D v002; no aprobada. D v001 permanece en el historial.
+
+D v002 corrige la sensación de accesorios flotantes de la primera propuesta. La identidad se construye con una silueta redonda y compacta, el gesto facial y una corona apoyada siguiendo la forma superior de la albóndiga.
+
+### Construcción
+
+- Una sola masa ovalada ligeramente más llena en la parte inferior y más estrecha hacia arriba. El acabado es naranja dorado, con sombra coral suave y poco ruido superficial.
+- Los ojos se hunden parcialmente en la cara. Los iris turquesas, las pupilas y los reflejos forman una mirada abierta y expresiva.
+- Las cejas son dos arcos levantados, no diagonales agresivas.
+- Las mejillas rosadas y las dos piezas dentales frontales se construyen como parches curvos sobre la superficie de la albóndiga, no como esferas independientes.
+- La sonrisa es una abertura curva de tamaño moderado con interior ciruela y una lengua rosa pequeña. Sin colmillos ni encías voluminosas.
+- Los brazos cortos salen de los laterales del cuerpo y terminan en manos redondeadas. Los pies quedan parcialmente escondidos bajo la masa.
+- La banda de la corona recorre una curva calculada sobre la superficie superior. Las tres puntas son redondeadas y las gemas aportan rojo coral, turquesa y verde.
+
+### Paleta
+
+| Elemento | Color |
+|---|---|
+| Carne base | naranja dorado #F39A3D |
+| Luz | amarillo manteca #FFD36F |
+| Sombra | coral cálido #D96548 |
+| Corona | amarillo vivo #FFD34E |
+| Gemas | coral #EA6570, turquesa #35BFC2 y verde #69C77A |
+| Dientes | marfil #FFF0D1 |
+| Mejillas | rosa coral #F27E86 |
+
+### Revisión visual pendiente
+
+1. La unión de ojos, mejillas y dientes debe leerse limpia desde el frente y tres cuartos.
+2. Ningún elemento facial debe flotar ni atravesar la silueta del cuerpo.
+3. La banda de la corona debe tocar la albóndiga en todo su recorrido.
+4. La expresión debe conservar alegría y personalidad, sin parecer una cara emoji ni un monstruo.
+5. La silueta debe ser reconocible en escala pequeña y en modo de un solo color.
+
+D v002 se guarda como iteración de revisión; no reemplaza D v001 ni aprueba automáticamente el personaje.
