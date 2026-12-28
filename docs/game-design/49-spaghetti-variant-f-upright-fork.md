@@ -1,15 +1,15 @@
 # 49. Spaghetti — Variante F: Modelo A + tenedor vertical
 
 **Estado:** nueva opción procedural para revisión; NO aprobada  
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Fecha:** 27 de diciembre de 2026  
 **Herramienta:** [DENTOPIA 3D Model Studio](https://matibh.github.io/Dentopia/model-studio/)
 
 ## 1. Decisión de diseño
 
-F utiliza el **mismo constructor y los mismos parámetros de la variante A — Nudo vertical**. El cuerpo, el rostro, las hebras, los brazos, los apoyos y la paleta base no se rediseñan para esta opción.
+F utiliza el **mismo constructor y los mismos parámetros de la variante A — Nudo vertical**. Conserva el recorrido de las hebras y el rostro de A, pero libera el pequeño volumen de soporte interior en F para abrir un canal central. Ese canal permite que el tenedor atraviese el espiral y que los fideos de A lo rodeen visiblemente.
 
-El único elemento nuevo es un tenedor metálico grande, integrado dentro de la silueta del conjunto de spaghetti. El tenedor ya no debe quedar apoyado al costado: su eje entra entre las hebras y queda visualmente rodeado por la pasta, manteniendo visible el mango que sobresale por arriba y las púas que continúan hacia abajo. A no cambia y E se conserva como otra alternativa.
+El tenedor debe pasar **por el centro del espiral**, no delante de la pasta, no detrás y nunca a un costado. El eje central atraviesa el cuerpo de arriba hacia abajo. Las hebras de spaghetti se enrollan alrededor de ese eje y lo cruzan visualmente por delante y por detrás, como una espiral que atrapa el utensilio. El mango sobresale por arriba y las cuatro púas bajan por el interior del nido. A no cambia y E se conserva como otra alternativa.
 
 ## 2. Orientación obligatoria del tenedor
 
@@ -24,14 +24,13 @@ No invertir la orientación: las púas nunca deben quedar arriba. No inclinar el
 
 El tenedor queda centrado hacia el frente-derecho del cuerpo, pero dentro de la silueta de pasta y no separado como un objeto lateral. Debe parecer un utensilio de mesa de acero inoxidable cromado, de gran pulido, no un arma ni una pieza fantástica.
 
-### Acabado metálico
+### Tenedor low-poly
 
-- Mango más largo y grueso, con terminación ovalada suave.
-- Cabezal más ancho y cuatro púas más largas y claramente separadas.
-- Acero tipo cromo: metalness alto, rugosidad muy baja y clearcoat casi perfecto.
-- El visor utiliza un entorno de reflexión HDR/PMREM para que el tenedor refleje paneles claros y oscuros, y no quede como una pieza gris mate.
-- La comparación entre variantes usa el mismo entorno de reflexión.
-- Los brillos deben formar reflejos definidos y elegantes sin quemar toda la superficie a blanco.
+- Silueta simple y reconocible: mango recto, cuello corto, cabezal y cuatro púas.
+- Geometría deliberadamente facetada, con cilindros de pocos lados y púas cónicas.
+- Nada de anillos decorativos, remates ornamentales ni piezas innecesarias.
+- Metal inoxidable brillante, con reflejos del entorno, pero manteniendo la lectura low-poly.
+- El tenedor debe seguir siendo secundario: los fideos enrollados son los que dominan la silueta.
 
 ## 3. Conservación de la variante A
 
@@ -47,17 +46,18 @@ F referencia el constructor de A en tiempo de generación y suma el tenedor como
 ## 4. Revisión visual
 
 Comprobar:
-1. El cuerpo de F coincide con A cuando se oculta el tenedor.
+1. La disposición de fideos y el rostro de F coinciden con A; solo se libera el soporte interno para abrir el paso central.
 2. El mango queda claramente arriba.
 3. Las cuatro púas apuntan hacia abajo.
 4. El accesorio se entiende como tenedor a primera vista.
-5. El tenedor parece insertado dentro del spaghetti, no separado al costado.
-6. El acabado refleja el entorno como acero cromado pulido, con reflejos visibles y sin apariencia plástica.
-7. La ubicación no tapa los ojos ni la boca.
-8. La composición completa sigue siendo legible en cámara de tres cuartos y a escala de combate.
+5. El tenedor atraviesa físicamente el centro de la espiral.
+6. Las hebras rodean el mango y las púas, pasando por delante y por detrás; no parece un objeto pegado al frente.
+7. El diseño del tenedor es low-poly, simple y reconocible.
+8. El metal mantiene reflejos visibles sin exceso de adornos.
+9. La composición sigue siendo legible en cámara de tres cuartos y a escala de combate.
 
 F es una opción nueva de presentación, no una aprobación de A ni de Spaghetti como identidad maestra.
 
 ## 5. Historial
 
-El historial de F es independiente. Cada nueva iteración guarda sus parámetros y estado bajo F sin reemplazar los registros de A, B, C, D o E. La geometría del personaje procede de A; la diferencia de F reside en la posición, tamaño y acabado reflectante del tenedor.
+El historial de F es independiente. Cada nueva iteración guarda sus parámetros y estado bajo F sin reemplazar los registros de A, B, C, D o E. El lenguaje de fideos y el rostro proceden de A; F adapta el centro de la pasta para que el tenedor atraviese el espiral y queda una variante independiente en su historial.
