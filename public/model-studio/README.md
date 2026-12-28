@@ -2,7 +2,7 @@
 
 **Aplicación:** https://matibh.github.io/Dentopia/model-studio/  
 **Ubicación:** `public/model-studio/`  
-**Versión:** 0.9.0
+**Versión:** 1.0.0
 
 ## Para qué sirve
 
