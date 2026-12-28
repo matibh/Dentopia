@@ -93,13 +93,13 @@ const VARIANTS = {
   "king-costra-c": {
     letter: "C", name: "Rey Bocón", label: "C · REY BOCÓN",
     characterId: "meatball-king",
-    description: "Albóndiga rojiza de una sola pieza, boca enorme abierta, dientes grandes y corona real.",
+    description: "Albóndiga de carne asada con boca profunda, encías integradas y dientes encastrados.",
     params: {
-      designVersion: 4, width: 1.02, height: 1.86,
-      eyeSize: 1.08, eyeSpread: 0.23, armLength: 0.96,
-      mouthSize: 1.34, crownHeight: 0.92, capeLength: 1.12, browAngle: 0.42,
-      roughness: 0.76, fatAmount: 0.26, tucoAmount: 0.24, searAmount: 0.42, granularity: 0.68,
-      baseColor: "#873b35", lightColor: "#b95e50", shadowColor: "#45252a"
+      designVersion: 5, width: 1.02, height: 1.86,
+      eyeSize: 1.06, eyeSpread: 0.23, armLength: 0.96,
+      mouthSize: 1.30, crownHeight: 0.92, capeLength: 1.12, browAngle: 0.42,
+      roughness: 0.78, fatAmount: 0.22, tucoAmount: 0.18, searAmount: 0.38, granularity: 0.62,
+      baseColor: "#963b30", lightColor: "#c96849", shadowColor: "#57251f"
     }
   }
 };
@@ -124,6 +124,13 @@ const KING_COSTRA_C_V1_PARAMS = {
   mouthSize: 1.18, crownHeight: 1.12, capeLength: 1.08, browAngle: 0.30,
   roughness: 0.70, fatAmount: 0.45, tucoAmount: 0.38, searAmount: 0.28, granularity: 0.80,
   baseColor: "#a65335", lightColor: "#d9824f", shadowColor: "#653427"
+};
+const KING_COSTRA_C_V2_PARAMS = {
+  designVersion: 4, width: 1.02, height: 1.86,
+  eyeSize: 1.08, eyeSpread: 0.23, armLength: 0.96,
+  mouthSize: 1.34, crownHeight: 0.92, capeLength: 1.12, browAngle: 0.42,
+  roughness: 0.76, fatAmount: 0.26, tucoAmount: 0.24, searAmount: 0.42, granularity: 0.68,
+  baseColor: "#873b35", lightColor: "#b95e50", shadowColor: "#45252a"
 };
 const CHARACTERS = {
   spaghetti: {
@@ -181,15 +188,19 @@ function createInitialState() {
         notes: "C v001 — Rey Costra. Versión anterior preservada como referencia.",
         params: clone(KING_COSTRA_C_V1_PARAMS)
       };
-      const current = {
+      const second = {
         ...entry, version: 2, status: "revision",
-        notes: "C v002 — Rey Bocón: rostro de jefe con boca abierta enorme, mandíbula marcada y dientes grandes.",
-        parentVersion: 1, params: clone(variant.params)
+        notes: "C v002 — Rey Bocón inicial. Boca grande y dientes separados; se conserva como referencia.",
+        parentVersion: 1, params: clone(KING_COSTRA_C_V2_PARAMS)
       };
-      history[key] = [original, current];
+      const current = {
+        ...entry, version: 3, status: "revision",
+        notes: "C v003 — Boca reconstruida: cavidad curvada, encías integradas y dientes con raíces enterradas.",
+        parentVersion: 2, params: clone(variant.params)
+      };
+      history[key] = [original, second, current];
       drafts[key] = clone(current.params);
-      activeIndex[key] = 1;
-    } else {
+      activeIndex[key] = 2;    } else {
       history[key] = [entry];
       drafts[key] = clone(variant.params);
       activeIndex[key] = 0;
@@ -283,17 +294,17 @@ function loadState() {
       saved.checklists[kingKey] = [false, false, false, false, false];
     }
 
-    // Preserve C v001 and any local draft, then append C v002 with the monster-boss face.
+    // Preserve C v001/v002 and unsaved local work, then append integrated-mouth C v003.
     const costraKey = "king-costra-c";
     const costraHistory = saved.history[costraKey];
-    if (Array.isArray(costraHistory) && !costraHistory.some((entry) => Number(entry.params?.designVersion) >= 4)) {
+    if (Array.isArray(costraHistory) && !costraHistory.some((entry) => Number(entry.params?.designVersion) >= 5)) {
       const latest = costraHistory[costraHistory.length - 1];
       const savedDraft = saved.drafts[costraKey] || latest.params;
       let nextVersion = Math.max(...costraHistory.map((entry) => Number(entry.version) || 0)) + 1;
       if (JSON.stringify(savedDraft) !== JSON.stringify(latest.params)) {
         costraHistory.push({
           version: nextVersion, status: "revision",
-          notes: "Borrador anterior de C preservado automáticamente antes de la nueva cara.",
+          notes: "Borrador anterior de C preservado automáticamente antes de integrar boca y dientes.",
           createdAt: new Date().toISOString(), parentVersion: latest.version,
           params: clone(savedDraft)
         });
@@ -302,9 +313,9 @@ function loadState() {
       const currentParams = clone(VARIANTS[costraKey].params);
       costraHistory.push({
         version: nextVersion, status: "revision",
-        notes: "C v002 — Rey Bocón: gran boca abierta, dientes grandes, mandíbula marcada y corona real.",
+        notes: "C v003 — Cavidad curvada, encías integradas, dientes encastrados y mentón modelado en el cuerpo.",
         createdAt: new Date().toISOString(),
-        parentVersion: costraHistory[costraHistory.length - 1].version,
+        parentVersion: costraHistory[costraKey][costraHistory.length - 1].version,
         params: currentParams
       });
       saved.drafts[costraKey] = clone(currentParams);
@@ -312,7 +323,7 @@ function loadState() {
       saved.checklists[costraKey] = [false, false, false, false, false];
     }
 
-    if (!CHARACTERS[saved.activeCharacter]) saved.activeCharacter = "spaghetti";
+        if (!CHARACTERS[saved.activeCharacter]) saved.activeCharacter = "spaghetti";
     if (saved.activeCharacter === "meatball-king" && ["king-classic", "king-caldero-b"].includes(saved.activeVariant)) saved.activeVariant = "king-costra-c";
     if (!VARIANTS[saved.activeVariant] || variantCharacter(saved.activeVariant) !== saved.activeCharacter) {
       saved.activeVariant = CHARACTERS[saved.activeCharacter].defaultVariant;
@@ -1697,7 +1708,8 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
     const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
     const broadness = 1 + 0.012 * Math.sin(x * 5.2 + y * 3.8) * Math.cos(z * 4.7 - y * 2.9);
     const lowerWeight = 1 + Math.max(0, -y) * 0.045;
-    positions.setXYZ(i, x * broadness * lowerWeight, y, z * broadness * lowerWeight);
+    const chinBulge = Math.exp(-((x / 0.62) ** 2 + ((y + 0.54) / 0.24) ** 2)) * 0.060 * Math.pow(Math.max(0, z), 2);
+    positions.setXYZ(i, x * broadness * lowerWeight, y, z * broadness * lowerWeight + chinBulge);
     const roastNoise =
       Math.sin(x * 7.1 + y * 4.6 + z * 5.8) * Math.cos(y * 8.0 - z * 4.9) * 0.58 +
       Math.sin(x * 17.1 - y * 12.4 + z * 10.8) * 0.22;
@@ -1718,8 +1730,10 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
   addMesh(root, bodyGeometry, bodyMaterial, [0, bodyY, 0], [radiusX, radiusY, radiusZ])
     .name = "C single massive dark red meatball";
 
+  const chinBulgeAt = (nx, ny, nz) =>
+    Math.exp(-((nx / 0.62) ** 2 + ((ny + 0.54) / 0.24) ** 2)) * 0.060 * Math.pow(Math.max(0, nz), 2);
   const surfacePoint = (nx, ny, nz, lift = 0.018) => {
-    const pos = point(nx * radiusX, bodyY + ny * radiusY, nz * radiusZ);
+    const pos = point(nx * radiusX, bodyY + ny * radiusY, (nz + chinBulgeAt(nx, ny, nz)) * radiusZ);
     const normal = point(nx / radiusX, ny / radiusY, nz / radiusZ).normalize();
     pos.addScaledVector(normal, lift);
     return { position: pos, normal };
@@ -1790,102 +1804,134 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
     }, 1.3, 0.020
   );
 
-  // A huge, vertical open mouth is the defining feature of this boss.
-  const mouthScale = THREE.MathUtils.clamp(params.mouthSize ?? 1.34, 0.8, 1.65);
-  const jawScale = 0.94 + ((params.capeLength ?? 1.12) - 1.08) * 0.55;
-  const mouthWidth = 0.48 * mouthScale;
-  const mouthHeight = 0.34 * mouthScale * jawScale;
-  const mouthY = bodyY - 0.15;
-  const mouthZ = frontZ(0, mouthY, 0.075);
+  // Deep mouth recess, fitted to the curved meatball surface.
+  const mouthScale = THREE.MathUtils.clamp(params.mouthSize ?? 1.30, 0.82, 1.60);
+  const jawScale = 0.96 + ((params.capeLength ?? 1.12) - 1.12) * 0.42;
+  const mouthWidth = 0.455 * mouthScale;
+  const mouthHeight = 0.335 * mouthScale * jawScale;
+  const mouthY = bodyY - 0.14;
+  const mouthZ = frontZ(0, mouthY, 0.043);
 
   const mouthShape = new THREE.Shape();
   mouthShape.absellipse(0, 0, mouthWidth, mouthHeight, 0, Math.PI * 2, false, 0);
-  const mouthGeometry = new THREE.ShapeGeometry(mouthShape, 42);
-  const mouthVertices = mouthGeometry.attributes.position;
-  // Curve the dark cavity to the meatball surface so the side teeth do not sink behind a flat disc.
-  for (let i = 0; i < mouthVertices.count; i++) {
-    const x = mouthVertices.getX(i);
-    const y = mouthVertices.getY(i);
-    mouthVertices.setZ(i, frontZ(x, mouthY + y, 0.072) - mouthZ);
+  const cavityGeometry = new THREE.ShapeGeometry(mouthShape, 52);
+  const cavityVertices = cavityGeometry.attributes.position;
+  for (let i = 0; i < cavityVertices.count; i++) {
+    const x = cavityVertices.getX(i);
+    const y = cavityVertices.getY(i);
+    cavityVertices.setZ(i, frontZ(x, mouthY + y, 0.045) - mouthZ);
   }
-  mouthGeometry.computeVertexNormals();
-  const cavity = new THREE.Mesh(mouthGeometry, mouthDark);
+  cavityGeometry.computeVertexNormals();
+  const cavity = new THREE.Mesh(cavityGeometry, mouthDark);
   cavity.position.set(0, mouthY, mouthZ);
-  cavity.name = "C enormous open mouth cavity";
+  cavity.name = "C curved inset mouth cavity";
   cavity.renderOrder = 4;
   root.add(cavity);
 
-  // Two thick lips frame the opening and follow the meatball's curved front surface.
+  // A fine lip seam follows the face; it does not rise as a separate outer muzzle.
   const lipPoints = [];
-  for (let i = 0; i < 52; i++) {
-    const a = i / 52 * Math.PI * 2;
-    const x = Math.cos(a) * mouthWidth * 1.06;
-    const y = mouthY + Math.sin(a) * mouthHeight * 1.07;
-    lipPoints.push(point(x, y, frontZ(x, y, 0.10)));
+  for (let i = 0; i < 64; i++) {
+    const a = i / 64 * Math.PI * 2;
+    const x = Math.cos(a) * mouthWidth * 1.015;
+    const y = mouthY + Math.sin(a) * mouthHeight * 1.02;
+    lipPoints.push(point(x, y, frontZ(x, y, 0.026)));
   }
-  const lipCurve = new THREE.CatmullRomCurve3(lipPoints, true, "centripetal");
-  const lipRing = new THREE.Mesh(new THREE.TubeGeometry(lipCurve, 88, 0.065, 10, true), gum);
-  lipRing.name = "C thick dark red mouth rim";
-  lipRing.renderOrder = 5;
-  root.add(lipRing);
+  const lipSeam = addTube(root, lipPoints, 0.020, gum, 96, 8);
+  lipSeam.name = "C integrated lip seam";
+  lipSeam.renderOrder = 5;
 
-  // A second lower jaw ridge gives the mouth weight without adding a separate head.
-  const jawPoints = [];
-  for (let i = 0; i <= 18; i++) {
-    const t = i / 18;
-    const x = (t * 2 - 1) * mouthWidth * 0.94;
-    const y = mouthY - mouthHeight * (0.78 + 0.10 * Math.cos((t - 0.5) * Math.PI));
-    jawPoints.push(point(x, y, frontZ(x, y, 0.12)));
+  // Two continuous gum arches hold the tooth rows; both are partly buried in the meat.
+  const upperGumPoints = [];
+  const lowerGumPoints = [];
+  for (let i = 0; i <= 28; i++) {
+    const t = -0.90 + i / 28 * 1.80;
+    const x = t * mouthWidth;
+    const arc = Math.sqrt(Math.max(0.05, 1 - t * t)) * 0.70;
+    const upperY = mouthY + mouthHeight * arc;
+    const lowerY = mouthY - mouthHeight * arc;
+    upperGumPoints.push(point(x, upperY, frontZ(x, upperY, 0.038)));
+    lowerGumPoints.push(point(x, lowerY, frontZ(x, lowerY, 0.038)));
   }
-  addTube(root, jawPoints, 0.085, meatDark, 42, 9).name = "C heavy lower meatball jaw";
+  const upperGum = addTube(root, upperGumPoints, 0.038, gum, 80, 9);
+  upperGum.name = "C upper gum embedded in meat";
+  upperGum.renderOrder = 6;
+  const lowerGum = addTube(root, lowerGumPoints, 0.040, gum, 80, 9);
+  lowerGum.name = "C lower gum embedded in jaw";
+  lowerGum.renderOrder = 6;
 
-  // Large irregular ivory teeth: broad upper row, lower row and two prominent corner fangs.
-  const toothGeometry = new THREE.DodecahedronGeometry(1, 0);
-  const toothMaterial = ivory;
-  const upperTeeth = [-0.82, -0.54, -0.27, 0, 0.27, 0.54, 0.82];
-  upperTeeth.forEach((t, i) => {
-    const x = t * mouthWidth * 0.92;
-    const y = mouthY + mouthHeight * (0.66 - Math.abs(t) * 0.035);
-    const z = frontZ(x, y, 0.15);
-    const tooth = addMesh(root, toothGeometry, toothMaterial, [x, y, z], [
-      0.092 + (i % 3) * 0.008, 0.132 + (i % 2) * 0.018, 0.075
-    ]);
-    tooth.rotation.z = (i - 3) * -0.035;
-    tooth.name = "C oversized upper tooth " + (i + 1);
-    tooth.renderOrder = 6;
+  // Custom rounded enamel crowns. Each root is buried in the gum ridge and the back in the face.
+  const makeToothGeometry = (width, height, pointed = false, upward = false) => {
+    const shape = new THREE.Shape();
+    const dir = upward ? 1 : -1;
+    const yy = (v) => v * dir;
+    shape.moveTo(-width * 0.52, yy(0.032));
+    shape.lineTo(width * 0.52, yy(0.032));
+    if (pointed) {
+      shape.quadraticCurveTo(width * 0.47, yy(-height * 0.40), width * 0.24, yy(-height * 0.78));
+      shape.quadraticCurveTo(width * 0.10, yy(-height * 0.97), 0, yy(-height));
+      shape.quadraticCurveTo(-width * 0.10, yy(-height * 0.97), -width * 0.24, yy(-height * 0.78));
+    } else {
+      shape.quadraticCurveTo(width * 0.50, yy(-height * 0.38), width * 0.40, yy(-height * 0.72));
+      shape.quadraticCurveTo(width * 0.31, yy(-height * 0.99), 0, yy(-height));
+      shape.quadraticCurveTo(-width * 0.31, yy(-height * 0.99), -width * 0.40, yy(-height * 0.72));
+      shape.quadraticCurveTo(-width * 0.50, yy(-height * 0.38), -width * 0.52, yy(0.032));
+    }
+    shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.12, bevelEnabled: true, bevelSegments: 2,
+      bevelSize: 0.010, bevelThickness: 0.010, curveSegments: 8
+    });
+    geometry.computeVertexNormals();
+    return geometry;
+  };
+  const toothMaterial = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#f0dfbd",
+    roughness: 0.50, metalness: 0, flatShading: true
   });
-  const lowerTeeth = [-0.72, -0.43, -0.14, 0.14, 0.43, 0.72];
-  lowerTeeth.forEach((t, i) => {
-    const x = t * mouthWidth * 0.90;
-    const y = mouthY - mouthHeight * (0.64 - Math.abs(t) * 0.04);
-    const z = frontZ(x, y, 0.15);
-    const tooth = addMesh(root, toothGeometry, toothMaterial, [x, y, z], [
-      0.091 + (i % 2) * 0.009, 0.118 + (i % 3) * 0.016, 0.073
-    ]);
-    tooth.rotation.z = (i - 2.5) * 0.03;
-    tooth.name = "C oversized lower tooth " + (i + 1);
-    tooth.renderOrder = 6;
-  });
-  [-1, 1].forEach((side) => {
-    const x = side * mouthWidth * 0.84;
-    const y = mouthY + mouthHeight * 0.30;
-    const fang = addMesh(root, new THREE.ConeGeometry(0.094, 0.21, 5, 1), toothMaterial,
-      [x, y, frontZ(x, y, 0.16)], [1, 1, 0.82]);
-    fang.rotation.z = Math.PI;
-    fang.name = "C downward corner fang";
-    fang.renderOrder = 7;
+  const addEmbeddedTooth = (x, baseY, width, height, pointed, upward, name) => {
+    const depth = 0.12;
+    const front = frontZ(x, baseY, 0.054);
+    const tooth = addMesh(root, makeToothGeometry(width, height, pointed, upward), toothMaterial,
+      [x, baseY, front - depth]);
+    tooth.name = name;
+    tooth.renderOrder = 7;
+  };
+
+  const upperSlots = [-0.86, -0.59, -0.30, 0, 0.30, 0.59, 0.86];
+  upperSlots.forEach((t, i) => {
+    const x = t * mouthWidth;
+    const arc = Math.sqrt(Math.max(0.05, 1 - t * t)) * 0.70;
+    const baseY = mouthY + mouthHeight * arc + 0.012;
+    const canine = Math.abs(t) > 0.80;
+    const central = Math.abs(t) < 0.12;
+    addEmbeddedTooth(
+      x, baseY,
+      canine ? 0.145 : central ? 0.178 : 0.146,
+      canine ? 0.190 : central ? 0.166 : 0.145,
+      canine, false, "C upper tooth seated in gum " + (i + 1)
+    );
   });
 
-  // A broad tongue makes the mouth read as an open creature, not a moustache or grin.
-  const tongue = addMesh(root, new THREE.SphereGeometry(1, 18, 12), tongueMaterial,
-    [0, mouthY - mouthHeight * 0.55, mouthZ + 0.045],
-    [mouthWidth * 0.43, mouthHeight * 0.19, 0.052]);
-  tongue.name = "C visible lower tongue";
+  const lowerSlots = [-0.78, -0.47, -0.16, 0.16, 0.47, 0.78];
+  lowerSlots.forEach((t, i) => {
+    const x = t * mouthWidth;
+    const arc = Math.sqrt(Math.max(0.05, 1 - t * t)) * 0.70;
+    const baseY = mouthY - mouthHeight * arc - 0.010;
+    addEmbeddedTooth(
+      x, baseY, 0.137, 0.125, false, true,
+      "C lower tooth seated in gum " + (i + 1)
+    );
+  });
+
+  const tongue = addMesh(root, new THREE.SphereGeometry(1, 20, 14), tongueMaterial,
+    [0, mouthY - mouthHeight * 0.52, mouthZ - 0.004],
+    [mouthWidth * 0.34, mouthHeight * 0.15, 0.024]);
+  tongue.name = "C recessed tongue";
   addTube(root, [
-    point(-mouthWidth * 0.12, tongue.position.y + 0.015, tongue.position.z + 0.051),
-    point(0, tongue.position.y - 0.005, tongue.position.z + 0.060),
-    point(mouthWidth * 0.12, tongue.position.y + 0.015, tongue.position.z + 0.051)
-  ], 0.008, gum, 14, 5).name = "C tongue centre groove";
+    point(-mouthWidth * 0.10, tongue.position.y + 0.004, tongue.position.z + 0.022),
+    point(0, tongue.position.y - 0.004, tongue.position.z + 0.025),
+    point(mouthWidth * 0.10, tongue.position.y + 0.004, tongue.position.z + 0.022)
+  ], 0.005, gum, 12, 5).name = "C subtle tongue groove";
 
   // Angry eyes tucked under heavy brows; the teeth and cavity remain the visual focus.
   const eyeY = mouthY + mouthHeight + 0.19;
@@ -2051,7 +2097,7 @@ function setupRenderer() {
 function resetCamera() {
   if (!camera) return;
   if (state.activeCharacter === "meatball-king") {
-    camera.position.set(2.9, 2.60, 6.65);
+    camera.position.set(1.95, 2.42, 7.15);
     camera.lookAt(0, 1.30, 0);
   } else {
     camera.position.set(3.0, 2.25, 6.1);
@@ -2376,8 +2422,8 @@ function renderCompare() {
     miniScene.add(miniModel);
     const miniCamera = new THREE.PerspectiveCamera(34, canvas.clientWidth / canvas.clientHeight, 0.1, 30);
     if (state.activeCharacter === "meatball-king") {
-      miniCamera.position.set(3.0, 2.50, 6.7);
-      miniCamera.lookAt(0, 1.34, 0);
+      miniCamera.position.set(1.95, 2.38, 7.10);
+      miniCamera.lookAt(0, 1.30, 0);
     } else {
       miniCamera.position.set(2.8, 1.9, 5.6);
       miniCamera.lookAt(0, 0.95, 0);
