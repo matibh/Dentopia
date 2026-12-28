@@ -1833,14 +1833,20 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
       depth: 0.035, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.012, bevelThickness: 0.012, curveSegments: 5
     }), basil);
     leaf.position.copy(base);
-    leaf.rotation.z = side * -0.62;
+    const leafAngle = side * -0.62;
+    leaf.rotation.z = leafAngle;
     leaf.name = "C fresh basil shoulder leaf";
     leaf.castShadow = true;
     root.add(leaf);
+    const leafPoint = (localX, localY, localZ) => point(
+      base.x + localX * Math.cos(leafAngle) - localY * Math.sin(leafAngle),
+      base.y + localX * Math.sin(leafAngle) + localY * Math.cos(leafAngle),
+      base.z + localZ
+    );
     addTube(root, [
-      point(base.x, base.y, base.z + 0.045),
-      point(base.x + side * 0.015, base.y + 0.23, base.z + 0.055),
-      point(base.x + side * 0.015, base.y + 0.45, base.z + 0.045)
+      leafPoint(0, 0, 0.045),
+      leafPoint(0, 0.23, 0.055),
+      leafPoint(0, 0.45, 0.045)
     ], 0.009, basilLight, 14, 5).name = "C basil leaf vein";
   });
 
@@ -1853,9 +1859,11 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
     const nz = Math.sqrt(Math.max(0.06, 1 - nx * nx - ny * ny));
     return surfacePoint(nx, ny, nz, 0.058).position;
   });
-  addTube(root, sashPath(0), 0.036 + tucoAmount * 0.045, sauce, 56, 10).name = "C glossy diagonal tomato-tuco sash";
-  addTube(root, sashPath(0.067), 0.012, goldLight, 44, 6).name = "C upper parmesan sash piping";
-  addTube(root, sashPath(-0.067), 0.012, goldLight, 44, 6).name = "C lower parmesan sash piping";
+  const sash = addTube(root, sashPath(0), 0.066 + tucoAmount * 0.035, sauce, 56, 10);
+  sash.scale.z = 0.72;
+  sash.name = "C broad glossy diagonal tomato-tuco sash";
+  addTube(root, sashPath(0.09), 0.014, goldLight, 44, 6).name = "C upper parmesan sash piping";
+  addTube(root, sashPath(-0.09), 0.014, goldLight, 44, 6).name = "C lower parmesan sash piping";
   const rosette = sashPath(0)[5];
   const rosetteRing = addMesh(root, new THREE.TorusGeometry(0.115, 0.018, 7, 14), goldLight, [rosette.x, rosette.y, rosette.z + 0.075]);
   rosetteRing.name = "C parmesan royal rosette";
