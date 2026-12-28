@@ -9,7 +9,7 @@
 
 F utiliza el **mismo constructor y los mismos parámetros de la variante A — Nudo vertical**. Conserva el recorrido de las hebras y el rostro de A, pero libera el pequeño volumen de soporte interior en F para abrir un canal central. Ese canal permite que el tenedor atraviese el espiral y que los fideos de A lo rodeen visiblemente.
 
-El tenedor debe pasar **por el centro del espiral**, no delante de la pasta, no detrás y nunca a un costado. El eje central atraviesa el cuerpo de arriba hacia abajo. Las hebras de spaghetti se enrollan alrededor de ese eje y lo cruzan visualmente por delante y por detrás, como una espiral que atrapa el utensilio. El mango sobresale un poco más por arriba y las cuatro púas bajan por el interior del nido, prolongándose claramente por debajo de la silueta de pasta para que sus puntas se vean. A no cambia y E se conserva como otra alternativa.
+El tenedor debe pasar **por el centro del espiral**, no delante de la pasta, no detrás y nunca a un costado. El eje central atraviesa el cuerpo de arriba hacia abajo. Las hebras de spaghetti se enrollan alrededor de ese eje y lo cruzan visualmente por delante y por detrás, como una espiral que atrapa el utensilio. El mango es largo, de tamaño de un tenedor grande, y sobresale ampliamente por encima de la cabeza de pasta. Las cuatro púas son largas, están separadas, atraviesan la parte baja del cuerpo y sobresalen claramente por debajo de ambos pies. A no cambia y E se conserva como otra alternativa.
 
 ## 2. Orientación obligatoria del tenedor
 
@@ -17,8 +17,9 @@ El tenedor debe estar parado, en posición vertical:
 - **Mango hacia arriba.**
 - **Puente/cabezal en la parte inferior.**
 - **Las cuatro púas apuntan hacia abajo**, hacia el suelo.
-- El mango queda visible por encima de la silueta de Spaghetti y tiene un tramo libre un poco más alto.
-- Las púas son largas, atraviesan el espiral y sobresalen claramente por debajo de la pasta.
+- El mango debe ser largo, como el de un tenedor grande: una sección visible amplia por encima de Spaghetti, no un cabito corto.
+- Las cuatro púas son largas y separadas; atraviesan la parte inferior del personaje y sobresalen claramente por debajo de los pies.
+- Las púas tienen un pequeño desplazamiento hacia el frente para que no queden tapadas por las piernas de fideos.
 
 No invertir la orientación: las púas nunca deben quedar arriba. No inclinar el tenedor en diagonal en la pose neutral inicial.
 
