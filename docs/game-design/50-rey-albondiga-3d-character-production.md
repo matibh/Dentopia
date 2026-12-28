@@ -1,6 +1,6 @@
 # DENTOPIA — Rey Albóndiga · Producción del primer modelo 3D
 
-**Versión:** 0.5  
+**Versión:** 0.6  
 **Estado:** conceptos A/B/C en revisión; A v001–v003, B v001 y C v001–v002 conservados; no aprobado  
 **Fecha:** 28 de diciembre de 2026  
 **Ubicación del modelo:** `public/model-studio/` → Model Library → Rey Albóndiga
@@ -188,3 +188,30 @@ El relieve de carne y los puntos de grasa quedan moderados. El tostado aporta co
 - Grasa, tuco, tostado, granularidad y paleta: acabado de comida.
 
 C v002 debe evaluarse primero por la legibilidad de la boca y los dientes; la corona y los detalles son secundarios. La referencia visual consultada es el Meatball Boss de *Overcooked*, cuya gran abertura bucal y dientes prominentes definen su cara. No queda aprobado hasta la revisión explícita del usuario.
+
+
+## 15. Concepto C v003 — Rey Bocón con boca integrada
+
+**Estado:** reconstrucción de la boca y la mandíbula; en revisión; no aprobado. C v001 y C v002 permanecen en el historial.
+
+La revisión no aumenta simplemente el tamaño de los dientes. Corrige la construcción para que toda la cara funcione como una única escultura de criatura:
+
+- La cavidad bucal se adapta a la curvatura frontal de la albóndiga; deja de ser una placa plana.
+- Un pliegue labial fino se funde con la superficie en lugar de formar un hocico o aro sobresaliente.
+- Dos arcos continuos de encía recorren la parte superior e inferior de la abertura. Son parcialmente enterrados en la carne.
+- Cada pieza dental tiene una corona redondeada de geometría propia. La raíz empieza dentro de la encía y la parte posterior queda enterrada en el rostro; solo la corona entra en la cavidad.
+- La fila superior presenta incisivos centrales anchos y dos caninos laterales algo más puntiagudos. La fila inferior es más corta y sube desde la encía inferior.
+- El mentón se forma mediante una deformación localizada de la geometría principal de la albóndiga, no mediante una segunda pieza superpuesta.
+- La lengua permanece dentro de la cavidad, detrás de las filas dentales.
+- La cámara de revisión es más frontal para juzgar la integración y la lectura de la boca.
+
+### Revisión técnica pendiente
+
+La compilación comprueba la sintaxis y el empaquetado de Three.js, pero la decisión final depende de inspeccionar el render. En la siguiente revisión visual hay que verificar que:
+1. No haya huecos entre dientes y encías.
+2. Las raíces no sobresalgan de la boca.
+3. La cavidad siga la superficie sin z-fighting.
+4. El mentón no genere una costura visible.
+5. Las filas dentales se lean desde el frente y tres cuartos sin ocultar la lengua.
+
+C v003 conserva la paleta de carne roja asada: base #963b30, luz #c96849 y sombra #57251f. La prioridad visual es la cara y su integración, no la cantidad de detalles.
