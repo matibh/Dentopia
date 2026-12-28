@@ -1,7 +1,7 @@
 # DENTOPIA — Rey Albóndiga · Producción del primer modelo 3D
 
-**Versión:** 0.6  
-**Estado:** conceptos A/B/C en revisión; A v001–v003, B v001 y C v001–v002 conservados; no aprobado  
+**Versión:** 0.7  
+**Estado:** conceptos A/B/C/D en revisión; A v001–v003, B v001 y C v001–v003 conservados; D v001 nueva; no aprobado  
 **Fecha:** 28 de diciembre de 2026  
 **Ubicación del modelo:** `public/model-studio/` → Model Library → Rey Albóndiga
 
@@ -215,3 +215,51 @@ La compilación comprueba la sintaxis y el empaquetado de Three.js, pero la deci
 5. Las filas dentales se lean desde el frente y tres cuartos sin ocultar la lengua.
 
 C v003 conserva la paleta de carne roja asada: base #963b30, luz #c96849 y sombra #57251f. La prioridad visual es la cara y su integración, no la cantidad de detalles.
+
+## 16. Concepto D — Rey Sonrisas (dirección infantil y colorida)
+
+**Estado:** nueva dirección artística para revisar; D v001; no aprobada. A, B y C conservan sus geometrías e historiales anteriores.
+
+D cambia la intención expresiva del personaje. Ya no es un jefe amenazante: debe parecer un personaje de aventura animada para chicos, alegre, cálido, expresivo y reconocible a primera vista. La silueta sigue siendo una albóndiga única con corona, pero la personalidad se construye con la cara y una paleta luminosa.
+
+### Silueta y rostro
+
+- Cuerpo redondo, blando y compacto, con facetas low-poly sutiles. La carne debe leerse como comida cálida y apetitosa, no como piedra ni carne cruda.
+- Volumen principal naranja dorado. El sombreado es suave y la superficie no se llena de granos, manchas tostadas o ruido.
+- Ojos grandes y abiertos, blancos limpios, iris turquesa, pupilas oscuras y reflejos visibles.
+- Cejas suaves y elevadas. Evitar el gesto inclinado hacia el centro que hacía parecer malvado a C.
+- Mejillas rosadas amplias, visibles incluso a tamaño de combate.
+- Sonrisa abierta y curva, integrada en la superficie. El interior es ciruela oscuro, con lengua rosada y cuatro dientes superiores pequeños, redondeados y contenidos dentro de la boca.
+- No usar colmillos, dientes puntiagudos, encías gruesas, mandíbula de monstruo ni hocico superpuesto.
+
+### Corona y pose
+
+- Corona amarilla brillante de tres puntas suaves y redondeadas, con pequeñas gemas rojas, turquesas y verdes.
+- Brazos cortos levantados en una pose de bienvenida o celebración; manos redondeadas, sin guantes humanos.
+- Pies bajos y cortos que sostienen la masa sin convertirla en un humano disfrazado.
+- Acentos pequeños de tomate, hierbas verdes y grasa dorada; son detalles de sabor y color, no una textura dominante.
+
+### Paleta de referencia
+
+| Elemento | Color |
+|---|---|
+| Carne base | naranja cálido #F28B3F |
+| Luz | amarillo dorado #FFD06A |
+| Sombra | coral tostado #D95C3B |
+| Corona | amarillo vivo #FFD34E |
+| Ojos | turquesa #28AFC0 |
+| Mejillas | rosa #F47B86 |
+| Acentos turquesa | #31C5C2 |
+| Hierbas | verde #55B96A |
+
+### Criterios de revisión
+
+1. Debe sentirse infantil, colorido, amable y divertido antes que majestuoso o amenazante.
+2. La cara se lee a primera vista; los ojos y la sonrisa son los focos principales.
+3. Los dientes quedan dentro de la cavidad y no sobresalen como piezas pegadas.
+4. La sonrisa expresa alegría, no hambre ni agresividad.
+5. La corona aporta identidad de rey sin ser oscura, metálica pesada o excesivamente detallada.
+6. La paleta conserva contraste en el visor, en vista de tres cuartos y a tamaño de combate.
+7. La silueta sigue siendo una única albóndiga con extremidades pequeñas.
+
+D v001 se incorpora como alternativa independiente. No reemplaza a C ni declara aprobada ninguna de las cuatro propuestas. La selección final queda pendiente de la revisión visual del usuario.
