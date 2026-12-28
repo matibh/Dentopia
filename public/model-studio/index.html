@@ -73,7 +73,7 @@
           <h1><span id="characterTitle">Spaghetti</span> <span id="stageStatus" class="status-pill">CONCEPT</span></h1>
         </div>
         <div class="stage-actions">
-          <button id="compareBtn" class="soft-button"><span>◫</span> Comparar A / B / C / D / E / F</button>
+          <button id="compareBtn" class="soft-button"><span>◫</span> Comparar variantes</button>
           <button id="resetViewBtn" class="icon-button" title="Restablecer cámara">⌖</button>
           <button id="silhouetteBtn" class="icon-button" title="Vista de silueta">◐</button>
           <button id="gridBtn" class="icon-button selected" title="Mostrar grilla">▦</button>
@@ -132,7 +132,7 @@
         <div class="control-section" id="kingDetailsSection" hidden>
           <div class="control-heading"><strong>03 / Corona, capa y rostro</strong><span>REGALIA</span></div>
           <label class="range-control"><span>Altura de la corona <output id="crownHeightValue">1.04</output></span><input id="crownHeight" type="range" min="0.7" max="1.5" step="0.01"></label>
-          <label class="range-control"><span>Largo de la capa <output id="capeLengthValue">1.08</output></span><input id="capeLength" type="range" min="0.78" max="1.45" step="0.01"></label>
+          <label class="range-control"><span><span id="capeLengthLabel">Largo de la capa</span> <output id="capeLengthValue">1.08</output></span><input id="capeLength" type="range" min="0.78" max="1.45" step="0.01"></label>
           <label class="range-control"><span>Inclinación de cejas <output id="browAngleValue">0.30</output></span><input id="browAngle" type="range" min="0.05" max="0.65" step="0.01"></label>
         </div>
 
@@ -184,7 +184,7 @@
     <div class="modal-card compare-dialog">
       <div class="modal-heading"><div><span class="eyebrow">SIDE-BY-SIDE REVIEW</span><h2>Comparación de siluetas</h2><p>La cámara, escala e iluminación se mantienen iguales para evaluar solo la forma.</p></div><button class="close-button" id="closeCompareBtn" aria-label="Cerrar">×</button></div>
       <div id="compareGrid" class="compare-grid"></div>
-      <div class="modal-foot"><span>Las seis opciones son conceptos provisionales. D, E y F son variantes añadidas; ninguna está aprobada.</span><button id="closeCompareFooter" class="soft-button">Volver al modelo</button></div>
+      <div class="modal-foot"><span>Todas las opciones mostradas son conceptos provisionales; ninguna está aprobada.</span><button id="closeCompareFooter" class="soft-button">Volver al modelo</button></div>
     </div>
   </div>
 
