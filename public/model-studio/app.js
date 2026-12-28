@@ -822,12 +822,12 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
     flatShading: true
   });
 
-  // A plain, low-poly handle emerges straight up from the spiral.
+  // A plain low-poly handle rises a little higher above the spiral.
   const handle = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.052, 0.064, 1.02, 8, 1, false),
+    new THREE.CylinderGeometry(0.052, 0.064, 1.28, 8, 1, false),
     steel
   );
-  handle.position.set(0, 2.08, 0);
+  handle.position.set(0, 2.21, 0);
   handle.name = "Simple octagonal fork handle";
   handle.castShadow = true;
   handle.receiveShadow = true;
@@ -835,10 +835,10 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
 
   // A compact neck and straight crosspiece connect the four tines.
   const neck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.047, 0.064, 0.2, 8, 1, false),
+    new THREE.CylinderGeometry(0.047, 0.064, 0.26, 8, 1, false),
     steel
   );
-  neck.position.set(0, 1.49, 0);
+  neck.position.set(0, 1.51, 0);
   neck.name = "Fork neck";
   fork.add(neck);
 
@@ -852,14 +852,14 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
   bridge.receiveShadow = true;
   fork.add(bridge);
 
-  // Four separated, tapered low-poly tines point down and pass through the center
-  // of the spaghetti coil. They remain visible between the surrounding pasta strands.
+  // Four separated, tapered low-poly tines pass through the center of the coil
+  // and extend clearly below the bottom of the pasta silhouette.
   [-1.5, -0.5, 0.5, 1.5].forEach((slot, index) => {
     const tine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.022, 0.006, 1.02, 6, 1, false),
+      new THREE.CylinderGeometry(0.022, 0.006, 1.72, 6, 1, false),
       steel
     );
-    tine.position.set(slot * 0.078, 0.85, 0.004);
+    tine.position.set(slot * 0.078, 0.50, 0.004);
     tine.name = "Downward tine through spaghetti " + (index + 1);
     tine.castShadow = true;
     tine.receiveShadow = true;
