@@ -236,6 +236,9 @@ function loadState() {
     const saved = JSON.parse(raw);
     if (saved.schema !== "dentopia-model-studio" || !saved.history || !saved.drafts) return createInitialState();
     const base = createInitialState();
+    const smileKey = "king-smile-d";
+    const hadSmileHistory = Array.isArray(saved.history[smileKey]) &&
+      saved.history[smileKey].some((entry) => Number(entry.params?.designVersion) >= 6);
     Object.keys(VARIANTS).forEach((key) => {
       if (!Array.isArray(saved.history[key]) || !saved.history[key].length) saved.history[key] = base.history[key];
       if (!saved.drafts[key]) saved.drafts[key] = clone(saved.history[key][saved.history[key].length - 1].params);
@@ -307,11 +310,6 @@ function loadState() {
       saved.activeIndex[kingKey] = kingHistory.length - 1;
       saved.checklists[kingKey] = [false, false, false, false, false];
     }
-
-    // D is a new child-friendly art direction. Existing A/B/C versions and drafts stay untouched.
-    const smileKey = "king-smile-d";
-    const hadSmileHistory = Array.isArray(saved.history[smileKey]) &&
-      saved.history[smileKey].some((entry) => Number(entry.params?.designVersion) >= 6);
 
     // Preserve C v001/v002 and unsaved local work, then append integrated-mouth C v003.
     const costraKey = "king-costra-c";
