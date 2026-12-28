@@ -9,7 +9,7 @@
 
 F utiliza el **mismo constructor y los mismos parámetros de la variante A — Nudo vertical**. Conserva el recorrido de las hebras y el rostro de A, pero libera el pequeño volumen de soporte interior en F para abrir un canal central. Ese canal permite que el tenedor atraviese el espiral y que los fideos de A lo rodeen visiblemente.
 
-El tenedor debe pasar **por el centro del espiral**, no delante de la pasta, no detrás y nunca a un costado. El eje central atraviesa el cuerpo de arriba hacia abajo. Las hebras de spaghetti se enrollan alrededor de ese eje y lo cruzan visualmente por delante y por detrás, como una espiral que atrapa el utensilio. El mango sobresale por arriba y las cuatro púas bajan por el interior del nido. A no cambia y E se conserva como otra alternativa.
+El tenedor debe pasar **por el centro del espiral**, no delante de la pasta, no detrás y nunca a un costado. El eje central atraviesa el cuerpo de arriba hacia abajo. Las hebras de spaghetti se enrollan alrededor de ese eje y lo cruzan visualmente por delante y por detrás, como una espiral que atrapa el utensilio. El mango sobresale un poco más por arriba y las cuatro púas bajan por el interior del nido, prolongándose claramente por debajo de la silueta de pasta para que sus puntas se vean. A no cambia y E se conserva como otra alternativa.
 
 ## 2. Orientación obligatoria del tenedor
 
@@ -17,12 +17,12 @@ El tenedor debe estar parado, en posición vertical:
 - **Mango hacia arriba.**
 - **Puente/cabezal en la parte inferior.**
 - **Las cuatro púas apuntan hacia abajo**, hacia el suelo.
-- El mango queda visible por encima de la silueta de Spaghetti.
-- Las púas se extienden hacia abajo y deben distinguirse claramente.
+- El mango queda visible por encima de la silueta de Spaghetti y tiene un tramo libre un poco más alto.
+- Las púas son largas, atraviesan el espiral y sobresalen claramente por debajo de la pasta.
 
 No invertir la orientación: las púas nunca deben quedar arriba. No inclinar el tenedor en diagonal en la pose neutral inicial.
 
-El tenedor queda centrado hacia el frente-derecho del cuerpo, pero dentro de la silueta de pasta y no separado como un objeto lateral. Debe parecer un utensilio de mesa de acero inoxidable cromado, de gran pulido, no un arma ni una pieza fantástica.
+El tenedor queda centrado en el eje del espiral, completamente dentro de la silueta de pasta salvo el mango superior y las puntas inferiores. Debe parecer un utensilio de mesa de acero inoxidable cromado, de gran pulido, no un arma ni una pieza fantástica.
 
 ### Tenedor low-poly
 
