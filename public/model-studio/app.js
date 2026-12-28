@@ -258,8 +258,7 @@ function loadState() {
     if (saved.schema !== "dentopia-model-studio" || !saved.history || !saved.drafts) return createInitialState();
     const base = createInitialState();
     const smileKey = "king-smile-d";
-    const hadSmileV2 = Array.isArray(saved.history[smileKey]) &&
-      saved.history[smileKey].some((entry) => Number(entry.params?.designVersion) >= 7);
+    const hadSmileHistory = Array.isArray(saved.history[smileKey]) && saved.history[smileKey].length > 0;
     Object.keys(VARIANTS).forEach((key) => {
       if (!Array.isArray(saved.history[key]) || !saved.history[key].length) saved.history[key] = base.history[key];
       if (!saved.drafts[key]) saved.drafts[key] = clone(saved.history[key][saved.history[key].length - 1].params);
@@ -363,7 +362,7 @@ function loadState() {
 
         // Preserve D v001 and any unsaved D draft, then append the redesigned D v002.
     const smileHistory = saved.history[smileKey];
-    if (Array.isArray(smileHistory) && !hadSmileV2) {
+    if (Array.isArray(smileHistory) && !smileHistory.some((entry) => Number(entry.params?.designVersion) >= 7)) {
       const latest = smileHistory[smileHistory.length - 1];
       const savedDraft = saved.drafts[smileKey] || latest.params;
       let nextVersion = Math.max(...smileHistory.map((entry) => Number(entry.version) || 0)) + 1;
@@ -391,6 +390,7 @@ function loadState() {
     }
 
     if (!CHARACTERS[saved.activeCharacter]) saved.activeCharacter = "spaghetti";
+    if (saved.activeCharacter === "meatball-king" && !hadSmileHistory) saved.activeVariant = smileKey;
     if (saved.activeCharacter === "meatball-king" && ["king-classic", "king-caldero-b"].includes(saved.activeVariant)) saved.activeVariant = "king-costra-c";
     if (!VARIANTS[saved.activeVariant] || variantCharacter(saved.activeVariant) !== saved.activeCharacter) {
       saved.activeVariant = CHARACTERS[saved.activeCharacter].defaultVariant;
