@@ -1,7 +1,7 @@
 # DENTOPIA — Rey Albóndiga · Producción del primer modelo 3D
 
-**Versión:** 0.8  
-**Estado:** conceptos A/B/C/D en revisión; A v001–v003, B v001, C v001–v003 y D v001–v002 conservados; no aprobado  
+**Versión:** 0.9  
+**Estado:** conceptos A/B/C/D en revisión; A v001–v003, B v001, C v001–v003 y D v001–v003 conservados; no aprobado  
 **Fecha:** 28 de diciembre de 2026  
 **Ubicación del modelo:** `public/model-studio/` → Model Library → Rey Albóndiga
 
@@ -301,3 +301,43 @@ D v002 corrige la sensación de accesorios flotantes de la primera propuesta. La
 5. La silueta debe ser reconocible en escala pequeña y en modo de un solo color.
 
 D v002 se guarda como iteración de revisión; no reemplaza D v001 ni aprueba automáticamente el personaje.
+
+
+## 18. Concepto D v003 — Rey Chispa
+
+**Estado:** rediseño de silueta y construcción facial; en revisión; no aprobado. D v001 y D v002 permanecen en el historial.
+
+D v003 busca una lectura más clara de personaje infantil de aventura: cálido, enérgico y colorido, pero todavía reconocible como el rey de una albóndiga y no como una cara genérica pegada a una esfera.
+
+### Construcción revisada
+
+- El cuerpo vuelve a una elipse limpia de una sola pieza. Se eliminaron las deformaciones geométricas que hacían que la superficie calculada para las facciones no coincidiera exactamente con la malla.
+- Ojos grandes, blancos y turquesas, parcialmente enterrados en la albóndiga; cejas curvas y mejillas como parches conformados sobre la misma superficie.
+- Boca curva más ancha, con borde calculado desde la misma curva de la abertura; dos incisivos redondeados dentro de la cavidad y lengua pequeña al fondo. Sin colmillos.
+- Corona dorada de banda curva y tres puntas cónicas, con acentos de color coral, turquesa y verde.
+- Manto violeta de una sola pieza detrás del cuerpo, con ribete dorado siguiendo sus bordes. Botas cortas y brazos pequeños para que el volumen de albóndiga siga dominando.
+- Se reduce el ruido de textura: la lectura viene de la silueta, la cara, el contraste de materiales y la paleta, no de migas pequeñas.
+
+### Paleta inicial
+
+| Elemento | Color |
+|---|---|
+| Carne base mandarina | #E97837 |
+| Luz dorada | #FFC451 |
+| Sombra coral | #C94C46 |
+| Corona | #FFC83D |
+| Manto violeta | #7048C8 |
+| Ojos turquesa | #23B8C3 |
+| Mejillas | #F27D83 |
+| Dientes marfil | #FFF3D9 |
+
+### Criterios de verificación
+
+1. El cuerpo debe leerse como una albóndiga compacta, no como una esfera desnuda con accesorios.
+2. Ojos, mejillas, boca, dientes y labios deben seguir la misma elipse, sin huecos, flotación ni intersecciones visibles.
+3. La sonrisa debe ser alegre y legible a tamaño de combate; los dientes permanecen dentro de la cavidad.
+4. El manto debe distinguirse detrás del cuerpo desde frente y tres cuartos, sin parecer una falda o un torso humano.
+5. La corona debe quedar asentada y mantener tres puntas claras.
+6. La paleta debe conservar contraste sin saturar de adornos el cuerpo.
+
+La verificación de JavaScript y el despliegue no prueban la calidad visual. La aprobación de D v003 queda pendiente de inspeccionar una captura del render real desde frente, tres cuartos y tamaño de combate.
