@@ -1026,8 +1026,8 @@ function buildMeatballKing(params, forceColorMode = null) {
       const dummy = new THREE.Object3D();
       const up = new THREE.Vector3(0, 0, 1);
       let placed = 0;
-      for (let candidate = 0; candidate < count * 5 && placed < count; candidate++) {
-        const ny = 1 - 2 * ((candidate + 0.5) / (count * 5));
+      for (let candidate = 0; candidate < count; candidate++) {
+        const ny = 1 - 2 * ((candidate + 0.5) / count);
         const ring = Math.sqrt(Math.max(0, 1 - ny * ny));
         const angle = candidate * 2.399963229728653 + phase;
         const nx = Math.cos(angle) * ring;
@@ -1043,7 +1043,7 @@ function buildMeatballKing(params, forceColorMode = null) {
         dummy.scale.set(sx, sy, sz);
         dummy.updateMatrix();
         instances.setMatrixAt(placed, dummy.matrix);
-        const color = palette(candidate);
+        const color = silhouette ? new THREE.Color("#24262d") : palette(candidate);
         if (color) instances.setColorAt(placed, color);
         placed++;
       }
