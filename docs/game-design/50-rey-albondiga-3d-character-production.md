@@ -1,7 +1,7 @@
 # DENTOPIA — Rey Albóndiga · Producción del primer modelo 3D
 
-**Versión:** 0.4  
-**Estado:** conceptos A/B/C en revisión; A v001–v003 y B v001 preservados; C v001 añadido; no aprobado  
+**Versión:** 0.5  
+**Estado:** conceptos A/B/C en revisión; A v001–v003, B v001 y C v001–v002 conservados; no aprobado  
 **Fecha:** 28 de diciembre de 2026  
 **Ubicación del modelo:** `public/model-studio/` → Model Library → Rey Albóndiga
 
@@ -143,3 +143,48 @@ Los controles tienen efectos propios en C: ancho y alto cambian la masa; ojos, s
 7. A escala de combate deben seguir siendo legibles la cara, la corona y el gesto del brazo.
 
 C queda guardada como variante e historial propios. A v001–v003 y B v001 no se modifican. La aprobación continúa requiriendo revisión humana explícita.
+
+
+## 14. Concepto C v002 — Rey Bocón (referencia de jefe monstruoso)
+
+**Estado:** nueva iteración en revisión; no aprobada. C v001, A v001–v003 y B v001 permanecen en el historial.
+
+La dirección visual toma como referencia la expresión del Meatball Boss de *Overcooked*: la cara está dominada por una boca enorme y abierta, con dientes grandes claramente visibles. La adaptación para DENTOPIA mantiene una identidad propia y suma únicamente una corona real discreta; no reproduce el escenario, la composición ni los accesorios del juego de referencia.
+
+### Forma y expresión
+
+- Una sola albóndiga grande, redondeada y compacta. No tiene una segunda cabeza, cuerpo humano, fajín, hojas ni capa.
+- La boca es la característica dominante: abertura vertical amplia, interior oscuro, lengua visible, labios carnosos y mandíbula inferior pesada.
+- Dos filas de dientes grandes, irregulares y color marfil. Dos colmillos laterales descendentes acentúan el carácter de jefe.
+- Ojos más pequeños que la boca, hundidos en cuencas oscuras y acompañados por cejas gruesas que caen hacia el centro.
+- La expresión debe sentirse agresiva y hambrienta, con personalidad de jefe, sin convertirse en terror realista.
+
+### Identidad de rey
+
+- Corona dorada baja de tres puntas, pequeña respecto del cuerpo y con una gema roja discreta.
+- Brazos cortos y robustos y pies pesados, secundarios frente al rostro.
+- Sin capa ni adornos culinarios que tapen la cara.
+
+### Color y material
+
+| Elemento | Dirección de color |
+|---|---|
+| Carne base | Rojo oscuro cálido (#873b35) |
+| Luz de carne | Rojo tostado (#b95e50) |
+| Sombra | Bordó oscuro (#45252a) |
+| Dientes | Marfil cálido |
+| Interior de boca | Ciruela casi negro |
+| Corona | Oro envejecido |
+| Lengua | Rojo rosado oscuro |
+
+El relieve de carne y los puntos de grasa quedan moderados. El tostado aporta contraste sin volver la albóndiga naranja, amarilla o excesivamente granulada.
+
+### Controles y revisión
+
+- Ancho y alto del cuerpo: volumen total.
+- Tamaño y separación de ojos, boca y cejas: expresión.
+- Volumen de mandíbula: alto de apertura y proporción de la boca.
+- Altura de corona y robustez de brazos: lectura de rey y silueta.
+- Grasa, tuco, tostado, granularidad y paleta: acabado de comida.
+
+C v002 debe evaluarse primero por la legibilidad de la boca y los dientes; la corona y los detalles son secundarios. La referencia visual consultada es el Meatball Boss de *Overcooked*, cuya gran abertura bucal y dientes prominentes definen su cara. No queda aprobado hasta la revisión explícita del usuario.
