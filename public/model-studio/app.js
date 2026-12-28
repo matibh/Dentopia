@@ -208,7 +208,7 @@ function loadState() {
         });
         nextVersion += 1;
       }
-      const refinedParams = clone(VARIANTS[kingKey].params);
+      const refinedParams = clone(KING_CLASSIC_V2_PARAMS);
       kingHistory.push({
         version: nextVersion, status: "revision",
         notes: "A — Iteración 2: carne picada low-poly con grasita, tuco y tostado sutil.",
