@@ -189,7 +189,7 @@ function updateStageStatus() {
   if (poseCaption) poseCaption.textContent = state.activeVariant === "fork-twirl"
     ? "Pasta enrollada en el tenedor · Sin animación · Vista de tres cuartos"
     : state.activeVariant === "fork-upright"
-      ? "Tenedor vertical · Mango arriba · Púas hacia abajo"
+      ? "Tenedor dentro del espiral · Fideos enrollados alrededor · Púas hacia abajo"
       : "Sin accesorios · Sin animación · Vista de tres cuartos";
   $("selectCandidateBtn").textContent = status === "candidate" ? "✓ Candidata seleccionada" : "Marcar como candidata";
   const checks = state.checklists[state.activeVariant] || [];
@@ -255,7 +255,7 @@ function buildSpaghetti(params, variantKey, forceColorMode = null) {
   const pupilMat = materialFor("#33231d", params, silhouette, 0.22);
 
   // A small, recessed volume gives the noodle bundle depth without creating a separate human torso.
-  addMesh(body, new THREE.SphereGeometry(0.48, 32, 24), baseMat, [0, 0.98, 0], [params.width * 0.9, params.height * 0.47, params.width * 0.62]);
+  addMesh(body, new THREE.SphereGeometry(0.48, 32, 24), baseMat, [0, 0.98, 0], [params.width * 0.9, params.height * 0.47, params.width * 0.62]).name = "Inner pasta core";
 
   const strandCount = Math.round(params.strands);
   for (let i = 0; i < strandCount; i++) {
@@ -797,100 +797,73 @@ function buildSpaghettiForkTwirl(params, silhouette = false) {
 
 
 function buildSpaghettiForkUpright(params, silhouette = false) {
-  // F reuses A's body unchanged. The fork is inserted into the pasta silhouette, not parked beside it.
+  // F keeps A's noodle layout and face. The support core is removed so the fork can
+  // physically pass through the open center of the helical spaghetti strands.
   const root = buildSpaghetti(params, "vertical-knot", silhouette ? "silhouette" : "color");
-  root.name = "Spaghetti · A + Polished Embedded Fork F";
-  root.userData.designVariant = "F · Modelo A + tenedor vertical pulido";
+  root.name = "Spaghetti · A + Fork Woven Through Spiral F";
+  root.userData.designVariant = "F · Modelo A con tenedor atravesando el espiral";
 
+  const innerCore = root.getObjectByName("Inner pasta core");
+  if (innerCore) innerCore.visible = false;
+
+  // The fork axis is exactly at the center of the A spiral: not beside the body
+  // and not in front of the pasta. Existing A strands wrap around this axis.
   const fork = new THREE.Group();
-  fork.name = "Embedded upright polished fork · handle up, tines down";
-  fork.position.set(0.24, 0, 0.34);
+  fork.name = "Simple low-poly fork threaded through the spaghetti spiral";
+  fork.position.set(0, 0, 0);
+  fork.rotation.y = 0.12;
   root.add(fork);
 
-  // Bright chrome needs an actual environment to reflect. The viewer and comparison scenes
-  // receive the same PMREM room map during setupRenderer().
-  const chromeMat = new THREE.MeshPhysicalMaterial({
-    color: silhouette ? "#24262d" : "#f1f5fa",
-    metalness: silhouette ? 0 : 1,
-    roughness: silhouette ? 1 : 0.045,
-    clearcoat: silhouette ? 0 : 1,
-    clearcoatRoughness: 0.018,
-    envMapIntensity: 3.2
-  });
-  const chromeHighlightMat = new THREE.MeshPhysicalMaterial({
-    color: silhouette ? "#24262d" : "#ffffff",
-    metalness: silhouette ? 0 : 1,
-    roughness: silhouette ? 1 : 0.028,
-    clearcoat: silhouette ? 0 : 1,
-    clearcoatRoughness: 0.012,
-    envMapIntensity: 4
-  });
-  const chromeShadowMat = new THREE.MeshPhysicalMaterial({
-    color: silhouette ? "#24262d" : "#aebdce",
-    metalness: silhouette ? 0 : 1,
-    roughness: silhouette ? 1 : 0.075,
-    clearcoat: silhouette ? 0 : 1,
-    clearcoatRoughness: 0.025,
-    envMapIntensity: 2.7
+  const steel = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#d7e0e9",
+    metalness: silhouette ? 0 : 0.94,
+    roughness: silhouette ? 1 : 0.16,
+    envMapIntensity: 1.7,
+    flatShading: true
   });
 
-  // Long, thicker handle emerges from the top of the pasta bundle.
-  const handlePoints = [
-    point(0, 0.61, 0),
-    point(0.006, 0.88, 0),
-    point(-0.004, 1.22, 0),
-    point(0, 1.62, 0),
-    point(0.004, 2.02, 0),
-    point(0, 2.36, 0),
-    point(0, 2.48, 0)
-  ];
-  addTube(fork, handlePoints, 0.067, chromeMat, 76, 18).name = "Polished steel fork handle";
-  addMesh(fork, new THREE.SphereGeometry(1, 28, 20), chromeHighlightMat, [
-    0, 2.43, 0
-  ], [0.095, 0.19, 0.073]).name = "Polished oval handle cap";
+  // A plain, low-poly handle emerges straight up from the spiral.
+  const handle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.052, 0.064, 1.02, 8, 1, false),
+    steel
+  );
+  handle.position.set(0, 2.08, 0);
+  handle.name = "Simple octagonal fork handle";
+  handle.castShadow = true;
+  handle.receiveShadow = true;
+  fork.add(handle);
 
-  // A short reflective collar gives the neck a forged, finished-metal transition.
-  [0.77, 0.88].forEach((y, index) => {
-    const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(index === 0 ? 0.077 : 0.072, 0.012, 12, 40),
-      index === 0 ? chromeShadowMat : chromeHighlightMat
-    );
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, y, 0);
-    collar.name = "Polished fork collar " + (index + 1);
-    collar.castShadow = true;
-    collar.receiveShadow = true;
-    fork.add(collar);
-  });
+  // A compact neck and straight crosspiece connect the four tines.
+  const neck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.047, 0.064, 0.2, 8, 1, false),
+    steel
+  );
+  neck.position.set(0, 1.49, 0);
+  neck.name = "Fork neck";
+  fork.add(neck);
 
-  // Broad rounded head and four individually tapered tines. Their points remain downward.
-  addMesh(fork, new THREE.BoxGeometry(0.45, 0.09, 0.115), chromeMat, [
-    0, 0.72, 0
-  ]).name = "Wide polished fork tine bridge";
+  const bridge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.075, 0.075),
+    steel
+  );
+  bridge.position.set(0, 1.36, 0);
+  bridge.name = "Simple fork head";
+  bridge.castShadow = true;
+  bridge.receiveShadow = true;
+  fork.add(bridge);
+
+  // Four separated, tapered low-poly tines point down and pass through the center
+  // of the spaghetti coil. They remain visible between the surrounding pasta strands.
   [-1.5, -0.5, 0.5, 1.5].forEach((slot, index) => {
-    const x = slot * 0.105;
-    const tinePoints = [
-      point(x * 0.9, 0.70, 0),
-      point(x, 0.53, 0.006),
-      point(x * 1.04, 0.32, 0.014),
-      point(x * 1.08, 0.12, 0.02),
-      point(x * 1.08, 0.055, 0.022)
-    ];
-    addNoodle(
-      fork,
-      tinePoints,
-      0.031,
-      index % 2 ? chromeHighlightMat : chromeMat,
-      "Long downward polished fork tine " + (index + 1),
-      48
+    const tine = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.006, 1.02, 6, 1, false),
+      steel
     );
-  });
-
-  // Soft metallic end details make the fork head read as a single polished utensil.
-  [-0.215, 0.215].forEach((x, index) => {
-    addMesh(fork, new THREE.SphereGeometry(1, 18, 14), chromeHighlightMat, [
-      x, 0.72, 0
-    ], [0.052, 0.052, 0.065]).name = "Rounded fork head edge " + (index + 1);
+    tine.position.set(slot * 0.078, 0.85, 0.004);
+    tine.name = "Downward tine through spaghetti " + (index + 1);
+    tine.castShadow = true;
+    tine.receiveShadow = true;
+    fork.add(tine);
   });
 
   return root;
