@@ -2212,7 +2212,7 @@ function renderVariantCards() {
     host.appendChild(card);
   });
   $("compareBtn").hidden = keys.length < 2;
-  $("compareBtn").innerHTML = '<span>◫</span> Comparar ' + (state.activeCharacter === "meatball-king" ? "Rey A / B" : "A / B / C / D / E / F");
+  $("compareBtn").innerHTML = '<span>◫</span> Comparar ' + (state.activeCharacter === "meatball-king" ? "Rey A / B / C" : "A / B / C / D / E / F");
 }
 function selectCharacter(characterId) {
   if (!CHARACTERS[characterId] || characterId === state.activeCharacter) return;
