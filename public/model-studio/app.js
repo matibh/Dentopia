@@ -103,15 +103,15 @@ const VARIANTS = {
     }
   },
   "king-smile-d": {
-    letter: "D", name: "Rey Sonrisas", label: "D · REY SONRISAS",
+    letter: "D", name: "Rey Chispa", label: "D · REY CHISPA",
     characterId: "meatball-king",
-    description: "Albóndiga rediseñada como rey infantil: forma compacta, rostro integrado y corona asentada.",
+    description: "Albóndiga aventurera de naranja mandarina, corona dorada y manto violeta; rostro amplio y expresivo.",
     params: {
-      designVersion: 7, width: 1.02, height: 1.84,
-      eyeSize: 1.18, eyeSpread: 0.24, armLength: 1.00,
-      mouthSize: 1.18, crownHeight: 0.98, capeLength: 1.16, browAngle: 0.12,
-      roughness: 0.60, fatAmount: 0.10, tucoAmount: 0.10, searAmount: 0.08, granularity: 0.16,
-      baseColor: "#F39A3D", lightColor: "#FFD36F", shadowColor: "#D96548"
+      designVersion: 8, width: 1.05, height: 1.86,
+      eyeSize: 1.32, eyeSpread: 0.25, armLength: 0.96,
+      mouthSize: 1.26, crownHeight: 0.96, capeLength: 1.20, browAngle: 0.10,
+      roughness: 0.52, fatAmount: 0.16, tucoAmount: 0.08, searAmount: 0.10, granularity: 0.08,
+      baseColor: "#E97837", lightColor: "#FFC451", shadowColor: "#C94C46"
     }
   }
 };
@@ -150,6 +150,13 @@ const KING_SMILE_D_V1_PARAMS = {
   mouthSize: 1.16, crownHeight: 1.08, capeLength: 1.12, browAngle: 0.18,
   roughness: 0.54, fatAmount: 0.22, tucoAmount: 0.22, searAmount: 0.12, granularity: 0.30,
   baseColor: "#F28B3F", lightColor: "#FFD06A", shadowColor: "#D95C3B"
+};
+const KING_SMILE_D_V2_PARAMS = {
+  designVersion: 7, width: 1.02, height: 1.84,
+  eyeSize: 1.18, eyeSpread: 0.24, armLength: 1.00,
+  mouthSize: 1.18, crownHeight: 0.98, capeLength: 1.16, browAngle: 0.12,
+  roughness: 0.60, fatAmount: 0.10, tucoAmount: 0.10, searAmount: 0.08, granularity: 0.16,
+  baseColor: "#F39A3D", lightColor: "#FFD36F", shadowColor: "#D96548"
 };
 const CHARACTERS = {
   spaghetti: {
@@ -209,14 +216,19 @@ function createInitialState() {
         notes: "D v001 — Primera propuesta colorida. Se conserva como referencia.",
         params: clone(KING_SMILE_D_V1_PARAMS)
       };
-      const current = {
+      const second = {
         ...entry, version: 2, status: "revision",
-        notes: "D v002 — Rostro integrado en la superficie, corona apoyada sobre la silueta y expresión más expresiva.",
-        parentVersion: 1, params: clone(variant.params)
+        notes: "D v002 — Rey Sonrisas: rostro asentado, sonrisa contenida y corona curvada.",
+        parentVersion: 1, params: clone(KING_SMILE_D_V2_PARAMS)
       };
-      history[key] = [original, current];
+      const current = {
+        ...entry, version: 3, status: "revision",
+        notes: "D v003 — Rey Chispa: manto violeta, cara proporcionada y piezas alineadas sobre la misma superficie.",
+        parentVersion: 2, params: clone(variant.params)
+      };
+      history[key] = [original, second, current];
       drafts[key] = clone(current.params);
-      activeIndex[key] = 1;
+      activeIndex[key] = 2;
     } else if (key === "king-costra-c") {
       const original = {
         ...entry, version: 1, status: "revision",
@@ -360,16 +372,16 @@ function loadState() {
       saved.checklists[costraKey] = [false, false, false, false, false];
     }
 
-        // Preserve D v001 and any unsaved D draft, then append the redesigned D v002.
+        // Preserve D v001/v002 and any unsaved draft, then append D v003.
     const smileHistory = saved.history[smileKey];
-    if (Array.isArray(smileHistory) && !smileHistory.some((entry) => Number(entry.params?.designVersion) >= 7)) {
+    if (Array.isArray(smileHistory) && !smileHistory.some((entry) => Number(entry.params?.designVersion) >= 8)) {
       const latest = smileHistory[smileHistory.length - 1];
       const savedDraft = saved.drafts[smileKey] || latest.params;
       let nextVersion = Math.max(...smileHistory.map((entry) => Number(entry.version) || 0)) + 1;
       if (JSON.stringify(savedDraft) !== JSON.stringify(latest.params)) {
         smileHistory.push({
           version: nextVersion, status: "revision",
-          notes: "Borrador anterior de D preservado antes del rediseño.",
+          notes: "Borrador anterior de D preservado antes del rediseño de silueta y rostro.",
           createdAt: new Date().toISOString(), parentVersion: latest.version,
           params: clone(savedDraft)
         });
@@ -378,7 +390,7 @@ function loadState() {
       const currentParams = clone(VARIANTS[smileKey].params);
       smileHistory.push({
         version: nextVersion, status: "revision",
-        notes: "D v002 — Rostro integrado, ojos asentados, sonrisa contenida, corona curvada y paleta simplificada.",
+        notes: "D v003 — Rey Chispa: manto violeta, proporciones faciales corregidas y piezas conformadas sobre la elipse del cuerpo.",
         createdAt: new Date().toISOString(),
         parentVersion: smileHistory[smileHistory.length - 1].version,
         params: currentParams
@@ -2094,116 +2106,89 @@ function buildMeatballKingCostra(params, forceColorMode = null) {
 function buildMeatballKingSmile(params, forceColorMode = null) {
   const silhouette = forceColorMode === "silhouette" || (forceColorMode === null && silhouetteMode);
   const root = new THREE.Group();
-  root.name = "Rey Albóndiga · D v002 · Rey Sonrisas";
+  root.name = "Rey Albóndiga · D v003 · Rey Chispa";
   root.userData.characterId = "meatball-king";
-  root.userData.designVariant = "D v002 · Rey Sonrisas";
+  root.userData.designVariant = "D v003 · Rey Chispa";
   root.userData.assetType = "boss-character";
-  root.userData.role = "jefe infantil del Campeonato del Caldero";
+  root.userData.role = "rey aventurero del Campeonato del Caldero";
 
-  const rx = (params.width ?? 1.02) * 1.02;
-  const ry = (params.height ?? 1.84) * 0.53;
+  const rx = (params.width ?? 1.05) * 1.02;
+  const ry = (params.height ?? 1.86) * 0.53;
   const rz = rx * 0.88;
-  const cy = ry + 0.13;
-  const base = new THREE.Color(params.baseColor ?? "#F39A3D");
-  const light = new THREE.Color(params.lightColor ?? "#FFD36F");
-  const shadow = new THREE.Color(params.shadowColor ?? "#D96548");
-  const sear = THREE.MathUtils.clamp(params.searAmount ?? 0.08, 0, 0.7);
-  const fat = THREE.MathUtils.clamp(params.fatAmount ?? 0.10, 0, 1);
-  const granularity = THREE.MathUtils.clamp(params.granularity ?? 0.16, 0, 1);
+  const cy = ry + 0.18;
+  const base = new THREE.Color(params.baseColor ?? "#E97837");
+  const light = new THREE.Color(params.lightColor ?? "#FFC451");
+  const shadow = new THREE.Color(params.shadowColor ?? "#C94C46");
+  const sear = THREE.MathUtils.clamp(params.searAmount ?? 0.10, 0, 0.45);
+  const fat = THREE.MathUtils.clamp(params.fatAmount ?? 0.16, 0, 0.65);
+  const granularity = THREE.MathUtils.clamp(params.granularity ?? 0.08, 0, 0.5);
 
-  const meatMaterial = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#ffffff",
-    vertexColors: !silhouette,
-    roughness: params.roughness ?? 0.60,
-    metalness: 0,
+  const mat = (color, roughness = 0.58, metalness = 0) => new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : color,
+    roughness, metalness: silhouette ? 0 : metalness,
     flatShading: true
   });
-  const sideMaterial = materialFor(params.shadowColor ?? "#D96548", params, silhouette, 0.68);
-  const darkWarm = materialFor("#824536", params, silhouette, 0.72);
-  const ivory = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#FFF0D1",
-    roughness: 0.42, flatShading: true
+  const gold = mat("#FFC83D", 0.34, 0.08);
+  const goldLight = mat("#FFE98A", 0.30, 0.05);
+  const capeEdgeMaterial = mat("#F4C84A", 0.42, 0.10);
+  const bootMaterial = mat("#5F49A5", 0.62);
+  const armMaterial = mat(params.shadowColor ?? "#C94C46", 0.66);
+  const handMaterial = mat("#F6A044", 0.55);
+  const ivory = mat("#FFF3D9", 0.38);
+  const irisMaterial = mat("#23B8C3", 0.32);
+  const pupilMaterial = mat("#332B42", 0.28);
+  const browMaterial = mat("#8E3C36", 0.70);
+  const mouthMaterial = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#51243C",
+    roughness: 0.92, flatShading: true, side: THREE.DoubleSide
   });
-  const mouthMat = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#54283B",
-    roughness: 0.90, flatShading: true, side: THREE.DoubleSide
-  });
-  const coral = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#E96E70",
-    roughness: 0.54, flatShading: true
-  });
-  const tongueMat = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#F58A91",
-    roughness: 0.48, flatShading: true
-  });
-  const gold = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#FFD34E",
-    roughness: 0.36, metalness: silhouette ? 0 : 0.10, flatShading: true
-  });
-  const goldLight = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#FFF0A0",
-    roughness: 0.30, metalness: silhouette ? 0 : 0.06, flatShading: true
-  });
-  const turquoise = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#36BFC2",
-    roughness: 0.34, flatShading: true
-  });
-  const irisMat = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#23A9BD",
-    roughness: 0.32, flatShading: true
-  });
-  const pupilMat = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#3D2B3D",
-    roughness: 0.28, flatShading: true
-  });
-  const cheekMat = new THREE.MeshStandardMaterial({
-    color: silhouette ? "#24262d" : "#F27E86",
-    roughness: 0.60, flatShading: true
-  });
+  const lipMaterial = mat("#C9574E", 0.56);
+  const cheekMaterial = mat("#F27D83", 0.56);
+  const tongueMaterial = mat("#F58A91", 0.48);
 
-  // One clean, slightly squat meatball. The silhouette carries the character; surface noise stays restrained.
+  // Main body: one clean ellipsoid. The surface is not deformed, so every facial patch
+  // can use the exact same equation and cannot sink into or float away from the shell.
   const bodyGeometry = new THREE.IcosahedronGeometry(1, 4);
-  const bodyPositions = bodyGeometry.attributes.position;
+  const positions = bodyGeometry.attributes.position;
   const vertexColors = [];
-  for (let i = 0; i < bodyPositions.count; i++) {
-    const x = bodyPositions.getX(i);
-    const y = bodyPositions.getY(i);
-    const z = bodyPositions.getZ(i);
-    const lowerFullness = 1 + Math.max(0, -y) * 0.025;
-    const upperTaper = 1 - Math.max(0, y) * 0.035;
-    const softWave = 1 + 0.006 * Math.sin(x * 4.0 + y * 3.0) * Math.cos(z * 3.5);
-    const form = lowerFullness * upperTaper * softWave;
-    bodyPositions.setXYZ(i, x * form, y, z * form);
-    const topWarmth = THREE.MathUtils.smoothstep(y, -0.50, 0.95) * 0.28;
-    const underside = THREE.MathUtils.smoothstep(-y, 0.10, 0.92) * 0.14;
-    const toastPattern = Math.max(0, Math.sin(x * 5.2 + z * 3.1) * Math.cos(y * 4.4 - z * 2.5));
-    const toast = toastPattern * sear * 0.18;
-    const fatGlow = Math.pow(Math.max(0, Math.sin(x * 8 + y * 6 - z * 5)), 8) * fat * 0.035;
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+    const z = positions.getZ(i);
+    const crownGlow = THREE.MathUtils.smoothstep(y, -0.52, 0.96) * 0.22;
+    const warmPatch = Math.max(0, Math.sin(x * 4.2 + z * 3.1 + 0.6) * Math.cos(y * 3.3 - z * 2.0));
+    const toast = warmPatch * sear * 0.18;
+    const fatGlow = Math.pow(Math.max(0, Math.sin(x * 6.5 + y * 4.0 - z * 3.5)), 8) * fat * 0.045;
+    const underside = THREE.MathUtils.smoothstep(-y, 0.12, 0.95) * 0.13;
     const color = base.clone()
-      .lerp(light, topWarmth + fatGlow)
-      .lerp(shadow, Math.min(0.24, underside + toast));
+      .lerp(light, Math.min(0.34, crownGlow + fatGlow))
+      .lerp(shadow, Math.min(0.22, underside + toast));
     vertexColors.push(color.r, color.g, color.b);
   }
   bodyGeometry.setAttribute("color", new THREE.Float32BufferAttribute(vertexColors, 3));
   bodyGeometry.computeVertexNormals();
-  const body = addMesh(root, bodyGeometry, meatMaterial, [0, cy, 0], [rx, ry, rz]);
-  body.name = "D v002 single sculpted golden-orange meatball";
+  const bodyMaterial = new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#FFFFFF",
+    vertexColors: !silhouette,
+    roughness: params.roughness ?? 0.52,
+    metalness: 0,
+    flatShading: true
+  });
 
-  // All face patches are conformed to the same ellipsoid so they sit on the skin instead of floating.
   const surfaceZ = (x, y, lift = 0.018) => {
     const nx = x / rx;
     const ny = (y - cy) / ry;
-    const nz = Math.sqrt(Math.max(0.018, 1 - nx * nx - ny * ny));
+    const nz = Math.sqrt(Math.max(0.012, 1 - nx * nx - ny * ny));
     return nz * rz + lift;
   };
   const addSurfacePatch = (shape, centerX, centerY, material, lift, name) => {
-    const geometry = new THREE.ShapeGeometry(shape, 28);
-    const positions = geometry.attributes.position;
+    const geometry = new THREE.ShapeGeometry(shape, 24);
+    const vertices = geometry.attributes.position;
     const baseZ = surfaceZ(centerX, centerY, lift);
-    for (let i = 0; i < positions.count; i++) {
-      const x = positions.getX(i);
-      const y = positions.getY(i);
-      positions.setZ(i, surfaceZ(centerX + x, centerY + y, lift) - baseZ);
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i);
+      const y = vertices.getY(i);
+      vertices.setZ(i, surfaceZ(centerX + x, centerY + y, lift) - baseZ);
     }
     geometry.computeVertexNormals();
     const mesh = new THREE.Mesh(geometry, material);
@@ -2219,189 +2204,229 @@ function buildMeatballKingSmile(params, forceColorMode = null) {
     return shape;
   };
 
-  // Eye whites are set slightly into the head. Irises face forward and catch the studio light.
-  const eyeY = cy + 0.245;
-  const eyeSpread = 0.255 * ((params.eyeSpread ?? 0.24) / 0.24);
-  const eyeScale = THREE.MathUtils.clamp(params.eyeSize ?? 1.18, 0.85, 1.45);
+  // A single violet cape panel is attached behind the body. Its gold piping follows its edge.
+  const capeLength = THREE.MathUtils.clamp(params.capeLength ?? 1.20, 0.78, 1.45);
+  const capeRows = 12, capeCols = 16;
+  const capeVertices = [];
+  const capeIndices = [];
+  for (let row = 0; row <= capeRows; row++) {
+    const v = row / capeRows;
+    const y = cy + 0.20 - v * 1.28 * capeLength;
+    const halfWidth = 0.46 + 0.26 * v;
+    for (let col = 0; col <= capeCols; col++) {
+      const u = (col / capeCols) * 2 - 1;
+      const x = u * halfWidth;
+      const nx = x / rx, ny = (y - cy) / ry;
+      const backDepth = rz * Math.sqrt(Math.max(0.025, 1 - nx * nx - ny * ny));
+      const folds = 0.045 * Math.cos(u * Math.PI * 3) * v;
+      const z = -backDepth - 0.075 - 0.045 * v + folds;
+      capeVertices.push(x, y, z);
+    }
+  }
+  for (let row = 0; row < capeRows; row++) {
+    for (let col = 0; col < capeCols; col++) {
+      const a = row * (capeCols + 1) + col;
+      const b = a + 1;
+      const c = a + capeCols + 1;
+      const d = c + 1;
+      capeIndices.push(a, c, b, b, c, d);
+    }
+  }
+  const capeGeometry = new THREE.BufferGeometry();
+  capeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(capeVertices, 3));
+  capeGeometry.setIndex(capeIndices);
+  capeGeometry.computeVertexNormals();
+  const cape = new THREE.Mesh(capeGeometry, new THREE.MeshStandardMaterial({
+    color: silhouette ? "#24262d" : "#7048C8",
+    roughness: 0.82, side: THREE.DoubleSide, flatShading: true
+  }));
+  cape.name = "D v003 single draped violet royal cape";
+  root.add(cape);
+  [-1, 1].forEach((side) => {
+    const edgePoints = [];
+    for (let row = 0; row <= capeRows; row++) {
+      const v = row / capeRows;
+      const y = cy + 0.20 - v * 1.28 * capeLength;
+      const x = side * (0.46 + 0.26 * v);
+      const nx = x / rx, ny = (y - cy) / ry;
+      const backDepth = rz * Math.sqrt(Math.max(0.025, 1 - nx * nx - ny * ny));
+      const z = -backDepth - 0.075 - 0.045 * v - 0.045 * v;
+      edgePoints.push(point(x, y, z - 0.012));
+    }
+    addTube(root, edgePoints, 0.018, capeEdgeMaterial, 48, 7)
+      .name = "D v003 gold cape piping";
+  });
+
+  // Compact arms and boots remain secondary to the round food silhouette.
+  const armScale = 0.92 + (params.armLength ?? 0.96) * 0.08;
+  [-1, 1].forEach((side) => {
+    const shoulderX = side * rx * 0.80;
+    const shoulderY = cy - 0.17;
+    const shoulderZ = surfaceZ(shoulderX * 0.98, shoulderY, -0.045);
+    const armPoints = [
+      point(shoulderX, shoulderY, shoulderZ),
+      point(side * rx * 0.98 * armScale, cy - 0.24, 0.20),
+      point(side * rx * 1.04 * armScale, cy - 0.02, 0.24)
+    ];
+    addTube(root, armPoints, 0.105, armMaterial, 28, 8).name = "D v003 short rounded arm";
+    const hand = armPoints[2];
+    addMesh(root, new THREE.SphereGeometry(1, 16, 12), handMaterial,
+      [hand.x, hand.y + 0.01, hand.z], [0.135, 0.13, 0.12]).name = "D v003 rounded mitten hand";
+  });
+  [-1, 1].forEach((side) => {
+    addMesh(root, new THREE.SphereGeometry(1, 18, 14), bootMaterial,
+      [side * 0.39, 0.105, 0.19], [0.205, 0.135, 0.205]).name = "D v003 small violet royal boot";
+    addMesh(root, new THREE.SphereGeometry(1, 14, 10), gold,
+      [side * 0.39, 0.185, 0.20], [0.17, 0.045, 0.17]).name = "D v003 boot gold cuff";
+  });
+
+  // The body covers the attachment roots so arms, boots and cape feel connected to one character.
+  const body = addMesh(root, bodyGeometry, bodyMaterial, [0, cy, 0], [rx, ry, rz]);
+  body.name = "D v003 single clean mandarin meatball body";
+
+  // Big open eyes, each partly buried in the same ellipsoid surface.
+  const eyeY = cy + 0.235;
+  const eyeSpread = 0.275 * ((params.eyeSpread ?? 0.25) / 0.25);
+  const eyeScale = THREE.MathUtils.clamp(params.eyeSize ?? 1.32, 0.92, 1.48);
   [-1, 1].forEach((side) => {
     const x = side * eyeSpread;
     const skinZ = surfaceZ(x, eyeY, 0);
-    const whiteW = 0.145 * eyeScale;
-    const whiteH = 0.188 * eyeScale;
+    const whiteW = 0.164 * eyeScale;
+    const whiteH = 0.205 * eyeScale;
     addMesh(root, new THREE.SphereGeometry(1, 24, 18), ivory,
-      [x, eyeY, skinZ - 0.030],
-      [whiteW, whiteH, 0.064]).name = "D v002 seated eye white";
-    addMesh(root, new THREE.SphereGeometry(1, 20, 16), irisMat,
-      [x + side * 0.010, eyeY - 0.010, skinZ + 0.020],
-      [whiteW * 0.59, whiteH * 0.66, 0.038]).name = "D v002 turquoise iris";
-    addMesh(root, new THREE.SphereGeometry(1, 18, 14), pupilMat,
-      [x + side * 0.014, eyeY - 0.014, skinZ + 0.047],
-      [whiteW * 0.30, whiteH * 0.42, 0.025]).name = "D v002 pupil";
+      [x, eyeY, skinZ - 0.034], [whiteW, whiteH, 0.070]).name = "D v003 inset eye white";
+    addMesh(root, new THREE.SphereGeometry(1, 20, 16), irisMaterial,
+      [x + side * 0.008, eyeY - 0.004, skinZ + 0.018],
+      [whiteW * 0.59, whiteH * 0.64, 0.037]).name = "D v003 turquoise iris";
+    addMesh(root, new THREE.SphereGeometry(1, 18, 14), pupilMaterial,
+      [x + side * 0.012, eyeY - 0.014, skinZ + 0.043],
+      [whiteW * 0.30, whiteH * 0.40, 0.024]).name = "D v003 rounded pupil";
     if (!silhouette) {
-      addMesh(root, new THREE.SphereGeometry(0.025, 12, 10),
+      addMesh(root, new THREE.SphereGeometry(0.026, 12, 10),
         new THREE.MeshBasicMaterial({ color: "#FFFFFF" }),
-        [x - 0.036, eyeY + 0.046, skinZ + 0.071], [1, 1, 0.55]).name = "D v002 large eye highlight";
+        [x - 0.042, eyeY + 0.058, skinZ + 0.062], [1, 1, 0.55]).name = "D v003 eye catchlight";
       addMesh(root, new THREE.SphereGeometry(0.011, 8, 6),
         new THREE.MeshBasicMaterial({ color: "#FFFFFF" }),
-        [x + 0.031, eyeY - 0.045, skinZ + 0.069], [1, 1, 0.55]).name = "D v002 small eye highlight";
+        [x + 0.033, eyeY - 0.046, skinZ + 0.064], [1, 1, 0.55]).name = "D v003 eye sparkle";
     }
 
-    // Friendly raised brows; the inner ends stay high to avoid the angry V-shaped expression.
-    const browY = eyeY + whiteH + 0.040;
+    const browY = eyeY + whiteH * 0.90 + 0.035;
     const browPoints = [
-      point(x - 0.145, browY - 0.016, surfaceZ(x - 0.145, browY, 0.022)),
-      point(x - 0.045, browY + 0.048, surfaceZ(x - 0.045, browY + 0.048, 0.028)),
-      point(x + 0.070, browY + 0.034 + (params.browAngle ?? 0.12) * 0.05, surfaceZ(x + 0.070, browY + 0.034, 0.028)),
-      point(x + 0.145, browY - 0.010, surfaceZ(x + 0.145, browY, 0.022))
+      point(x - 0.155, browY - 0.018, surfaceZ(x - 0.155, browY, 0.022)),
+      point(x - 0.055, browY + 0.050, surfaceZ(x - 0.055, browY + 0.050, 0.026)),
+      point(x + 0.055, browY + 0.048 + (params.browAngle ?? 0.10) * 0.035, surfaceZ(x + 0.055, browY + 0.048, 0.026)),
+      point(x + 0.155, browY - 0.014, surfaceZ(x + 0.155, browY, 0.022))
     ];
-    addTube(root, browPoints, 0.027, darkWarm, 26, 8).name = "D v002 soft expressive eyebrow";
+    addTube(root, browPoints, 0.026, browMaterial, 28, 8).name = "D v003 soft raised eyebrow";
   });
 
-  // Cheeks are flat curved patches, not separate pink balls glued to the head.
+  // Rosy blush is painted onto the skin as a curved patch, not a separate sphere.
   [-1, 1].forEach((side) => {
-    const x = side * 0.565;
-    const y = cy - 0.105;
-    const cheekShape = ellipseShape(0.105, 0.060);
-    const cheek = addSurfacePatch(cheekShape, x, y, cheekMat, 0.008, "D v002 integrated rosy cheek");
+    const cheek = addSurfacePatch(
+      ellipseShape(0.105, 0.064), side * 0.60, cy - 0.075,
+      cheekMaterial, 0.014, "D v003 integrated coral cheek"
+    );
     cheek.material.side = THREE.DoubleSide;
   });
 
-  // A wide, friendly, crescent-shaped mouth with soft corners and only two tiny front teeth.
-  const mouthScale = THREE.MathUtils.clamp(params.mouthSize ?? 1.18, 0.88, 1.48);
-  const smileWidthScale = 0.90 + ((params.capeLength ?? 1.16) - 1.16) * 0.42;
-  const mouthWidth = 0.435 * mouthScale * smileWidthScale;
-  const mouthHeight = 0.190 * mouthScale;
-  const mouthY = cy - 0.205;
+  // One broad curved mouth opening, with its border sampled from the same Bezier path.
+  const mouthScale = THREE.MathUtils.clamp(params.mouthSize ?? 1.26, 0.92, 1.48);
+  const mouthWidth = 0.455 * mouthScale;
+  const mouthHeight = 0.245 * mouthScale;
+  const mouthY = cy - 0.235;
   const mouthShape = new THREE.Shape();
-  mouthShape.moveTo(-mouthWidth, 0.020);
-  mouthShape.quadraticCurveTo(-mouthWidth * 0.66, 0.145 * mouthScale, 0, 0.118 * mouthScale);
-  mouthShape.quadraticCurveTo(mouthWidth * 0.66, 0.145 * mouthScale, mouthWidth, 0.020);
-  mouthShape.quadraticCurveTo(mouthWidth * 0.82, -mouthHeight * 0.62, 0, -mouthHeight * 0.77);
-  mouthShape.quadraticCurveTo(-mouthWidth * 0.82, -mouthHeight * 0.62, -mouthWidth, 0.020);
+  mouthShape.moveTo(-mouthWidth, 0.015);
+  mouthShape.quadraticCurveTo(-mouthWidth * 0.58, mouthHeight * 0.78, 0, mouthHeight * 0.70);
+  mouthShape.quadraticCurveTo(mouthWidth * 0.58, mouthHeight * 0.78, mouthWidth, 0.015);
+  mouthShape.quadraticCurveTo(mouthWidth * 0.91, -mouthHeight * 0.70, 0, -mouthHeight * 0.86);
+  mouthShape.quadraticCurveTo(-mouthWidth * 0.91, -mouthHeight * 0.70, -mouthWidth, 0.015);
   mouthShape.closePath();
-  addSurfacePatch(mouthShape, 0, mouthY, mouthMat, 0.027, "D v002 inset smiling mouth");
+  addSurfacePatch(mouthShape, 0, mouthY, mouthMaterial, 0.028, "D v003 integrated smiling mouth");
 
-  // The coral lip is a continuous fine line at the smile edge, following the same surface.
-  const lipPoints = [];
-  for (let i = 0; i <= 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    const x = Math.cos(a) * mouthWidth;
-    const y = mouthY + Math.sin(a) * mouthHeight * 0.77 + 0.015;
-    lipPoints.push(point(x, y, surfaceZ(x, y, 0.033)));
-  }
-  addTube(root, lipPoints, 0.014, coral, 64, 7).name = "D v002 subtle integrated smile rim";
+  const lipPoints = mouthShape.getPoints(80).map((p) =>
+    point(p.x, mouthY + p.y, surfaceZ(p.x, mouthY + p.y, 0.034))
+  );
+  addTube(root, lipPoints, 0.014, lipMaterial, 88, 7).name = "D v003 fitted coral lip line";
 
-  // The two front teeth are curved surface inlays. They stay within the dark smile opening.
+  // Two wide, rounded incisors sit inside the upper half of the cavity; there are no fangs.
   [-1, 1].forEach((side, index) => {
     const toothShape = new THREE.Shape();
-    toothShape.moveTo(-0.067, 0.048);
-    toothShape.quadraticCurveTo(-0.068, -0.006, -0.052, -0.050);
-    toothShape.quadraticCurveTo(0, -0.067, 0.052, -0.050);
-    toothShape.quadraticCurveTo(0.068, -0.006, 0.067, 0.048);
+    toothShape.moveTo(-0.067, 0.071);
+    toothShape.quadraticCurveTo(-0.073, 0.015, -0.052, -0.045);
+    toothShape.quadraticCurveTo(0, -0.074, 0.052, -0.045);
+    toothShape.quadraticCurveTo(0.073, 0.015, 0.067, 0.071);
     toothShape.closePath();
-    const x = side * 0.070;
-    const y = mouthY + 0.042;
-    const tooth = addSurfacePatch(toothShape, x, y, ivory, 0.035, "D v002 small inset front tooth " + (index + 1));
-    tooth.rotation.z = side * -0.025;
+    addSurfacePatch(
+      toothShape, side * 0.073, mouthY + 0.105, ivory, 0.043,
+      "D v003 embedded rounded front tooth " + (index + 1)
+    );
   });
-  const tongue = addSurfacePatch(
-    ellipseShape(mouthWidth * 0.26, 0.038),
-    0, mouthY - mouthHeight * 0.54, tongueMat, 0.034, "D v002 small pink tongue"
+  addSurfacePatch(
+    ellipseShape(mouthWidth * 0.25, 0.050),
+    0, mouthY - mouthHeight * 0.60, tongueMaterial, 0.040,
+    "D v003 recessed pink tongue"
   );
 
-  // Smile dimples connect the expression to the cheek area.
-  [-1, 1].forEach((side) => {
-    const x = side * mouthWidth * 0.97;
-    const y = mouthY + 0.012;
-    addMesh(root, new THREE.SphereGeometry(0.018, 10, 8), coral,
-      [x, y, surfaceZ(x, y, 0.014)]).name = "D v002 smile dimple";
-  });
-
-  // Short raised arms emerge from the meatball silhouette and use the same warm material family.
-  const armScale = 0.92 + (params.armLength ?? 1.0) * 0.10;
-  [-1, 1].forEach((side) => {
-    const shoulderX = side * rx * 0.78;
-    const shoulderY = cy - 0.015;
-    const shoulderZ = surfaceZ(shoulderX * 0.99, shoulderY, -0.018);
-    const armPoints = [
-      point(shoulderX, shoulderY, shoulderZ),
-      point(side * rx * 0.98 * armScale, cy + 0.015, 0.12),
-      point(side * rx * 1.04 * armScale, cy + 0.205, 0.17)
-    ];
-    addTube(root, armPoints, 0.108, sideMaterial, 30, 8).name = "D v002 integrated raised arm";
-    const hand = armPoints[2];
-    addMesh(root, new THREE.SphereGeometry(1, 16, 12), sideMaterial,
-      [hand.x, hand.y + 0.018, hand.z], [0.132, 0.125, 0.115]).name = "D v002 rounded hand";
-  });
-
-  // Small feet are partially tucked under the body to keep the character squat and grounded.
-  [-1, 1].forEach((side) => {
-    const foot = addMesh(root, new THREE.SphereGeometry(1, 16, 12), sideMaterial,
-      [side * rx * 0.39, 0.135, 0.155], [0.245, 0.115, 0.205]);
-    foot.name = "D v002 short integrated foot";
-  });
-
-  // A golden crown band follows the actual top curvature of the meatball.
+  // Crown: a bright curved ring with three clean tapered points and three small jewels.
   const crownPoints = [];
-  for (let i = 0; i < 56; i++) {
-    const a = i / 56 * Math.PI * 2;
-    const x = Math.cos(a) * rx * 0.47;
-    const z = Math.sin(a) * rz * 0.47;
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * Math.PI * 2;
+    const x = Math.cos(a) * rx * 0.52;
+    const z = Math.sin(a) * rz * 0.52;
     const nx = x / rx, nz = z / rz;
-    const y = cy + ry * Math.sqrt(Math.max(0.08, 1 - nx * nx - nz * nz)) + 0.018;
+    const y = cy + ry * Math.sqrt(Math.max(0.06, 1 - nx * nx - nz * nz)) + 0.012;
     crownPoints.push(point(x, y, z));
   }
   const crownCurve = new THREE.CatmullRomCurve3(crownPoints, true, "centripetal");
-  const crownBand = addMesh(root, new THREE.TubeGeometry(crownCurve, 84, 0.050, 8, true), gold);
-  crownBand.name = "D v002 curved seated golden crown band";
+  addMesh(root, new THREE.TubeGeometry(crownCurve, 100, 0.057, 9, true), gold)
+    .name = "D v003 curved gold crown band";
 
-  // Rounded crown tips sit directly on the shell; the central tip is a little taller.
   [
-    { x: -0.285, z: 0.105, h: 0.25 },
-    { x: 0, z: 0.235, h: 0.34 },
-    { x: 0.285, z: 0.105, h: 0.25 }
+    { x: -0.335, z: rz * 0.42, h: 0.24, tilt: -0.10 },
+    { x: 0, z: rz * 0.52, h: 0.32, tilt: 0 },
+    { x: 0.335, z: rz * 0.42, h: 0.24, tilt: 0.10 }
   ].forEach((slot, index) => {
-    const baseY = cy + ry * Math.sqrt(Math.max(0.08, 1 - (slot.x / rx) ** 2 - (slot.z / rz) ** 2));
-    const height = slot.h * (params.crownHeight ?? 0.98);
-    const pointMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, height * 0.45, 4, 9), gold);
-    pointMesh.position.set(slot.x, baseY + height * 0.30, slot.z);
-    pointMesh.rotation.z = index === 0 ? -0.10 : index === 2 ? 0.10 : 0;
-    pointMesh.name = "D v002 rounded crown point " + (index + 1);
-    pointMesh.castShadow = true;
-    root.add(pointMesh);
-    addMesh(root, new THREE.SphereGeometry(0.065, 12, 10), goldLight,
-      [slot.x, baseY + height * 0.62, slot.z], [1, 0.90, 0.86]).name = "D v002 crown tip light";
+    const baseY = cy + ry * Math.sqrt(Math.max(0.06, 1 - (slot.x / rx) ** 2 - (slot.z / rz) ** 2));
+    const height = slot.h * (params.crownHeight ?? 0.96);
+    const spike = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.098, height, 7, 1, false),
+      gold
+    );
+    spike.position.set(slot.x, baseY + height * 0.46, slot.z);
+    spike.rotation.z = slot.tilt;
+    spike.name = "D v003 tapered crown point " + (index + 1);
+    spike.castShadow = true;
+    root.add(spike);
+    addMesh(root, new THREE.SphereGeometry(0.052, 12, 10), goldLight,
+      [slot.x, baseY + height * 0.82, slot.z + 0.018], [1, 0.9, 0.7])
+      .name = "D v003 crown point highlight " + (index + 1);
   });
 
-  // Three saturated jewel colors, all small enough to leave the silhouette clean.
-  const jewels = [
-    { x: -0.19, z: 0.420, color: "#EA6570" },
-    { x: 0, z: 0.447, color: "#35BFC2" },
-    { x: 0.19, z: 0.420, color: "#69C77A" }
-  ];
-  jewels.forEach((jewel) => {
-    const y = cy + ry * Math.sqrt(Math.max(0.08, 1 - (jewel.x / rx) ** 2 - (jewel.z / rz) ** 2)) + 0.012;
-    addMesh(root, new THREE.SphereGeometry(0.047, 12, 10),
-      new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : jewel.color, roughness: 0.3, flatShading: true }),
-      [jewel.x, y, jewel.z], [1, 1, 0.56]).name = "D v002 colorful seated crown jewel";
+  [
+    { x: -0.205, z: rz * 0.535, color: "#F27678" },
+    { x: 0, z: rz * 0.565, color: "#32C0C4" },
+    { x: 0.205, z: rz * 0.535, color: "#72C96A" }
+  ].forEach((jewel) => {
+    const y = cy + ry * Math.sqrt(Math.max(0.04, 1 - (jewel.x / rx) ** 2 - (jewel.z / rz) ** 2));
+    addMesh(root, new THREE.SphereGeometry(0.045, 12, 10),
+      mat(jewel.color, 0.32, 0.04),
+      [jewel.x, y + 0.015, jewel.z + 0.012], [1, 1, 0.62])
+      .name = "D v003 colored crown jewel";
   });
 
-  // Only a few tiny seasoning flecks break up the broad, appetizing color field.
-  if (!silhouette && granularity > 0.08) {
-    const fleckMaterial = materialFor("#E36D4F", params, false, 0.76);
-    [
-      [-0.72, cy - 0.48], [0.73, cy - 0.50],
-      [-0.76, cy + 0.02], [0.76, cy + 0.06]
-    ].slice(0, Math.round(granularity * 8)).forEach(([x, y], index) => {
-      const z = surfaceZ(x, y, 0.008);
-      addMesh(root, new THREE.DodecahedronGeometry(0.022, 0), fleckMaterial,
-        [x, y, z], [1.25, 0.75, 0.55]).name = "D v002 small toasted crumb " + index;
-    });
+  // No decorative crumbs at default scale: the broad food color stays clean and readable.
+  if (!silhouette && granularity > 0.20) {
+    const fleckMaterial = mat("#E5A04E", 0.72);
+    [[-0.72, cy - 0.43], [0.73, cy - 0.44], [-0.79, cy + 0.02], [0.79, cy + 0.02]]
+      .slice(0, Math.round(granularity * 8))
+      .forEach(([x, y], index) => {
+        addMesh(root, new THREE.DodecahedronGeometry(0.018, 0), fleckMaterial,
+          [x, y, surfaceZ(x, y, 0.008)], [1.2, 0.8, 0.7])
+          .name = "D v003 tiny toasted fleck " + index;
+      });
   }
-
   return root;
 }
-
 function setupRenderer() {
   const host = $("viewport");
   try {
@@ -2481,8 +2506,8 @@ function setupRenderer() {
 function resetCamera() {
   if (!camera) return;
   if (state.activeCharacter === "meatball-king") {
-    camera.position.set(state.activeVariant === "king-smile-d" ? 1.30 : 1.95, state.activeVariant === "king-smile-d" ? 2.55 : 2.42, state.activeVariant === "king-smile-d" ? 7.45 : 7.15);
-    camera.lookAt(0, state.activeVariant === "king-smile-d" ? 1.28 : 1.30, 0);
+    camera.position.set(state.activeVariant === "king-smile-d" ? 0.95 : 1.95, state.activeVariant === "king-smile-d" ? 2.25 : 2.42, state.activeVariant === "king-smile-d" ? 7.65 : 7.15);
+    camera.lookAt(0, state.activeVariant === "king-smile-d" ? 1.20 : 1.30, 0);
   } else {
     camera.position.set(3.0, 2.25, 6.1);
     camera.lookAt(0, 0.98, 0);
@@ -2579,9 +2604,9 @@ function updateControlValues() {
           ? "Extensión del manto"
           : "Largo de la capa";
   const detailsHeading = $("kingDetailsSection").querySelector(".control-heading strong");
-  if (detailsHeading) detailsHeading.textContent = state.activeVariant === "king-smile-d" ? "03 / Corona y expresión" : "03 / Corona, capa y rostro";
+  if (detailsHeading) detailsHeading.textContent = state.activeVariant === "king-smile-d" ? "03 / Corona, manto y expresión" : "03 / Corona, capa y rostro";
   const foodHeading = $("kingFoodSection").querySelector(".control-heading strong");
-  if (foodHeading) foodHeading.textContent = state.activeVariant === "king-smile-d" ? "04 / Color y detalles de comida" : "04 / Carne y cocción";
+  if (foodHeading) foodHeading.textContent = state.activeVariant === "king-smile-d" ? "04 / Color y acabado" : "04 / Carne y cocción";
   $("materialName").textContent = !king
     ? "Pasta cocida satinada"
     : state.activeVariant === "king-smile-d"
