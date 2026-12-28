@@ -86,12 +86,6 @@ const KING_CLASSIC_V1_PARAMS = {
   capeLength: 1.0, browAngle: 0.28, roughness: 0.62,
   baseColor: "#a95736", lightColor: "#d17b4e", shadowColor: "#713a29"
 };
-const KING_CLASSIC_V1_PARAMS = {
-  width: 0.90, height: 1.82, eyeSize: 1.15, eyeSpread: 0.22,
-  armLength: 0.78, mouthSize: 1.10, crownHeight: 1.0,
-  capeLength: 1.0, browAngle: 0.28, roughness: 0.62,
-  baseColor: "#a95736", lightColor: "#d17b4e", shadowColor: "#713a29"
-};
 const KING_CLASSIC_V2_PARAMS = {
   designVersion: 2,
   width: 0.92, height: 1.84, eyeSize: 1.18, eyeSpread: 0.225,
