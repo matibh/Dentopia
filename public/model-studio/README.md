@@ -11,8 +11,8 @@ Es el taller de modelos tridimensionales de DENTOPIA. La biblioteca permite trab
 ## Funciones incluidas
 
 - Visor 3D interactivo con rotación, zoom, grilla y vista de silueta.
-- Seis variantes independientes para Spaghetti: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada, D — Nido de hebras, E — Enroscado en tenedor y F — Modelo A + tenedor vertical. El Rey Albóndiga tiene tres conceptos independientes e historiales separados: A — Rey clásico (v001–v003 preservadas), B — Rey del Caldero (dos masas fusionadas) y C — Rey Costra (albóndiga única en forma de pera, fajín de tuco y corona de parmesano).
-- Controles paramétricos por personaje: Spaghetti conserva volumen, altura, hebras, enroscado, rostro, rugosidad y colores; Rey Albóndiga añade controles de corona, capa o fajín según el concepto, cejas, cantidad de grasa, tuco, tostado y definición del grano de carne picada. En C, estos controles modifican realmente la geometría o el acabado de la versión. F reutiliza las hebras y el rostro de A; el tenedor pasa por el centro del espiral y las hebras lo rodean. El mango es largo, propio de un tenedor grande, y sobresale ampliamente por arriba. Las cuatro púas son largas, separadas y visibles por debajo de los pies. El utensilio es simple, low-poly y de acero metálico reflectante.
+- Seis variantes independientes para Spaghetti: A — Nudo vertical, B — Haz suelto, C — Espiral enrollada, D — Nido de hebras, E — Enroscado en tenedor y F — Modelo A + tenedor vertical. El Rey Albóndiga tiene tres conceptos independientes e historiales separados: A — Rey clásico (v001–v003 preservadas), B — Rey del Caldero (dos masas fusionadas) y C — Rey Bocón (C v001 Rey Costra preservada; C v002 con una albóndiga rojiza de una sola pieza, boca abierta enorme, dientes grandes, mandíbula marcada, ceño agresivo y corona dorada discreta).
+- Controles paramétricos por personaje: Spaghetti conserva volumen, altura, hebras, enroscado, rostro, rugosidad y colores; Rey Albóndiga añade controles de corona, capa o fajín según el concepto, cejas, cantidad de grasa, tuco, tostado y definición del grano de carne picada. En C, estos controles modifican realmente la geometría o el acabado: boca, volumen de mandíbula, cejas, corona, cuerpo y detalles de cocción. F reutiliza las hebras y el rostro de A; el tenedor pasa por el centro del espiral y las hebras lo rodean. El mango es largo, propio de un tenedor grande, y sobresale ampliamente por arriba. Las cuatro púas son largas, separadas y visibles por debajo de los pies. El utensilio es simple, low-poly y de acero metálico reflectante.
 - Guardado local de las variantes y sus versiones.
 - Historial que conserva cada iteración y permite volver a una versión anterior.
 - Comparación lado a lado con cámara e iluminación equivalentes.
@@ -24,7 +24,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La biblioteca permite trab
 ## Cómo trabajar
 
 1. Abrí la aplicación en el mismo navegador y perfil en el que vas a seguir trabajando.
-2. Elegí **Spaghetti** o **Rey Albóndiga** en Model Library. Spaghetti conserva sus seis variantes; Rey Albóndiga abre una ficha separada. La iteración 3 aumenta de forma visible los trozos de carne picada, la grasita integrada, las marcas de tostado y las líneas de tuco sin cubrir la albóndiga. La corona, la expresión y la capa se refinan sin perder el low-poly colorido. Las iteraciones 1 y 2 permanecen en el historial.
+2. Elegí **Spaghetti** o **Rey Albóndiga** en Model Library. Spaghetti conserva sus seis variantes; Rey Albóndiga abre una ficha separada. La iteración 3 de A aumenta de forma visible los trozos de carne picada, la grasita integrada, las marcas de tostado y las líneas de tuco sin cubrir la albóndiga. C v002 cambia la dirección visual: una masa rojiza única, una boca abierta dominante, dientes grandes y corona sencilla. C v001 queda preservada.
 3. Arrastrá el modelo para rotarlo; utilizá la rueda para acercar o alejar.
 4. Cambiá una variable por vez cuando estés comparando una hipótesis visual.
 5. Escribí qué querés probar y usá **Guardar como nueva versión**. Las versiones anteriores se conservan.
@@ -35,7 +35,7 @@ Es el taller de modelos tridimensionales de DENTOPIA. La biblioteca permite trab
 
 - La geometría de esta primera versión se construye de manera procedural con parámetros editables de Three.js. No es un generador de texto-a-3D ni un escultor libre tipo Blender.
 - No requiere API key, backend, cuenta ni servicio pago. El navegador sí necesita conexión para cargar Three.js desde jsDelivr y debe tener WebGL habilitado.
-- Las variantes D, E y F de Spaghetti y los tres conceptos del Rey Albóndiga (A v001–v003, B v001 y C v001) son propuestas de diseño todavía no aprobadas. C cambia la silueta, la pose y la identidad culinaria; no reemplaza ni sobrescribe A o B. F reutiliza los fideos y el rostro de A, pero libera el soporte interior para que el tenedor atraviese el centro del espiral y quede rodeado por las hebras. El mango es mucho más alto y largo; las cuatro púas se prolongan ampliamente por debajo de los pies y quedan visibles de frente. El tenedor usa geometría simple low-poly y metal reflectante.
+- Las variantes D, E y F de Spaghetti y los conceptos del Rey Albóndiga (A v001–v003, B v001, C v001 y C v002) son propuestas de diseño todavía no aprobadas. C cambia la silueta, la pose y la identidad culinaria; no reemplaza ni sobrescribe A o B. F reutiliza los fideos y el rostro de A, pero libera el soporte interior para que el tenedor atraviese el centro del espiral y quede rodeado por las hebras. El mango es mucho más alto y largo; las cuatro púas se prolongan ampliamente por debajo de los pies y quedan visibles de frente. El tenedor usa geometría simple low-poly y metal reflectante.
 - Los datos se guardan en el almacenamiento local del navegador. No se sincronizan con GitHub ni con otros dispositivos; exportá backups JSON con frecuencia.
 - Exporta geometría y materiales del modelo como GLB. No incluye rig esquelético ni ciclos de animación en esta primera versión.
 - Una versión marcada Approved es una decisión explícita del usuario; el Studio no certifica automáticamente la calidad del modelo.
@@ -52,6 +52,6 @@ Es el taller de modelos tridimensionales de DENTOPIA. La biblioteca permite trab
 
 1. Revisar visualmente D, E y F: calidad de hebras, rostro, integración del tenedor cromado y lectura de las púas hacia abajo.
 2. Incorporar importación de GLB para revisar o continuar modelos externos.
-3. Revisar y comparar A/B/C del Rey Albóndiga, conservar la elegida y después construir el modelo del Soldado Tomate con la misma guía visual.
+3. Revisar y comparar A/B/C del Rey Albóndiga, comprobar la lectura de la boca y los dientes de C en escala de combate, conservar la elegida y después construir el modelo del Soldado Tomate con la misma guía visual.
 4. Agregar componentes reutilizables, materiales y presets para las demás criaturas.
 5. Integrar modelos aprobados al runtime 3D del juego.
