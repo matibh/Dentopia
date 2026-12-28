@@ -37,15 +37,19 @@
         <div class="project-icon">✦</div>
         <div><strong>DENTOPIA</strong><small>Creature collection RPG</small></div>
       </div>
-      <div class="side-heading library-title"><span>MODEL LIBRARY</span><span class="muted">01 / 04</span></div>
-      <button class="asset-item active" type="button">
+      <div class="side-heading library-title"><span>MODEL LIBRARY</span><span class="muted">02 / 04</span></div>
+      <button id="selectSpaghettiBtn" class="asset-item active" type="button">
         <span class="asset-thumb pasta-thumb">〰</span>
         <span class="asset-copy"><strong>Spaghetti</strong><small>Protagonista · SPG-001</small></span>
         <span class="asset-state draft-state">DRAFT</span>
       </button>
+      <button id="selectKingBtn" class="asset-item" type="button">
+        <span class="asset-thumb meat-thumb">♛</span>
+        <span class="asset-copy"><strong>Rey Albóndiga</strong><small>Jefe · BOSS-001</small></span>
+        <span class="asset-state draft-state">DRAFT</span>
+      </button>
       <div class="locked-assets">
-        <div class="asset-item locked"><span class="asset-thumb tomato-thumb">●</span><span class="asset-copy"><strong>Soldado Tomate</strong><small>Enemigo · próximo</small></span><span class="lock-mark">02</span></div>
-        <div class="asset-item locked"><span class="asset-thumb meat-thumb">●</span><span class="asset-copy"><strong>Rey Albóndiga</strong><small>Jefe · próximo</small></span><span class="lock-mark">03</span></div>
+        <div class="asset-item locked"><span class="asset-thumb tomato-thumb">●</span><span class="asset-copy"><strong>Soldado Tomate</strong><small>Enemigo · próximo</small></span><span class="lock-mark">03</span></div>
         <div class="asset-item locked"><span class="asset-thumb cheese-thumb">◆</span><span class="asset-copy"><strong>Babosa de Queso</strong><small>Enemigo · próximo</small></span><span class="lock-mark">04</span></div>
       </div>
 
@@ -65,8 +69,8 @@
     <section class="center-column">
       <div class="stage-toolbar">
         <div class="stage-title">
-          <span class="eyebrow">CHARACTER WORKSHOP / SPG-001</span>
-          <h1>Spaghetti <span id="stageStatus" class="status-pill">CONCEPT</span></h1>
+          <span id="characterEyebrow" class="eyebrow">CHARACTER WORKSHOP / SPG-001</span>
+          <h1><span id="characterTitle">Spaghetti</span> <span id="stageStatus" class="status-pill">CONCEPT</span></h1>
         </div>
         <div class="stage-actions">
           <button id="compareBtn" class="soft-button"><span>◫</span> Comparar A / B / C / D / E / F</button>
@@ -92,17 +96,10 @@
 
       <div class="variant-section">
         <div class="section-head">
-          <div><span class="eyebrow">CHARACTER DESIGN STUDY</span><h2>Variantes de Spaghetti</h2></div>
-          <span class="section-note">A–E conservadas · F usa el cuerpo A y añade un tenedor vertical</span>
+          <div><span class="eyebrow">CHARACTER DESIGN STUDY</span><h2 id="variantSectionTitle">Variantes de Spaghetti</h2></div>
+          <span id="variantSectionNote" class="section-note">A–F conservadas · Cada variante mantiene su propio historial</span>
         </div>
-        <div id="variantCards" class="variant-cards">
-          <button class="variant-card active" data-variant="vertical-knot"><span class="variant-letter">A</span><span><strong>Nudo vertical</strong><small>Compacto · recomendado para probar</small></span><b>↗</b></button>
-          <button class="variant-card" data-variant="loose-bundle"><span class="variant-letter">B</span><span><strong>Haz suelto</strong><small>Más ancho · hebras abiertas</small></span><b>↗</b></button>
-          <button class="variant-card" data-variant="spiral-wrap"><span class="variant-letter">C</span><span><strong>Espiral enrollada</strong><small>Curva dominante · más dinámica</small></span><b>↗</b></button>
-          <button class="variant-card new-variant" data-variant="noodle-nest"><span class="variant-letter">D</span><span><strong>Nido de hebras</strong><small>Fideos definidos · cara caricaturesca 3D</small></span><b>NUEVA</b></button>
-          <button class="variant-card new-variant" data-variant="fork-twirl"><span class="variant-letter">E</span><span><strong>Enroscado en tenedor</strong><small>Hebras enrolladas en las púas · rostro integrado</small></span><b>NUEVA</b></button>
-          <button class="variant-card new-variant" data-variant="fork-upright"><span class="variant-letter">F</span><span><strong>Modelo A + tenedor vertical</strong><small>El cuerpo A · mango arriba · púas abajo</small></span><b>NUEVA</b></button>
-        </div>
+        <div id="variantCards" class="variant-cards"></div>
       </div>
 
       <div class="history-section">
@@ -116,27 +113,34 @@
       <div class="inspector-scroll">
         <div class="control-section">
           <div class="control-heading"><strong>01 / Silueta y volumen</strong><span>GEOMETRY</span></div>
-          <label class="range-control"><span>Anchura del cuerpo <output id="widthValue">0.58</output></span><input id="width" type="range" min="0.36" max="0.9" step="0.01"></label>
-          <label class="range-control"><span>Altura del cuerpo <output id="heightValue">1.75</output></span><input id="height" type="range" min="1.25" max="2.25" step="0.01"></label>
-          <label class="range-control"><span>Cantidad de hebras <output id="strandsValue">7</output></span><input id="strands" type="range" min="4" max="12" step="1"></label>
-          <label class="range-control"><span>Grosor de hebra <output id="strandRadiusValue">0.071</output></span><input id="strandRadius" type="range" min="0.035" max="0.12" step="0.001"></label>
-          <label class="range-control"><span>Enroscado <output id="twistValue">1.35</output></span><input id="twist" type="range" min="0.2" max="2.8" step="0.01"></label>
-          <label class="range-control"><span>Irregularidad <output id="loosenessValue">0.18</output></span><input id="looseness" type="range" min="0" max="0.8" step="0.01"></label>
+          <label class="range-control"><span><span id="widthLabel">Anchura del cuerpo</span> <output id="widthValue">0.58</output></span><input id="width" type="range" min="0.36" max="0.9" step="0.01"></label>
+          <label class="range-control"><span><span id="heightLabel">Altura del cuerpo</span> <output id="heightValue">1.75</output></span><input id="height" type="range" min="1.25" max="2.25" step="0.01"></label>
+          <label class="range-control" id="strandsControl"><span>Cantidad de hebras <output id="strandsValue">7</output></span><input id="strands" type="range" min="4" max="12" step="1"></label>
+          <label class="range-control" id="strandRadiusControl"><span>Grosor de hebra <output id="strandRadiusValue">0.071</output></span><input id="strandRadius" type="range" min="0.035" max="0.12" step="0.001"></label>
+          <label class="range-control" id="twistControl"><span>Enroscado <output id="twistValue">1.35</output></span><input id="twist" type="range" min="0.2" max="2.8" step="0.01"></label>
+          <label class="range-control" id="loosenessControl"><span>Irregularidad <output id="loosenessValue">0.18</output></span><input id="looseness" type="range" min="0" max="0.8" step="0.01"></label>
         </div>
 
         <div class="control-section">
           <div class="control-heading"><strong>02 / Anatomía</strong><span>CHARACTER</span></div>
           <label class="range-control"><span>Tamaño de ojos <output id="eyeSizeValue">1.00</output></span><input id="eyeSize" type="range" min="0.65" max="1.4" step="0.01"></label>
-          <label class="range-control"><span>Separación de ojos <output id="eyeSpreadValue">0.17</output></span><input id="eyeSpread" type="range" min="0.11" max="0.25" step="0.005"></label>
-          <label class="range-control"><span>Extensión de brazos <output id="armLengthValue">0.85</output></span><input id="armLength" type="range" min="0.5" max="1.2" step="0.01"></label>
-          <label class="range-control" id="mouthControl" hidden><span>Tamaño de boca (D / E) <output id="mouthSizeValue">1.00</output></span><input id="mouthSize" type="range" min="0.65" max="1.5" step="0.01"></label>
+          <label class="range-control"><span><span id="eyeSpreadLabel">Separación de ojos</span> <output id="eyeSpreadValue">0.17</output></span><input id="eyeSpread" type="range" min="0.11" max="0.5" step="0.005"></label>
+          <label class="range-control"><span><span id="armLengthLabel">Extensión de brazos</span> <output id="armLengthValue">0.85</output></span><input id="armLength" type="range" min="0.5" max="1.2" step="0.01"></label>
+          <label class="range-control" id="mouthControl" hidden><span><span id="mouthLabel">Tamaño de boca (D / E)</span> <output id="mouthSizeValue">1.00</output></span><input id="mouthSize" type="range" min="0.65" max="1.5" step="0.01"></label>
+        </div>
+
+        <div class="control-section" id="kingDetailsSection" hidden>
+          <div class="control-heading"><strong>03 / Corona y capa</strong><span>REGALIA</span></div>
+          <label class="range-control"><span>Altura de la corona <output id="crownHeightValue">1.00</output></span><input id="crownHeight" type="range" min="0.7" max="1.5" step="0.01"></label>
+          <label class="range-control"><span>Largo de la capa <output id="capeLengthValue">1.00</output></span><input id="capeLength" type="range" min="0.78" max="1.45" step="0.01"></label>
+          <label class="range-control"><span>Inclinación de cejas <output id="browAngleValue">0.28</output></span><input id="browAngle" type="range" min="0.05" max="0.65" step="0.01"></label>
         </div>
 
         <div class="control-section">
           <div class="control-heading"><strong>03 / Material y color</strong><span>SURFACE</span></div>
-          <div class="color-row"><label>Base pasta<input id="baseColor" type="color"></label><label>Luz<input id="lightColor" type="color"></label><label>Sombra<input id="shadowColor" type="color"></label></div>
+          <div class="color-row"><label><span id="baseColorLabel">Base pasta</span><input id="baseColor" type="color"></label><label>Luz<input id="lightColor" type="color"></label><label>Sombra<input id="shadowColor" type="color"></label></div>
           <label class="range-control"><span>Rugosidad <output id="roughnessValue">0.38</output></span><input id="roughness" type="range" min="0.12" max="0.9" step="0.01"></label>
-          <div class="material-note"><span class="material-swatch"></span><span><strong>Pasta cocida satinada</strong><small>Acabado inicial propuesto · editable</small></span></div>
+          <div class="material-note"><span class="material-swatch"></span><span><strong id="materialName">Pasta cocida satinada</strong><small id="materialDescription">Acabado inicial propuesto · editable</small></span></div>
         </div>
 
         <div class="control-section">
