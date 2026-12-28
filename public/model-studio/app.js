@@ -822,12 +822,12 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
     flatShading: true
   });
 
-  // A plain low-poly handle rises a little higher above the spiral.
+  // A full-size low-poly handle rises far above the spaghetti body.
   const handle = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.052, 0.064, 1.28, 8, 1, false),
+    new THREE.CylinderGeometry(0.066, 0.078, 2.25, 8, 1, false),
     steel
   );
-  handle.position.set(0, 2.21, 0);
+  handle.position.set(0, 2.73, 0);
   handle.name = "Simple octagonal fork handle";
   handle.castShadow = true;
   handle.receiveShadow = true;
@@ -835,7 +835,7 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
 
   // A compact neck and straight crosspiece connect the four tines.
   const neck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.047, 0.064, 0.26, 8, 1, false),
+    new THREE.CylinderGeometry(0.058, 0.078, 0.26, 8, 1, false),
     steel
   );
   neck.position.set(0, 1.51, 0);
@@ -843,7 +843,7 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
   fork.add(neck);
 
   const bridge = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.075, 0.075),
+    new THREE.BoxGeometry(0.46, 0.09, 0.095),
     steel
   );
   bridge.position.set(0, 1.36, 0);
@@ -852,14 +852,14 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
   bridge.receiveShadow = true;
   fork.add(bridge);
 
-  // Four separated, tapered low-poly tines pass through the center of the coil
-  // and extend clearly below the bottom of the pasta silhouette.
+  // Four widely separated, tapered low-poly tines pass down through the body and
+  // project well below the feet. Their slight forward offset keeps them visible.
   [-1.5, -0.5, 0.5, 1.5].forEach((slot, index) => {
     const tine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.022, 0.006, 1.72, 6, 1, false),
+      new THREE.CylinderGeometry(0.026, 0.006, 2.3, 6, 1, false),
       steel
     );
-    tine.position.set(slot * 0.078, 0.50, 0.004);
+    tine.position.set(slot * 0.12, 0.21, 0.38);
     tine.name = "Downward tine through spaghetti " + (index + 1);
     tine.castShadow = true;
     tine.receiveShadow = true;
