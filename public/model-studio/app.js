@@ -2571,6 +2571,8 @@ function updateControlValues() {
     $(key + "Value").textContent = Number(activeParams[key]).toFixed(2);
   });
   $("kingFoodSection").hidden = !king || Number(activeParams.designVersion || 1) < 2;
+  const tucoControl = $("tucoAmount").closest(".range-control");
+  if (tucoControl) tucoControl.hidden = king && state.activeVariant === "king-smile-d";
   if (king && Number(activeParams.designVersion || 1) >= 2) {
     ["fatAmount", "tucoAmount", "searAmount", "granularity"].forEach((key) => {
       $(key).value = activeParams[key];
@@ -2597,7 +2599,7 @@ function updateControlValues() {
   $("capeLengthLabel").textContent = !king
     ? "Largo de la capa"
     : state.activeVariant === "king-smile-d"
-      ? "Ancho de la sonrisa"
+      ? "Largo del manto"
       : state.activeVariant === "king-costra-c"
         ? "Volumen de mandíbula"
         : state.activeVariant === "king-caldero-b"
@@ -2610,7 +2612,7 @@ function updateControlValues() {
   $("materialName").textContent = !king
     ? "Pasta cocida satinada"
     : state.activeVariant === "king-smile-d"
-      ? "Naranja dorado satinado · facetas limpias y detalles suaves"
+      ? "Mandarina y oro · manto violeta · acentos turquesa"
       : state.activeVariant === "king-costra-c"
         ? "Carne rojiza oscura · boca y dientes dominantes"
         : state.activeVariant === "king-caldero-b"
@@ -2619,7 +2621,7 @@ function updateControlValues() {
   $("materialDescription").textContent = !king
     ? "Acabado inicial propuesto · editable"
     : state.activeVariant === "king-smile-d"
-      ? "Cara, ojos y mejillas integrados sobre la albóndiga · corona ajustada a su forma"
+      ? "Cuerpo de una pieza · rostro conformado sobre la misma elipse · corona y manto reales"
       : state.activeVariant === "king-costra-c"
         ? "Una sola masa de carne · boca profunda · encías continuas · dientes integrados · concepto editable"
         : state.activeVariant === "king-caldero-b"
