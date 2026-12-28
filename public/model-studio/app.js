@@ -70,14 +70,22 @@ const VARIANTS = {
     characterId: "meatball-king",
     description: "Albóndiga robusta, corona dorada, capa bordó y expresión orgullosa.",
     params: {
-      width: 0.90, height: 1.82, eyeSize: 1.15, eyeSpread: 0.22,
-      armLength: 0.78, mouthSize: 1.10, crownHeight: 1.0,
-      capeLength: 1.0, browAngle: 0.28, roughness: 0.62,
-      baseColor: "#a95736", lightColor: "#d17b4e", shadowColor: "#713a29"
+      designVersion: 2,
+      width: 0.92, height: 1.84, eyeSize: 1.18, eyeSpread: 0.225,
+      armLength: 0.88, mouthSize: 1.08, crownHeight: 1.04,
+      capeLength: 1.08, browAngle: 0.30, roughness: 0.72,
+      fatAmount: 0.56, tucoAmount: 0.24, searAmount: 0.16, granularity: 0.66,
+      baseColor: "#9f543a", lightColor: "#cf8457", shadowColor: "#633a2c"
     }
   }
 };
 
+const KING_CLASSIC_V1_PARAMS = {
+  width: 0.90, height: 1.82, eyeSize: 1.15, eyeSpread: 0.22,
+  armLength: 0.78, mouthSize: 1.10, crownHeight: 1.0,
+  capeLength: 1.0, browAngle: 0.28, roughness: 0.62,
+  baseColor: "#a95736", lightColor: "#d17b4e", shadowColor: "#713a29"
+};
 const CHARACTERS = {
   spaghetti: {
     name: "Spaghetti", code: "SPG-001", defaultVariant: "vertical-knot",
@@ -111,9 +119,25 @@ function createInitialState() {
               : "Primera construcción paramétrica. Aún no aprobada.",
       createdAt: new Date().toISOString(), params: clone(variant.params)
     };
-    history[key] = [entry];
-    drafts[key] = clone(variant.params);
-    activeIndex[key] = 0;
+    if (key === "king-classic") {
+      const original = {
+        ...entry, version: 1, status: "concept",
+        notes: "A — Primera propuesta original. Se conserva como referencia anterior.",
+        params: clone(KING_CLASSIC_V1_PARAMS)
+      };
+      const refined = {
+        ...entry, version: 2, status: "revision",
+        notes: "A — Iteración 2: carne picada low-poly con grasita, tuco y tostado sutil.",
+        parentVersion: 1, params: clone(variant.params)
+      };
+      history[key] = [original, refined];
+      drafts[key] = clone(refined.params);
+      activeIndex[key] = 1;
+    } else {
+      history[key] = [entry];
+      drafts[key] = clone(variant.params);
+      activeIndex[key] = 0;
+    }
     checklists[key] = [false, false, false, false, false];
   });
   return {
@@ -147,6 +171,37 @@ function loadState() {
       if (!Array.isArray(saved.checklists[key])) saved.checklists[key] = [false, false, false, false, false];
       saved.checklists[key] = Array.from({ length: 5 }, (_, i) => !!saved.checklists[key][i]);
     });
+
+    // One-time migration: preserve the old King Meatball version and any unsaved draft,
+    // then append the richer iteration 2 without overwriting local work.
+    const kingKey = "king-classic";
+    const kingHistory = saved.history[kingKey];
+    if (Array.isArray(kingHistory) && !kingHistory.some((entry) => Number(entry.params?.designVersion) >= 2)) {
+      const latest = kingHistory[kingHistory.length - 1];
+      const savedDraft = saved.drafts[kingKey] || latest.params;
+      let nextVersion = Math.max(...kingHistory.map((entry) => Number(entry.version) || 0)) + 1;
+      if (JSON.stringify(savedDraft) !== JSON.stringify(latest.params)) {
+        kingHistory.push({
+          version: nextVersion, status: "revision",
+          notes: "Borrador anterior preservado automáticamente antes de la iteración de carne.",
+          createdAt: new Date().toISOString(), parentVersion: latest.version,
+          params: clone(savedDraft)
+        });
+        nextVersion += 1;
+      }
+      const refinedParams = clone(VARIANTS[kingKey].params);
+      kingHistory.push({
+        version: nextVersion, status: "revision",
+        notes: "A — Iteración 2: carne picada low-poly con grasita, tuco y tostado sutil.",
+        createdAt: new Date().toISOString(),
+        parentVersion: kingHistory[kingHistory.length - 1].version,
+        params: refinedParams
+      });
+      saved.drafts[kingKey] = clone(refinedParams);
+      saved.activeIndex[kingKey] = kingHistory.length - 1;
+      saved.checklists[kingKey] = [false, false, false, false, false];
+    }
+
     if (!CHARACTERS[saved.activeCharacter]) saved.activeCharacter = "spaghetti";
     if (!VARIANTS[saved.activeVariant] || variantCharacter(saved.activeVariant) !== saved.activeCharacter) {
       saved.activeVariant = CHARACTERS[saved.activeCharacter].defaultVariant;
@@ -912,6 +967,11 @@ function buildSpaghettiForkUpright(params, silhouette = false) {
 
 function buildMeatballKing(params, forceColorMode = null) {
   const silhouette = forceColorMode === "silhouette" || (forceColorMode === null && silhouetteMode);
+  const detailed = Number(params.designVersion || 1) >= 2;
+  const fatAmount = THREE.MathUtils.clamp(params.fatAmount ?? 0.56, 0, 1);
+  const tucoAmount = THREE.MathUtils.clamp(params.tucoAmount ?? 0.24, 0, 1);
+  const searAmount = THREE.MathUtils.clamp(params.searAmount ?? 0.16, 0, 0.5);
+  const granularity = THREE.MathUtils.clamp(params.granularity ?? 0.66, 0, 1);
   const root = new THREE.Group();
   root.name = "Rey Albóndiga · A · Rey clásico";
   root.userData.characterId = "meatball-king";
@@ -935,10 +995,13 @@ function buildMeatballKing(params, forceColorMode = null) {
     const y = bodyPositions.getY(i);
     const z = bodyPositions.getZ(i);
     const grain = Math.sin(x * 8.1 + y * 4.3 + z * 5.7) * Math.cos(y * 7.4 - z * 5.2 + x * 2.9);
-    const bump = grain * 0.018;
+    const fineGrain = Math.sin(x * 23.4 - y * 18.2 + z * 16.8) * Math.cos(z * 21.1 + x * 11.7);
+    const bump = detailed ? (grain * 0.010 + fineGrain * 0.0035) : grain * 0.018;
     bodyPositions.setXYZ(i, x * (1 + bump), y * (1 + bump * 0.75), z * (1 + bump));
-    const roastPatch = THREE.MathUtils.smoothstep(grain, 0.18, 0.92) * 0.28;
-    const highlight = Math.max(0, grain) * 0.11;
+    const roastPatch = detailed
+      ? THREE.MathUtils.smoothstep(grain * 0.62 + fineGrain * 0.25, 0.24, 0.94) * searAmount * 0.72
+      : THREE.MathUtils.smoothstep(grain, 0.18, 0.92) * 0.28;
+    const highlight = Math.max(0, grain) * (detailed ? 0.075 : 0.11);
     const color = meatBase.clone().lerp(meatLight, highlight).lerp(meatShadow, roastPatch);
     vertexColors.push(color.r, color.g, color.b);
   }
@@ -948,6 +1011,124 @@ function buildMeatballKing(params, forceColorMode = null) {
     ? materialFor(params.baseColor, params, true)
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: params.roughness, metalness: 0.02, flatShading: true });
   addMesh(root, bodyGeometry, meatMaterial, [0, bodyY, 0], [radiusX, radiusY, radiusZ]).name = "Toasted meatball body";
+
+  if (detailed) {
+    // All surface accents follow the same ellipsoid so they sit on the meat, not float beside it.
+    const surfaceSample = (nx, ny, nz, lift = 0.008) => {
+      const normal = new THREE.Vector3(nx / radiusX, ny / radiusY, nz / radiusZ).normalize();
+      const position = new THREE.Vector3(nx * radiusX, bodyY + ny * radiusY, nz * radiusZ)
+        .addScaledVector(normal, lift);
+      return { position, normal };
+    };
+    const makeSurfaceInstances = (count, geometry, material, palette, sizeFor, phase = 0) => {
+      if (count <= 0) return;
+      const instances = new THREE.InstancedMesh(geometry, material, count);
+      const dummy = new THREE.Object3D();
+      const up = new THREE.Vector3(0, 0, 1);
+      let placed = 0;
+      for (let candidate = 0; candidate < count * 5 && placed < count; candidate++) {
+        const ny = 1 - 2 * ((candidate + 0.5) / (count * 5));
+        const ring = Math.sqrt(Math.max(0, 1 - ny * ny));
+        const angle = candidate * 2.399963229728653 + phase;
+        const nx = Math.cos(angle) * ring;
+        const nz = Math.sin(angle) * ring;
+        // Leave the king's eyes, brows, and crown visually clean.
+        if (nz > 0.82 && ny > -0.02 && ny < 0.52 && Math.abs(nx) < 0.42) continue;
+        if (ny > 0.78) continue;
+        const { position, normal } = surfaceSample(nx, ny, nz);
+        const [sx, sy, sz] = sizeFor(candidate);
+        dummy.position.copy(position);
+        dummy.quaternion.setFromUnitVectors(up, normal);
+        dummy.rotateZ((candidate * 1.61803398875) % (Math.PI * 2));
+        dummy.scale.set(sx, sy, sz);
+        dummy.updateMatrix();
+        instances.setMatrixAt(placed, dummy.matrix);
+        const color = palette(candidate);
+        if (color) instances.setColorAt(placed, color);
+        placed++;
+      }
+      instances.count = placed;
+      instances.instanceMatrix.needsUpdate = true;
+      if (instances.instanceColor) instances.instanceColor.needsUpdate = true;
+      instances.name = "Procedural low-poly meat surface details";
+      instances.castShadow = true;
+      instances.receiveShadow = true;
+      root.add(instances);
+    };
+
+    // Small irregular browned mince grains: visible close up, quiet at battle-camera scale.
+    const grainCount = Math.round(34 + granularity * 48);
+    const grainGeometry = new THREE.DodecahedronGeometry(1, 0);
+    const grainMaterial = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.88, flatShading: true });
+    makeSurfaceInstances(
+      grainCount, grainGeometry, grainMaterial,
+      (i) => {
+        const tints = ["#7d422e", "#a75c3d", "#c17b51", "#8d4a33"];
+        return new THREE.Color(tints[i % tints.length]);
+      },
+      (i) => {
+        const size = 0.014 + ((i * 7) % 11) * 0.0015;
+        return [size * 1.45, size * (0.68 + (i % 3) * 0.12), 0.008 + (i % 4) * 0.002];
+      },
+      0.4
+    );
+
+    // A modest amount of pale golden fat, mixed into the mince rather than painted on.
+    const fatCount = Math.round(fatAmount * 38);
+    const fatGeometry = new THREE.IcosahedronGeometry(1, 0);
+    const fatMaterial = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.76, flatShading: true });
+    makeSurfaceInstances(
+      fatCount, fatGeometry, fatMaterial,
+      (i) => new THREE.Color(i % 4 === 0 ? "#f4dfb6" : i % 3 === 0 ? "#e5c38f" : "#eed4a4"),
+      (i) => {
+        const size = 0.012 + ((i * 5) % 8) * 0.0013;
+        return [size * 1.5, size * 0.8, size * 0.36];
+      },
+      1.15
+    );
+
+    // Only a handful of soft brown sear marks. They are toasted, not black or charred.
+    const toastCount = Math.round(searAmount * 18);
+    const toastGeometry = new THREE.DodecahedronGeometry(1, 0);
+    const toastMaterial = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#5d3327", roughness: 0.92, flatShading: true });
+    makeSurfaceInstances(
+      toastCount, toastGeometry, toastMaterial,
+      () => null,
+      (i) => [0.024 + (i % 3) * 0.006, 0.015 + (i % 2) * 0.004, 0.006],
+      2.35
+    );
+
+    // A few glossy tomato-sauce trails on the sides; most of the meat stays uncovered.
+    if (tucoAmount > 0.05) {
+      const sauceMaterial = new THREE.MeshPhysicalMaterial({
+        color: silhouette ? "#24262d" : "#a9322c",
+        roughness: silhouette ? 1 : 0.22, metalness: 0,
+        clearcoat: silhouette ? 0 : 0.92,
+        clearcoatRoughness: 0.14,
+        side: THREE.DoubleSide
+      });
+      const frontSurfacePoint = (nx, ny) => {
+        const nz = Math.sqrt(Math.max(0.035, 1 - nx * nx - ny * ny));
+        return surfaceSample(nx, ny, nz, 0.024).position;
+      };
+      const trails = [
+        [[-0.67, 0.47], [-0.71, 0.33], [-0.68, 0.19], [-0.75, 0.07], [-0.73, -0.04]],
+        [[0.68, 0.32], [0.73, 0.21], [0.70, 0.12]]
+      ];
+      const trailCount = tucoAmount > 0.48 ? 2 : 1;
+      trails.slice(0, trailCount).forEach((path, index) => {
+        const points = path.map(([nx, ny]) => frontSurfacePoint(nx, ny));
+        addTube(root, points, 0.009 + tucoAmount * (index === 0 ? 0.022 : 0.015), sauceMaterial, 30, 8)
+          .name = "Glossy tomato tuco streak";
+        const end = points[points.length - 1];
+        addMesh(root, new THREE.SphereGeometry(0.026 + tucoAmount * 0.018, 10, 8), sauceMaterial,
+          [end.x, end.y - 0.012, end.z + 0.003], [0.82, 1.25, 0.72]).name = "Small tuco drip";
+      });
+      const sauceDab = frontSurfacePoint(-0.48, 0.50);
+      addMesh(root, new THREE.SphereGeometry(0.055 * tucoAmount, 10, 8), sauceMaterial,
+        [sauceDab.x, sauceDab.y, sauceDab.z], [1.4, 0.65, 0.42]).name = "Small tuco glaze";
+    }
+  }
 
   const gold = new THREE.MeshStandardMaterial({
     color: silhouette ? "#24262d" : "#e7b84f",
@@ -969,6 +1150,7 @@ function buildMeatballKing(params, forceColorMode = null) {
   const creamMaterial = materialFor("#fff0cf", params, silhouette, 0.3);
   const pupilMaterial = materialFor("#261b19", params, silhouette, 0.22);
   const rubyMaterial = new THREE.MeshStandardMaterial({ color: silhouette ? "#24262d" : "#b83242", roughness: 0.26, metalness: 0.18 });
+  const eyeGlintMaterial = new THREE.MeshBasicMaterial({ color: silhouette ? "#24262d" : "#fff6df" });
 
   // A broad cape hangs behind the body and widens toward the ground.
   const capeLength = THREE.MathUtils.clamp(params.capeLength, 0.78, 1.45);
@@ -993,6 +1175,24 @@ function buildMeatballKing(params, forceColorMode = null) {
   cape.castShadow = true;
   cape.receiveShadow = true;
   root.add(cape);
+
+  if (detailed) {
+    // A few folded ridges give the cloth depth while keeping the cape graphic and low-poly.
+    const foldMaterial = new THREE.MeshStandardMaterial({
+      color: silhouette ? "#24262d" : "#54212f", roughness: 0.9, flatShading: true
+    });
+    [-1, 1].forEach((side) => {
+      for (let fold = 0; fold < 2; fold++) {
+        const x = side * radiusX * (0.54 + fold * 0.16);
+        addTube(root, [
+          point(x, shoulderY - 0.08, -radiusZ - 0.015),
+          point(x + side * 0.035, shoulderY - 0.36, -radiusZ - 0.018),
+          point(x + side * 0.085, capeBottomY + 0.28, -radiusZ - 0.02),
+          point(x + side * 0.12, capeBottomY + 0.06, -radiusZ - 0.022)
+        ], 0.012, foldMaterial, 24, 5).name = "Subtle cape fold";
+      }
+    });
+  }
 
   const trimZ = -radiusZ - 0.005;
   [-1, 1].forEach((side) => {
@@ -1050,6 +1250,15 @@ function buildMeatballKing(params, forceColorMode = null) {
       [x, eyeY, z], [eyeSize, eyeSize * 1.18, 0.065]).name = "Royal eye";
     addMesh(root, new THREE.SphereGeometry(1, 16, 12), pupilMaterial,
       [x + side * 0.018, eyeY - 0.006, z + 0.052], [eyeSize * 0.45, eyeSize * 0.64, 0.035]).name = "Eye pupil";
+    if (detailed) {
+      addMesh(root, new THREE.SphereGeometry(0.026, 10, 8), eyeGlintMaterial,
+        [x - 0.035, eyeY + 0.045, z + 0.084], [1, 1, 0.45]).name = "Eye catchlight";
+      addTube(root, [
+        point(x - eyeSize * 0.92, eyeY - eyeSize * 0.68, z + 0.016),
+        point(x, eyeY - eyeSize * 0.82, z + 0.025),
+        point(x + eyeSize * 0.92, eyeY - eyeSize * 0.68, z + 0.016)
+      ], 0.012, darkMaterial, 14, 5).name = "Lower eyelid";
+    }
     const brow = addMesh(root, new THREE.BoxGeometry(0.31, 0.085, 0.075), darkMaterial,
       [x, eyeY + eyeSize * 1.45, z + 0.02]);
     brow.rotation.z = side * params.browAngle;
@@ -1095,6 +1304,16 @@ function buildMeatballKing(params, forceColorMode = null) {
   }
   addMesh(root, new THREE.SphereGeometry(0.09, 12, 10), rubyMaterial,
     [0, bandY + 0.005, crownRadius * 0.98], [0.8, 1.0, 0.48]).name = "Crown ruby";
+  if (detailed) {
+    const crownStuds = [-1, 0, 1];
+    crownStuds.forEach((slot) => {
+      addMesh(root, new THREE.SphereGeometry(0.035, 8, 6), goldLight,
+        [slot * crownRadius * 0.34, bandY - 0.005, crownRadius * 0.91],
+        [1, 1, 0.55]).name = "Crown band gold stud";
+    });
+    addMesh(root, new THREE.SphereGeometry(0.052, 10, 8), rubyMaterial,
+      [0, bandY + 0.015, crownRadius * 0.91], [0.92, 1.1, 0.55]).name = "Crown jewel setting";
+  }
 
   return root;
 }
@@ -1228,6 +1447,20 @@ function updateControlValues() {
     $(key).value = activeParams[key];
     $(key + "Value").textContent = Number(activeParams[key]).toFixed(2);
   });
+  $("kingFoodSection").hidden = !king || Number(activeParams.designVersion || 1) < 2;
+  if (king && Number(activeParams.designVersion || 1) >= 2) {
+    ["fatAmount", "tucoAmount", "searAmount", "granularity"].forEach((key) => {
+      $(key).value = activeParams[key];
+      $(key + "Value").textContent = Number(activeParams[key]).toFixed(2);
+    });
+  }
+  if (king) {
+    $("width").min = "0.72"; $("width").max = "1.08";
+    $("height").min = "1.50"; $("height").max = "2.10";
+  } else {
+    $("width").min = "0.36"; $("width").max = "0.90";
+    $("height").min = "1.25"; $("height").max = "2.25";
+  }
   const mouthScale = activeParams.mouthSize ?? 1;
   $("mouthSize").value = mouthScale;
   $("mouthSizeValue").textContent = mouthScale.toFixed(2);
@@ -1264,8 +1497,9 @@ function bindControls() {
     activeParams.mouthSize = Number(event.target.value);
     updateModel();
   });
-  ["crownHeight", "capeLength", "browAngle"].forEach((key) => $(key).addEventListener("input", (event) => {
+  ["crownHeight", "capeLength", "browAngle", "fatAmount", "tucoAmount", "searAmount", "granularity"].forEach((key) => $(key).addEventListener("input", (event) => {
     if (state.activeCharacter !== "meatball-king") return;
+    if (!Object.prototype.hasOwnProperty.call(activeParams, key)) return;
     activeParams[key] = Number(event.target.value);
     updateModel();
   }));
