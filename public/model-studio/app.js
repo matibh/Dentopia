@@ -398,7 +398,7 @@ function updateStageStatus() {
   $("variantSectionTitle").textContent = king ? "Diseño del Rey Albóndiga" : "Variantes de Spaghetti";
   $("variantSectionNote").textContent = king
     ? (state.activeVariant === "king-costra-c"
-      ? "C · Boca enorme abierta · Dientes grandes · Ceño agresivo · Corona real"
+      ? "C · Cavidad profunda · Encías integradas · Dientes encastrados · Mentón continuo"
       : state.activeVariant === "king-caldero-b"
         ? "B · Dos albóndigas fusionadas · Manto real y corona alternativa"
         : "A · Rey clásico · Tres iteraciones preservadas")
@@ -411,7 +411,7 @@ function updateStageStatus() {
   const poseCaption = $("viewportPoseCaption");
   if (poseCaption) poseCaption.textContent = king
     ? (state.activeVariant === "king-costra-c"
-      ? "Gran boca abierta · Mandíbula pesada · Dientes prominentes · Corona real"
+      ? "Cavidad curvada · Filas de dientes encastradas · Mentón integrado en la albóndiga"
       : state.activeVariant === "king-caldero-b"
         ? "Dos masas de albóndiga fusionadas · Manto real ancho · Corona de tres puntas"
         : "Jefe del Campeonato del Caldero · Pose neutral · Vista de tres cuartos")
@@ -2200,7 +2200,7 @@ function updateControlValues() {
   $("materialDescription").textContent = !king
     ? "Acabado inicial propuesto · editable"
     : state.activeVariant === "king-costra-c"
-      ? "Una sola albóndiga · gran boca abierta · dientes grandes · concepto editable"
+      ? "Una sola masa de carne · boca profunda · encías continuas · dientes integrados · concepto editable"
       : state.activeVariant === "king-caldero-b"
         ? "Nueva silueta B · concepto alternativo editable"
         : "Superficie dorada y asada · propuesta editable";
